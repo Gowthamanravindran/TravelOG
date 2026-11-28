@@ -5,6 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { AwsClient } from 'aws4fetch';
 import { encode } from 'blurhash';
 import sharp from 'sharp';
 
@@ -36,6 +37,60 @@ export async function makeSizes(bytes) {
     })),
   );
 }
+
+const CREDENTIALS = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'];
+
+/**
+ * Our R2 bucket, through its S3 API, signed with the owner's R2 token from the shell (never kept
+ * in the repo). With a credential missing it gives only the missing names, never a value.
+ * `fetcher` is for tests.
+ */
+export function r2Client(env, fetcher = fetch) {
+  const missing = CREDENTIALS.filter((name) => !env[name]);
+  if (missing.length) return { missing };
+  const aws = new AwsClient({
+    accessKeyId: env.R2_ACCESS_KEY_ID,
+    secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+    service: 's3',
+    region: 'auto',
+  });
+  const bucket = env.R2_BUCKET || 'travelog-public';
+  const url = (key) =>
+    `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${bucket}/${encodeURI(key)}`;
+  return {
+    async head(key) {
+      const res = await fetcher(await aws.sign(url(key), { method: 'HEAD' }));
+      if (res.status === 200) return true;
+      if (res.status === 404) return false;
+      throw new Error(`${key}: R2 answered ${res.status}`);
+    },
+    async put(key, body, headers) {
+      const res = await fetcher(await aws.sign(url(key), { method: 'PUT', body, headers }));
+      if (!res.ok) throw new Error(`${key}: upload failed (${res.status})`);
+    },
+  };
+}
+
+/**
+ * Uploads one file, unless its key is already there: a link is kept for a year by phones and
+ * Cloudflare, so a file is never replaced; a new photo gets a new name.
+ */
+export async function upload(client, key, body, contentType) {
+  if (await client.head(key)) return 'skipped';
+  await client.put(key, body, {
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    'Content-Type': contentType,
+  });
+  return 'uploaded';
+}
+
+const TYPES = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  avif: 'image/avif',
+};
 
 /** Same as normalizePlace in @travelog/core: lowercase, no accents, single spaces. */
 export function normalizePlace(s) {
@@ -106,6 +161,16 @@ async function photoBytes(file) {
 }
 
 async function main() {
+  // Plan 99: each original and its sizes go to the bucket, unless --no-upload is passed
+  // (for a run that only rewrites the bundled list). Checked before any photo is read.
+  const client = process.argv.includes('--no-upload') ? null : r2Client(process.env);
+  if (client?.missing) {
+    console.error(
+      `Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (an R2 token for travelog-public), or pass --no-upload. Missing: ${client.missing.join(', ')}`,
+    );
+    process.exit(1);
+  }
+  const done = { uploaded: 0, skipped: 0 };
   const rows = parseCsv(readFileSync(path.join(dir, 'destinations.csv'), 'utf8'));
   const bad = rows.flatMap((r, i) =>
     rowProblems(r).map((p) => `row ${i + 2} (${r.file || '?'}): ${p}`),
@@ -116,7 +181,15 @@ async function main() {
   }
   const photos = [];
   for (const r of rows) {
-    const img = sharp(await photoBytes(r.file)).rotate();
+    const bytes = await photoBytes(r.file);
+    if (client) {
+      const key = `destinations/${r.file}`;
+      const ext = r.file.split('.').pop().toLowerCase();
+      done[await upload(client, key, bytes, TYPES[ext])]++;
+      for (const { width, body } of await makeSizes(bytes))
+        done[await upload(client, sizedKey(key, width), body, 'image/webp')]++;
+    }
+    const img = sharp(bytes).rotate();
     const { width, height } = await img.metadata();
     const small = await img
       .clone()
@@ -145,6 +218,8 @@ async function main() {
   }
   const out = path.join(root, 'apps/mobile/assets/destinations.json');
   writeFileSync(out, JSON.stringify({ photos }, null, 1) + '\n');
+  if (client)
+    console.log(`Uploaded ${done.uploaded} files, skipped ${done.skipped} already there.`);
   console.log(`Wrote ${photos.length} destination photos to ${path.relative(root, out)}`);
 }
 

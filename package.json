@@ -24,6 +24,7 @@
     "places:build": "node scripts/places/build.mjs"
   },
   "devDependencies": {
+    "aws4fetch": "^1.0.20",
     "blurhash": "^2.0.5",
     "prettier": "^3.6.2",
     "sharp": "^0.34.5",

@@ -9,8 +9,10 @@ import {
   makeSizes,
   normalizePlace,
   parseCsv,
+  r2Client,
   rowProblems,
   sizedKey,
+  upload,
 } from './destinations.mjs';
 
 test('reads CSV rows, quoted fields included', () => {
@@ -96,4 +98,60 @@ test('does not enlarge a small photo (Plan 99)', async () => {
   const sizes = await makeSizes(await photo(600, 400));
   const widths = await Promise.all(sizes.map(async (s) => (await sharp(s.body).metadata()).width));
   assert.deepEqual(widths, [320, 480, 600, 600, 600]);
+});
+
+test('names missing credentials and nothing else (Plan 99)', () => {
+  assert.deepEqual(r2Client({ R2_ACCOUNT_ID: 'a' }), {
+    missing: ['R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'],
+  });
+  const partial = r2Client({ R2_SECRET_ACCESS_KEY: 'shh' });
+  assert.ok(!JSON.stringify(partial).includes('shh'));
+  assert.deepEqual(partial.missing, ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID']);
+});
+
+test('with credentials, asks the bucket at its R2 address (Plan 99)', async () => {
+  const asked = [];
+  const client = r2Client(
+    { R2_ACCOUNT_ID: 'acct', R2_ACCESS_KEY_ID: 'id', R2_SECRET_ACCESS_KEY: 'secret' },
+    async (req) => {
+      asked.push(req);
+      return new Response(null, { status: 404 });
+    },
+  );
+  assert.equal(await client.head('destinations/goa/720.webp'), false);
+  assert.equal(
+    asked[0].url,
+    'https://acct.r2.cloudflarestorage.com/travelog-public/destinations/goa/720.webp',
+  );
+  assert.equal(asked[0].method, 'HEAD');
+  assert.match(asked[0].headers.get('authorization'), /^AWS4-HMAC-SHA256 Credential=id\//);
+});
+
+test('skips a key that exists (Plan 99)', async () => {
+  let puts = 0;
+  const client = { head: async () => true, put: async () => void puts++ };
+  assert.equal(
+    await upload(client, 'destinations/goa.jpg', Buffer.from('x'), 'image/jpeg'),
+    'skipped',
+  );
+  assert.equal(puts, 0);
+});
+
+test('uploads with a year of caching (Plan 99)', async () => {
+  const puts = [];
+  const client = {
+    head: async () => false,
+    put: async (key, body, headers) => void puts.push({ key, headers }),
+  };
+  const body = Buffer.from('x');
+  assert.equal(await upload(client, 'destinations/goa/720.webp', body, 'image/webp'), 'uploaded');
+  assert.deepEqual(puts, [
+    {
+      key: 'destinations/goa/720.webp',
+      headers: {
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Content-Type': 'image/webp',
+      },
+    },
+  ]);
 });
