@@ -11,6 +11,7 @@ import {
   parseCsv,
   r2Client,
   rowProblems,
+  run,
   sizedKey,
   upload,
 } from './destinations.mjs';
@@ -154,4 +155,71 @@ test('uploads with a year of caching (Plan 99)', async () => {
       },
     },
   ]);
+});
+
+/** A bucket in memory: what was put, by key. */
+function fakeBucket() {
+  const files = new Map();
+  return {
+    files,
+    head: async (key) => files.has(key),
+    put: async (key, body, headers) => void files.set(key, { body, headers }),
+  };
+}
+const row = (file) => ({ file, places: 'Goa', credit: 'A', license: 'Own photo' });
+
+test('uploads each original and its five sizes, then lists the photo (Plan 99)', async () => {
+  const bucket = fakeBucket();
+  const bytes = { 'goa.jpg': await photo(800, 600) };
+  const { photos, uploaded, skipped } = await run([row('goa.jpg')], {
+    client: bucket,
+    readBytes: async (f) => bytes[f],
+  });
+  assert.deepEqual(
+    [...bucket.files.keys()],
+    ['destinations/goa.jpg', ...SIZES.map((w) => `destinations/goa/${w}.webp`)],
+  );
+  assert.equal(photos.length, 1);
+  assert.equal(photos[0].key, 'destinations/goa.jpg');
+  assert.deepEqual([uploaded, skipped], [6, 0]);
+  const again = await run([row('goa.jpg')], { client: bucket, readBytes: async (f) => bytes[f] });
+  assert.deepEqual([again.uploaded, again.skipped], [0, 6]);
+});
+
+test('two photos with one name are refused before anything is uploaded (Plan 99)', async () => {
+  const bucket = fakeBucket();
+  const img = await photo(400, 300);
+  await assert.rejects(
+    run([row('goa.jpg'), row('Goa.png')], { client: bucket, readBytes: async () => img }),
+    /goa\.jpg and Goa\.png/,
+  );
+  assert.equal(bucket.files.size, 0);
+});
+
+test('a photo that cannot be read uploads nothing, not even the others (Plan 99)', async () => {
+  const bucket = fakeBucket();
+  const good = await photo(400, 300);
+  await assert.rejects(
+    run([row('goa.jpg'), row('kochi.jpg')], {
+      client: bucket,
+      readBytes: async (f) => (f === 'goa.jpg' ? good : Buffer.from('not an image')),
+    }),
+    /kochi\.jpg/,
+  );
+  assert.equal(bucket.files.size, 0);
+});
+
+test('the original goes up without its EXIF, such as where it was taken (Plan 99)', async () => {
+  const bucket = fakeBucket();
+  const tagged = await sharp(await photo(400, 300))
+    .withExif({ IFD0: { Copyright: 'Asha', Model: 'Phone X' } })
+    .jpeg()
+    .toBuffer();
+  assert.ok((await sharp(tagged).metadata()).exif, 'the test photo has EXIF');
+  await run([row('goa.jpg')], { client: bucket, readBytes: async () => tagged });
+  const original = bucket.files.get('destinations/goa.jpg');
+  assert.equal(original.headers['Content-Type'], 'image/jpeg');
+  const m = await sharp(original.body).metadata();
+  assert.equal(m.format, 'jpeg');
+  assert.equal(m.exif, undefined);
 });

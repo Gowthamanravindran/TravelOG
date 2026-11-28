@@ -24,7 +24,7 @@ Trip covers come from photos in our public Cloudflare R2 bucket, `travelog-publi
    pnpm media:destinations
    ```
 
-   For each row it uploads the original as `destinations/goa.jpg` and its copies as `destinations/goa/320.webp` … `destinations/goa/1440.webp`. Files already in the bucket are skipped, so running it again is safe. It then writes `apps/mobile/assets/destinations.json`: each photo's tiny blurred preview (BlurHash), size and credit, so covers show something at once and work offline.
+   For each row it uploads the original as `destinations/goa.jpg` and its copies as `destinations/goa/320.webp` … `destinations/goa/1440.webp`. Every photo is read and checked first: if one can't be read, or two would share their copies (`goa.jpg` and `goa.png`), it stops before uploading anything. The original goes up without its hidden photo details (EXIF), which can say where it was taken and on what phone. Files already in the bucket are skipped, so running it again is safe. It then writes `apps/mobile/assets/destinations.json`: each photo's tiny blurred preview (BlurHash), size and credit, so covers show something at once and work offline.
 
    Without the token, the script stops before uploading anything and says which value is missing. `pnpm media:destinations -- --no-upload` only rewrites `destinations.json`. It reads originals from `photos/`, or from the bucket's public address in `EXPO_PUBLIC_MEDIA_URL` when there's no local copy.
 4. Commit the CSV and `destinations.json`. Credits appear on the card and in Profile → Licences and credits.

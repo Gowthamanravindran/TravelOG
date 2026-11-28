@@ -84,14 +84,6 @@ export async function upload(client, key, body, contentType) {
   return 'uploaded';
 }
 
-const TYPES = {
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
-  avif: 'image/avif',
-};
-
 /** Same as normalizePlace in @travelog/core: lowercase, no accents, single spaces. */
 export function normalizePlace(s) {
   return s
@@ -160,6 +152,87 @@ async function photoBytes(file) {
   return Buffer.from(await res.arrayBuffer());
 }
 
+/**
+ * The original as uploaded: turned upright, in its own format, with its metadata dropped. The
+ * bucket is public, and a photo's EXIF can say where it was taken and on what phone.
+ */
+async function cleanOriginal(bytes) {
+  const img = sharp(bytes).rotate();
+  const { format } = await img.metadata();
+  if (format === 'jpeg')
+    return { body: await img.jpeg({ quality: 92 }).toBuffer(), type: 'image/jpeg' };
+  if (format === 'png') return { body: await img.png().toBuffer(), type: 'image/png' };
+  if (format === 'webp')
+    return { body: await img.webp({ quality: 92 }).toBuffer(), type: 'image/webp' };
+  if (format === 'heif')
+    return { body: await img.avif({ quality: 70 }).toBuffer(), type: 'image/avif' };
+  throw new Error(`not a JPEG, PNG, WebP or AVIF photo (${format})`);
+}
+
+/** The photo's entry in the bundled list: its tiny blurred preview, size and credit. */
+async function listEntry(r, bytes) {
+  const img = sharp(bytes).rotate();
+  const { width, height } = await img.metadata();
+  const small = await img
+    .clone()
+    .resize(32, 32, { fit: 'inside' })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return {
+    key: `destinations/${r.file}`,
+    names: split(r.places).map(normalizePlace),
+    placeIds: split(r.place_ids),
+    country: r.country || null,
+    blurhash: encode(new Uint8ClampedArray(small.data), small.info.width, small.info.height, 4, 3),
+    width,
+    height,
+    credit: r.credit,
+    license: r.license,
+    source: r.source || null,
+  };
+}
+
+/**
+ * Plan 99: every photo is read and made ready first (cleaned original, five sizes, list entry);
+ * only then is anything uploaded. A photo that can't be read, or two photos that would share
+ * their sizes (goa.jpg and goa.png), stop the run before a file reaches the bucket, where it
+ * could never be replaced. `client` is null for a run that only rewrites the list.
+ */
+export async function run(rows, { client, readBytes }) {
+  const byName = new Map();
+  for (const r of rows) {
+    const name = sizedKey(r.file, 0).toLowerCase();
+    if (byName.has(name))
+      throw new Error(`${byName.get(name)} and ${r.file} would share their sizes; rename one`);
+    byName.set(name, r.file);
+  }
+  const ready = [];
+  for (const r of rows) {
+    try {
+      const bytes = await readBytes(r.file);
+      ready.push({
+        r,
+        original: await cleanOriginal(bytes),
+        sizes: await makeSizes(bytes),
+        entry: await listEntry(r, bytes),
+      });
+    } catch (e) {
+      throw new Error(`${r.file}: ${e.message}`);
+    }
+  }
+  const done = { uploaded: 0, skipped: 0 };
+  if (client) {
+    for (const { r, original, sizes } of ready) {
+      const key = `destinations/${r.file}`;
+      done[await upload(client, key, original.body, original.type)]++;
+      for (const { width, body } of sizes)
+        done[await upload(client, sizedKey(key, width), body, 'image/webp')]++;
+    }
+  }
+  return { photos: ready.map((x) => x.entry), ...done };
+}
+
 async function main() {
   // Plan 99: each original and its sizes go to the bucket, unless --no-upload is passed
   // (for a run that only rewrites the bundled list). Checked before any photo is read.
@@ -170,7 +243,6 @@ async function main() {
     );
     process.exit(1);
   }
-  const done = { uploaded: 0, skipped: 0 };
   const rows = parseCsv(readFileSync(path.join(dir, 'destinations.csv'), 'utf8'));
   const bad = rows.flatMap((r, i) =>
     rowProblems(r).map((p) => `row ${i + 2} (${r.file || '?'}): ${p}`),
@@ -179,48 +251,18 @@ async function main() {
     console.error(bad.join('\n'));
     process.exit(1);
   }
-  const photos = [];
-  for (const r of rows) {
-    const bytes = await photoBytes(r.file);
-    if (client) {
-      const key = `destinations/${r.file}`;
-      const ext = r.file.split('.').pop().toLowerCase();
-      done[await upload(client, key, bytes, TYPES[ext])]++;
-      for (const { width, body } of await makeSizes(bytes))
-        done[await upload(client, sizedKey(key, width), body, 'image/webp')]++;
-    }
-    const img = sharp(bytes).rotate();
-    const { width, height } = await img.metadata();
-    const small = await img
-      .clone()
-      .resize(32, 32, { fit: 'inside' })
-      .ensureAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    photos.push({
-      key: `destinations/${r.file}`,
-      names: split(r.places).map(normalizePlace),
-      placeIds: split(r.place_ids),
-      country: r.country || null,
-      blurhash: encode(
-        new Uint8ClampedArray(small.data),
-        small.info.width,
-        small.info.height,
-        4,
-        3,
-      ),
-      width,
-      height,
-      credit: r.credit,
-      license: r.license,
-      source: r.source || null,
-    });
+  let result;
+  try {
+    result = await run(rows, { client, readBytes: photoBytes });
+  } catch (e) {
+    console.error(`${e.message}\nNothing was uploaded.`);
+    process.exit(1);
   }
   const out = path.join(root, 'apps/mobile/assets/destinations.json');
-  writeFileSync(out, JSON.stringify({ photos }, null, 1) + '\n');
+  writeFileSync(out, JSON.stringify({ photos: result.photos }, null, 1) + '\n');
   if (client)
-    console.log(`Uploaded ${done.uploaded} files, skipped ${done.skipped} already there.`);
-  console.log(`Wrote ${photos.length} destination photos to ${path.relative(root, out)}`);
+    console.log(`Uploaded ${result.uploaded} files, skipped ${result.skipped} already there.`);
+  console.log(`Wrote ${result.photos.length} destination photos to ${path.relative(root, out)}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

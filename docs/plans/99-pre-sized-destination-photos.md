@@ -172,6 +172,14 @@ In `destinations.test.mjs`, add `test('sized keys match the app', …)`, asserti
   - `--no-upload` only rewrites the list;
   - a signed PUT carries its body and headers.
 - Ruling: `r2Client(env, fetcher)` takes an optional `fetcher`, so tests can check the signed request without the network.
+- Final review (a fresh reviewer on the whole change) found two important problems, both fixed test-first. The script's main flow is now `run(rows, { client, readBytes })`, with its own tests:
+  - two originals with one name (`goa.jpg`, `goa.png`) would share their copies. They are now refused before anything is uploaded;
+  - a photo that couldn't be read left its original in the bucket for good. Every photo is now read and prepared before the first upload.
+- One minor note was raised to important and fixed: originals were uploaded with their EXIF, which can hold where a photo was taken, into a public bucket. They now go up turned upright, in their own format, without metadata.
+- Deferred minors:
+  - `R2_BUCKET` can change the target bucket but isn't in the owner docs;
+  - `EXPO_PUBLIC_MEDIA_URL` must be exported in the shell for the script's download fallback, because `.env` isn't read;
+  - keys are encoded with `encodeURI`, which is fine for the allowed file names.
 
 ### What the owner does
 1. Create an R2 token with *Object Read & Write* on `travelog-public` only (`docs/14` §3 step 6.3).
