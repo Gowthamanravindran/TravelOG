@@ -101,3 +101,4 @@ Each planning step in order. Earlier plans are never edited; new work is added a
 | 95 | [The night sky covers the whole globe while it starts](95-sky-covers-the-whole-globe.md) | see git log |
 | 96 | [The stops search keeps to the trip’s countries](96-stops-search-trip-countries.md) | see git log |
 | 97 | [The globe spins as soon as it has flown in](97-spin-starts-on-landing.md) | see git log |
+| 98 | [The drawer settling does not hold the spin off](98-drawer-height-during-flight-in.md) | see git log |

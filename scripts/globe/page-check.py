@@ -69,6 +69,8 @@ with sync_playwright() as p:
     page.wait_for_function("window.globe.debugSize().zoom > -1.5", timeout=8000, polling=50)
     page.wait_for_timeout(150)
     mid = size0()
+    # The drawer settling tells the globe its height again while it flies in (Plan 98).
+    inset_at = page.evaluate("window.globe.setInset(%d); Date.now()" % INSET)
     page.wait_for_timeout(2600)
     end = size0()
     out["arrive_moves"] = far["diameter"] < mid["diameter"] < end["diameter"]
@@ -77,7 +79,7 @@ with sync_playwright() as p:
     # Plan 97: the spin carries on from the flight in, with no still pause after it.
     page.wait_for_function("window.globe.debugSpin().wait != null", timeout=6000, polling=50)
     spin = page.evaluate("window.globe.debugSpin()")
-    out["spins_after_arrive"] = spin["wait"] <= spin["flight"] + 300
+    out["spins_after_arrive"] = spin["wait"] <= spin["flight"] + 300 and spin["spunAt"] - inset_at <= spin["flight"] + 300
     out["spin_wait"] = spin
     page.evaluate("window.globe.setSpin(false); window.globe.setReduceMotion(true)")
 

@@ -768,6 +768,16 @@ function start() {
     // Before the globe has arrived, a new height is applied at once: easing it is what made the
     // globe slide up from the bottom on every start (Plan 80).
     if (!arrived) { map.setPadding(pad()); if (command) move(commandMs, command); return; }
+    // A move the app asked for (a country's page) holds the spin off for a while after it; the
+    // flight in only for itself, as the spin carries on from it (Plan 97). The drawer settles,
+    // and sends its height, while the globe flies in; that held the spin for 8 s (Plan 98).
+    // The flight in, aimed again, keeps to the time it had left rather than starting over.
+    if (command && command === arrival) {
+      var left = Math.max(300, flewAt + ARRIVE_MS - Date.now());
+      pause(dur(left) || 1200);
+      move(left, arrival);
+      return;
+    }
     if (command) { pause(8000); move(commandMs, command); return; }
     var to = { padding: pad(), duration: dur(300) };
     if (!selected && map.getZoom() < 3 && !stopsData.length && !candidatesData.length) to.zoom = homeZoom();
@@ -779,7 +789,7 @@ function start() {
   // as if flown to. The app calls arrive() after everything else it sends on start; a move it
   // asked for (a country's page, the whole Earth) is already flying in from far away, so only a
   // globe left resting is brought in here. Without the call, the globe arrives by itself.
-  var arrived = false, arriveTimer = null;
+  var arrived = false, arriveTimer = null, arrival = null; // arrival: the flight in, as a move
   var ARRIVE_MS = 1800, ARRIVE_TURN = 30; // made at zoom -1.6, 30° east of where it arrives
   // Called once the map is ready. It was made far away, but the library can move it while it
   // loads, so it is put there again; unseen, as the map is hidden until it arrives (Plan 94).
@@ -817,10 +827,11 @@ function start() {
       pause(dur(ARRIVE_MS) || 1200);
       rampNext = true;
       var lng = map.getCenter().lng - ARRIVE_TURN;
-      move(ARRIVE_MS, function () {
-        map.easeTo({ center: [lng, HOME_LAT], zoom: homeZoom(), padding: pad(), duration: dur(ARRIVE_MS),
+      arrival = function () {
+        map.easeTo({ center: [lng, HOME_LAT], zoom: homeZoom(), padding: pad(), duration: dur(commandMs),
           easing: function (t) { return 1 - Math.pow(1 - t, 3); } });
-      });
+      };
+      move(ARRIVE_MS, arrival);
     }); });
   }
   // The zoom at which the whole Earth fits the visible band. On a globe the drawn radius is
@@ -934,7 +945,7 @@ function start() {
   }
   // For the desktop check script: read or set the automatic quality's state.
   function debugSpin() {
-    return { flight: dur(ARRIVE_MS), wait: flewAt && spunAt ? spunAt - flewAt : null };
+    return { flight: dur(ARRIVE_MS), wait: flewAt && spunAt ? spunAt - flewAt : null, spunAt: spunAt };
   }
   function debugQuality(st) { if (st) qs = st; return { state: qs, now: performance.now() }; }
 
