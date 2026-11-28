@@ -272,9 +272,15 @@ function deepField(): Fixed[] {
  */
 export function StarWarp({
   leaving,
+  covered = 0,
   paused = false,
 }: {
   leaving: boolean;
+  /**
+   * Points from the bottom that something (the drawer) covers. The sky still fills them, so
+   * nothing behind shows if the cover moves; the stars fly from the middle of the rest (Plan 95).
+   */
+  covered?: number;
   /** Out of sight: the flight stops, so it costs nothing behind another screen (Plan 89). */
   paused?: boolean;
 }) {
@@ -328,65 +334,68 @@ export function StarWarp({
   if (gone) return null;
   const glow = Math.min(size.w, size.h);
   return (
-    <Animated.View
-      testID="star-warp"
-      style={[StyleSheet.absoluteFill, styles.sky, fade]}
-      onLayout={(e) => {
-        const { width: w, height: h } = e.nativeEvent.layout;
-        setSize({ w, h });
-      }}
-    >
-      {field.map((s, i) => (
-        <View
-          key={i}
-          testID="sky-star"
-          style={[
-            styles.dot,
-            {
-              left: `${s.x * 100}%`,
-              top: `${s.y * 100}%`,
-              width: s.size,
-              height: s.size,
-              borderRadius: s.size / 2,
-              backgroundColor: s.color,
-              opacity: s.opacity,
-            },
-          ]}
-        />
-      ))}
-      {/* A faint glow where the stars come from: many very faint circles, so it fades with no
+    <Animated.View testID="star-warp" style={[StyleSheet.absoluteFill, styles.sky, fade]}>
+      <View
+        testID="star-warp-stars"
+        style={[styles.stars, { bottom: covered }]}
+        onLayout={(e) => {
+          const { width: w, height: h } = e.nativeEvent.layout;
+          setSize({ w, h });
+        }}
+      >
+        {field.map((s, i) => (
+          <View
+            key={i}
+            testID="sky-star"
+            style={[
+              styles.dot,
+              {
+                left: `${s.x * 100}%`,
+                top: `${s.y * 100}%`,
+                width: s.size,
+                height: s.size,
+                borderRadius: s.size / 2,
+                backgroundColor: s.color,
+                opacity: s.opacity,
+              },
+            ]}
+          />
+        ))}
+        {/* A faint glow where the stars come from: many very faint circles, so it fades with no
           visible rings (there is no radial gradient to draw it with). */}
-      {GLOW_RINGS.map((part) => (
-        <View
-          key={part}
-          style={[
-            styles.glow,
-            {
-              width: glow * part,
-              height: glow * part,
-              borderRadius: (glow * part) / 2,
-              left: '50%',
-              top: '50%',
-              marginLeft: -(glow * part) / 2,
-              marginTop: -(glow * part) / 2,
-            },
-          ]}
-        />
-      ))}
-      {layers.map((layer, i) => (
-        <Layer key={i} layer={layer} travel={travel} speed={speed} w={size.w} h={size.h} />
-      ))}
-      {words ? (
-        <View style={styles.words}>
-          <Text style={[type.caption, styles.wordsText]}>Loading the globe…</Text>
-        </View>
-      ) : null}
+        {GLOW_RINGS.map((part) => (
+          <View
+            key={part}
+            style={[
+              styles.glow,
+              {
+                width: glow * part,
+                height: glow * part,
+                borderRadius: (glow * part) / 2,
+                left: '50%',
+                top: '50%',
+                marginLeft: -(glow * part) / 2,
+                marginTop: -(glow * part) / 2,
+              },
+            ]}
+          />
+        ))}
+        {layers.map((layer, i) => (
+          <Layer key={i} layer={layer} travel={travel} speed={speed} w={size.w} h={size.h} />
+        ))}
+        {words ? (
+          <View style={styles.words}>
+            <Text style={[type.caption, styles.wordsText]}>Loading the globe…</Text>
+          </View>
+        ) : null}
+      </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   sky: { backgroundColor: defaultTheme.space, overflow: 'hidden' },
+  stars: { position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden' },
   dot: { position: 'absolute' },
   glow: { position: 'absolute', backgroundColor: COOL, opacity: 0.009 },
   streak: { position: 'absolute', overflow: 'hidden' },

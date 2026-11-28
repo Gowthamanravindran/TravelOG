@@ -99,7 +99,7 @@ export type GlobeMapProps = {
    * Drawn over the globe's visible part while it starts (Plan 79). As a function it is drawn all
    * along and told whether the map is ready, so it can leave in its own time (Plan 80).
    */
-  loading?: React.ReactNode | ((ready: boolean) => React.ReactNode);
+  loading?: React.ReactNode | ((ready: boolean, covered: number) => React.ReactNode);
   /**
    * False while the globe is out of sight (another screen over it). It then does not reload or
    * count a slow start; anything that needs a reload waits until it is in sight (Plan 89).
@@ -421,6 +421,7 @@ const GlobeMap = forwardRef<GlobeMapHandle, GlobeMapProps>(function GlobeMap(
 
   return (
     <View
+      testID="globe-view"
       accessible={!!label}
       accessibilityLabel={label}
       style={[styles.container, { backgroundColor: theme.space }, style]}
@@ -444,8 +445,11 @@ const GlobeMap = forwardRef<GlobeMapHandle, GlobeMapProps>(function GlobeMap(
         style={[styles.webview, { backgroundColor: theme.space }]}
       />
       {typeof loading === 'function' ? (
-        <View pointerEvents="none" style={[styles.band, { bottom: bottomInset }]}>
-          {loading(ready)}
+        // The whole globe, down under whatever covers its lower part: that cover can move while
+        // the globe starts, and the globe must not show through the gap it leaves (Plan 95).
+        // The node is told how much is covered, to centre itself in the part that shows.
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          {loading(ready, bottomInset)}
         </View>
       ) : !ready && loading ? (
         <View pointerEvents="none" style={[styles.band, { bottom: bottomInset }]}>

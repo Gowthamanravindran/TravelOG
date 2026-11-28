@@ -98,3 +98,4 @@ Each planning step in order. Earlier plans are never edited; new work is added a
 | 92 | [Where the globe's start-up time goes](92-globe-start-timeline.md) | see git log |
 | 93 | [Every cold start stalled for 5 s: the stars were drawn before the globe had a size](93-globe-cold-start-stall.md) | see git log |
 | 94 | [No dark screen and no jump when the globe starts](94-smooth-globe-start.md) | see git log |
+| 95 | [The night sky covers the whole globe while it starts](95-sky-covers-the-whole-globe.md) | see git log |

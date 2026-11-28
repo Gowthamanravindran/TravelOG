@@ -76,7 +76,7 @@ describe('the whole flight', () => {
 
 async function sky() {
   await render(<StarWarp leaving={false} />);
-  await fireEvent(screen.getByTestId('star-warp'), 'layout', {
+  await fireEvent(screen.getByTestId('star-warp-stars'), 'layout', {
     nativeEvent: { layout: { x: 0, y: 0, width: W, height: H } },
   });
 }
