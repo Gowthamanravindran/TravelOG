@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { encode, isBlurhashValid } from 'blurhash';
 import sharp from 'sharp';
 
-import { normalizePlace, parseCsv, rowProblems } from './destinations.mjs';
+import { SIZES, normalizePlace, parseCsv, rowProblems, sizedKey } from './destinations.mjs';
 
 test('reads CSV rows, quoted fields included', () => {
   const rows = parseCsv(
@@ -58,4 +58,10 @@ test('a photo turns into a valid BlurHash preview', async () => {
     .toBuffer({ resolveWithObject: true });
   const hash = encode(new Uint8ClampedArray(small.data), small.info.width, small.info.height, 4, 3);
   assert.equal(isBlurhashValid(hash).result, true);
+});
+
+test('sized keys match the app (Plan 99)', () => {
+  assert.deepEqual(SIZES, [320, 480, 720, 1080, 1440]);
+  assert.equal(sizedKey('destinations/goa.jpg', 1080), 'destinations/goa/1080.webp');
+  assert.equal(sizedKey('destinations/New.York.JPG', 320), 'destinations/New.York/320.webp');
 });

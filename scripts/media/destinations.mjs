@@ -11,6 +11,14 @@ import sharp from 'sharp';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const dir = path.join(root, 'data/destinations');
 
+/** The widths each photo is uploaded at; the app's WIDTH_STEPS (apps/mobile/src/lib/media.ts). */
+export const SIZES = [320, 480, 720, 1080, 1440];
+
+/** Same rule as sizedKey in the app: "destinations/goa.jpg" at 720 is "destinations/goa/720.webp". */
+export function sizedKey(key, width) {
+  return `${key.replace(/^\/+/, '').replace(/\.[^./]+$/, '')}/${width}.webp`;
+}
+
 /** Same as normalizePlace in @travelog/core: lowercase, no accents, single spaces. */
 export function normalizePlace(s) {
   return s

@@ -5,7 +5,7 @@ import { Text } from 'react-native';
 import Licenses from '@/app/licenses';
 import { TripCard } from '@/components/trip-card';
 import { coverFor, type DestinationPhoto } from '@/lib/destinations';
-import { mediaUrlFrom, stepWidth } from '@/lib/media';
+import { mediaUrlFrom, sizedKey, stepWidth } from '@/lib/media';
 import { RemoteImage } from '@/ui/remote-image';
 import { makeDb, withData } from '@/testing/test-utils';
 
@@ -44,12 +44,12 @@ jest.mock('@/lib/destinations', () => {
 
 /** Plan 53: photos from the media bucket, never empty and never broken. */
 describe('media URLs', () => {
-  it('asks Cloudflare for a right-sized copy, rounded up to shared steps', () => {
+  it('asks for the ready-made size, rounded up to shared steps (Plan 99)', () => {
     expect(
       mediaUrlFrom('https://media.example.com/', 'destinations/goa.jpg', { width: 1000 }),
-    ).toBe(
-      'https://media.example.com/cdn-cgi/image/width=1080,quality=75,format=auto/destinations/goa.jpg',
-    );
+    ).toBe('https://media.example.com/destinations/goa/1080.webp');
+    // Only the last extension goes; the same rule as the upload script.
+    expect(sizedKey('destinations/New.York.JPG', 320)).toBe('destinations/New.York/320.webp');
     expect(stepWidth(100)).toBe(320);
     expect(stepWidth(5000)).toBe(1440);
     expect(mediaUrlFrom(null, 'destinations/goa.jpg', { width: 300 })).toBeNull();
