@@ -19,6 +19,24 @@ export function sizedKey(key, width) {
   return `${key.replace(/^\/+/, '').replace(/\.[^./]+$/, '')}/${width}.webp`;
 }
 
+/**
+ * The photo at each of SIZES, as WebP at quality 75, turned upright by its EXIF. A photo narrower
+ * than a size is not enlarged: that copy is the photo at its own width, so every size exists.
+ * `width` is the size's step, which names the file, not the copy's pixel width.
+ */
+export async function makeSizes(bytes) {
+  return Promise.all(
+    SIZES.map(async (width) => ({
+      width,
+      body: await sharp(bytes)
+        .rotate()
+        .resize({ width, withoutEnlargement: true })
+        .webp({ quality: 75 })
+        .toBuffer(),
+    })),
+  );
+}
+
 /** Same as normalizePlace in @travelog/core: lowercase, no accents, single spaces. */
 export function normalizePlace(s) {
   return s

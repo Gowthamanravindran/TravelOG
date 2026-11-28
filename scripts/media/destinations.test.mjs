@@ -4,7 +4,14 @@ import { test } from 'node:test';
 import { encode, isBlurhashValid } from 'blurhash';
 import sharp from 'sharp';
 
-import { SIZES, normalizePlace, parseCsv, rowProblems, sizedKey } from './destinations.mjs';
+import {
+  SIZES,
+  makeSizes,
+  normalizePlace,
+  parseCsv,
+  rowProblems,
+  sizedKey,
+} from './destinations.mjs';
 
 test('reads CSV rows, quoted fields included', () => {
   const rows = parseCsv(
@@ -64,4 +71,29 @@ test('sized keys match the app (Plan 99)', () => {
   assert.deepEqual(SIZES, [320, 480, 720, 1080, 1440]);
   assert.equal(sizedKey('destinations/goa.jpg', 1080), 'destinations/goa/1080.webp');
   assert.equal(sizedKey('destinations/New.York.JPG', 320), 'destinations/New.York/320.webp');
+});
+
+const photo = (width, height) =>
+  sharp({ create: { width, height, channels: 3, background: { r: 200, g: 120, b: 40 } } })
+    .jpeg()
+    .toBuffer();
+
+test('makes every size as WebP (Plan 99)', async () => {
+  const sizes = await makeSizes(await photo(2000, 1000));
+  assert.deepEqual(
+    sizes.map((s) => s.width),
+    SIZES,
+  );
+  for (const s of sizes) {
+    const m = await sharp(s.body).metadata();
+    assert.equal(m.format, 'webp');
+    assert.equal(m.width, s.width);
+    assert.equal(m.height, s.width / 2);
+  }
+});
+
+test('does not enlarge a small photo (Plan 99)', async () => {
+  const sizes = await makeSizes(await photo(600, 400));
+  const widths = await Promise.all(sizes.map(async (s) => (await sharp(s.body).metadata()).width));
+  assert.deepEqual(widths, [320, 480, 600, 600, 600]);
 });
