@@ -1,4 +1,4 @@
-import { addAttachment, addBooking, createTrip, listTripAttachments } from '@travelog/db';
+import { addAttachment, addBooking, createTrip, listTripAttachments } from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import BookingsTab from '@/app/trip/[id]/plan/bookings';

@@ -1,4 +1,4 @@
-import { planReminders, type Reminder, type ReminderInput } from '@travelog/core';
+import { planReminders, type Reminder, type ReminderInput } from '@triposaur/core';
 import { inArray } from 'drizzle-orm';
 
 import { liveRows, now, type Db } from '../db';

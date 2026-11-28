@@ -4,7 +4,7 @@
  * Pure functions, tested in lib.test.mjs; build.mjs does the downloading.
  */
 
-/** Same rule as @travelog/core normalizePlace (scripts are plain Node and can't import it). */
+/** Same rule as @triposaur/core normalizePlace (scripts are plain Node and can't import it). */
 export function normalize(s) {
   return s
     .normalize('NFD')

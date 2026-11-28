@@ -1,5 +1,5 @@
-import { font } from '@travelog/ui';
-import { getTrip, listAttachments, listBookings } from '@travelog/db';
+import { font } from '@triposaur/ui';
+import { getTrip, listAttachments, listBookings } from '@triposaur/db';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';

@@ -1,4 +1,4 @@
-import { getTrip } from '@travelog/db';
+import { getTrip } from '@triposaur/db';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 
 import { useQuery } from '@/data/provider';

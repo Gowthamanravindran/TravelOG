@@ -1,4 +1,4 @@
-import { font } from '@travelog/ui';
+import { font } from '@triposaur/ui';
 import { act, render, screen } from '@testing-library/react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { Text } from 'react-native';

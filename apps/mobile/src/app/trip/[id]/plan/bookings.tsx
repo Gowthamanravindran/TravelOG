@@ -1,4 +1,4 @@
-import { getTrip } from '@travelog/db';
+import { getTrip } from '@triposaur/db';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';

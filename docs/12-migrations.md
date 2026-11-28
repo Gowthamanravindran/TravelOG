@@ -6,8 +6,8 @@ How database changes are made, tested and released — on the server (Supabase P
 | Environment | Where | Who changes it |
 |---|---|---|
 | Local | Docker on the developer's machine (`supabase start`) | Anyone, freely; reset any time |
-| Staging | Supabase project `travelog-staging` (Mumbai) | GitHub Actions on merge to `main` |
-| Production | Supabase project `travelog-prod` (Mumbai) | GitHub Actions on a release tag, after staging passes |
+| Staging | Supabase project `triposaur-staging` (Mumbai) | GitHub Actions on merge to `main` |
+| Production | Supabase project `triposaur-prod` (Mumbai) | GitHub Actions on a release tag, after staging passes |
 
 ## 2. One-time setup (local machine)
 Requires Docker Desktop, Node.js LTS and pnpm.

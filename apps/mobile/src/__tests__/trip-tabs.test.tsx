@@ -1,5 +1,5 @@
-import { addDays, localDateIn } from '@travelog/core';
-import { createTrip } from '@travelog/db';
+import { addDays, localDateIn } from '@triposaur/core';
+import { createTrip } from '@triposaur/db';
 import { render, screen } from '@testing-library/react-native';
 import type { ComponentType } from 'react';
 

@@ -6,7 +6,7 @@ import {
   searchCountries,
   type City,
   type CountryInfo,
-} from '@travelog/globe';
+} from '@triposaur/globe';
 import { useState, type Dispatch } from 'react';
 import { View } from 'react-native';
 

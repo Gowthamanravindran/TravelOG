@@ -27,9 +27,9 @@ import {
   type StudioDoc,
   type StudioFormat,
   type StudioTemplateId,
-} from '@travelog/core';
-import { getTrip, listPhotos, newId, tripRecap, type Photo } from '@travelog/db';
-import { type } from '@travelog/ui';
+} from '@triposaur/core';
+import { getTrip, listPhotos, newId, tripRecap, type Photo } from '@triposaur/db';
+import { type } from '@triposaur/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';

@@ -1,5 +1,5 @@
-import { type RouteItem } from '@travelog/core';
-import { font, type } from '@travelog/ui';
+import { type RouteItem } from '@triposaur/core';
+import { font, type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 

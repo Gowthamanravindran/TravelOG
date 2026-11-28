@@ -1,4 +1,4 @@
-import { ITEM_TYPES, savePlace, type ItemType } from '@travelog/db';
+import { ITEM_TYPES, savePlace, type ItemType } from '@triposaur/db';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 

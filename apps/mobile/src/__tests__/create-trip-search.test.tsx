@@ -1,5 +1,5 @@
-import type { Place } from '@travelog/core';
-import { saveLocalProfile } from '@travelog/db';
+import type { Place } from '@triposaur/core';
+import { saveLocalProfile } from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { useReducer } from 'react';
 

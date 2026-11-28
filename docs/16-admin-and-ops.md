@@ -1,6 +1,6 @@
 # 16 · Admin and Operations
 
-Internal tools for running TravelOG, how long data is kept, and what to do when something breaks.
+Internal tools for running Triposaur, how long data is kept, and what to do when something breaks.
 
 ## 1. Admin web app (`apps/admin`)
 - **Hosting:** Cloudflare Pages, protected by **Cloudflare Access** (only listed staff emails can open it), plus Supabase sign-in.

@@ -1,4 +1,4 @@
-# TravelOG note on this skill
+# Triposaur note on this skill
 
 Copied unchanged from `vercel-labs/agent-skills` (`skills/react-native-skills`, commit `1a2c79d`, MIT) in Plan 28. Reviewed before adding: plain Markdown/JSON, no scripts, no hidden text.
 

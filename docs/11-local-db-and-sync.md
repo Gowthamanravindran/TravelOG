@@ -6,7 +6,7 @@ The app keeps a copy of the user's trips in an encrypted SQLite database on the 
 - **expo-sqlite** with SQLCipher enabled (config plugin) — tickets, PNRs and expenses are personal data. The database key is random per install and kept in the Keychain/Keystore.
 - **Drizzle ORM** for the schema, typed queries and live queries (`useLiveQuery`) that re-render screens when rows change.
 - **drizzle-kit** for device migrations ([12](12-migrations.md)).
-- One database file per signed-in user: `travelog-<userId>.db`.
+- One database file per signed-in user: `triposaur-<userId>.db`.
 
 ## 2. What's stored on the phone
 Only the user's slice: trips they belong to and everything inside them, plus caches.

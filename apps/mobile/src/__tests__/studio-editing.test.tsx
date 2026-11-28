@@ -1,5 +1,5 @@
-import { STUDIO_TEMPLATES } from '@travelog/core';
-import { addPhotos, createProject, createTrip, getProject, type Db } from '@travelog/db';
+import { STUDIO_TEMPLATES } from '@triposaur/core';
+import { addPhotos, createProject, createTrip, getProject, type Db } from '@triposaur/db';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import StudioEditorScreen from '@/app/trip/[id]/studio/[projectId]';

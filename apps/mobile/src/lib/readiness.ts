@@ -8,7 +8,7 @@ import {
   type AutoItem,
   type Readiness,
   type Suggestion,
-} from '@travelog/core';
+} from '@triposaur/core';
 import {
   getLocalProfile,
   getPlace,
@@ -17,7 +17,7 @@ import {
   tripSetupStatus,
   type ChecklistItem,
   type Db,
-} from '@travelog/db';
+} from '@triposaur/db';
 
 import { useQuery } from '@/data/provider';
 

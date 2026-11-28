@@ -1,4 +1,4 @@
-import { radius, spacing, type, type TileFamily } from '@travelog/ui';
+import { radius, spacing, type, type TileFamily } from '@triposaur/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Pressable,

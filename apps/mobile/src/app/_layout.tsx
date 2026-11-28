@@ -1,4 +1,4 @@
-import type { Db } from '@travelog/db';
+import type { Db } from '@triposaur/db';
 import {
   DarkTheme,
   DefaultTheme,
@@ -11,7 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Platform, Text, TurboModuleRegistry, View } from 'react-native';
-import { themeFor, type } from '@travelog/ui';
+import { themeFor, type } from '@triposaur/ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ErrorScreen } from '@/components/error-screen';
@@ -73,7 +73,7 @@ function Background() {
 }
 
 /**
- * Plan 63: TravelOG runs on phones. The dev server also serves a web page (opened when a QR
+ * Plan 63: Triposaur runs on phones. The dev server also serves a web page (opened when a QR
  * code is scanned with the camera instead of Expo Go); it explains that instead of trying to
  * open the phone's encrypted database.
  */
@@ -91,7 +91,7 @@ function WebNotice() {
       }}
     >
       <Text style={[type.display, { color: t.ink, textAlign: 'center' }]}>
-        TravelOG runs on your phone
+        Triposaur runs on your phone
       </Text>
       <Text style={[type.body, { color: t.ink2, textAlign: 'center', maxWidth: 420 }]}>
         Open Expo Go, tap Scan QR code, and scan the code in your terminal. Scanning it with the
@@ -124,7 +124,7 @@ function AppRoot() {
     return (
       <FontGate fonts={fonts} dataReady>
         <ErrorScreen
-          error={new Error(`TravelOG couldn't open its storage on this phone. ${error}`)}
+          error={new Error(`Triposaur couldn't open its storage on this phone. ${error}`)}
           retry={async () => {
             setError(null);
             setAttempt((n) => n + 1);

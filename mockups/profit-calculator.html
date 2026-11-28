@@ -1,5 +1,5 @@
-<title>TravelOG Profit Calculator</title>
-<meta name="description" content="Interactive profit model for TravelOG: users, conversion, affiliate, AI, marketing and team costs.">
+<title>Triposaur Profit Calculator</title>
+<meta name="description" content="Interactive profit model for Triposaur: users, conversion, affiliate, AI, marketing and team costs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
@@ -83,7 +83,7 @@ td.pos{color:var(--pos)} td.neg{color:var(--neg)}
 
 <div class="wrap">
   <header>
-    <div><h1>TravelOG profit calculator</h1>
+    <div><h1>Triposaur profit calculator</h1>
       <p>One year at a given number of annual active users. Revenue is net of 15% store fee and 18% GST. Move any assumption; everything recalculates. Defaults match <code>docs/05-profit-plan.md</code>.</p></div>
     <div class="presets" role="group" aria-label="Scenario preset">
       <button data-preset="Low" aria-pressed="false">Low</button><button data-preset="Base" aria-pressed="true">Base</button><button data-preset="High" aria-pressed="false">High</button>
@@ -137,7 +137,7 @@ function run(p){
   const gmPU=(rev-variable)/N, ltv=gmPU/p.newShare, cac=p.paidShare*cacPaid;
   return {N,T,plusRev,passRev,affRev,rev,ai,infra,support,pay,variable,mkt,contrib,team,oh,ebitda,gmPU,ltv,cac,revPU:rev/N};
 }
-window.TravelOGModel={run,BASE,PRESETS,OPT};
+window.TriposaurModel={run,BASE,PRESETS,OPT};
 
 const S=Object.assign({},BASE);
 const fields=[

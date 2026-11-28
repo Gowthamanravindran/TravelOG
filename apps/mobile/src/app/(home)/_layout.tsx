@@ -1,4 +1,4 @@
-import { getLocalProfile } from '@travelog/db';
+import { getLocalProfile } from '@triposaur/db';
 import { Redirect, usePathname, useRouter } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState } from 'react';

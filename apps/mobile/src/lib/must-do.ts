@@ -10,7 +10,7 @@ import {
   setChecklistDone,
   type CheckIn,
   type Db,
-} from '@travelog/db';
+} from '@triposaur/db';
 
 import { IDEAS_DAY } from '@/components/itinerary-view';
 

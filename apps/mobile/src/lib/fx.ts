@@ -1,5 +1,5 @@
-import { quoteFromFrankfurter, type FxQuote } from '@travelog/core';
-import { getSetting, setSetting, type Db } from '@travelog/db';
+import { quoteFromFrankfurter, type FxQuote } from '@triposaur/core';
+import { getSetting, setSetting, type Db } from '@triposaur/db';
 
 /**
  * Exchange rates for expenses paid in another currency. ECB reference rates via

@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
-import { layersOnSlide, slideSize } from '@travelog/core';
-import { getProject, listPhotos, markExported, tripRecap } from '@travelog/db';
-import { type } from '@travelog/ui';
+import { layersOnSlide, slideSize } from '@triposaur/core';
+import { getProject, listPhotos, markExported, tripRecap } from '@triposaur/db';
+import { type } from '@triposaur/ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';

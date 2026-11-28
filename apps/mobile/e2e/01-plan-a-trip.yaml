@@ -2,7 +2,7 @@
 # Selectors are the labels screen readers use (accessibilityLabel / visible text).
 # No hideKeyboard: on the test emulator image there's no on-screen keyboard and it
 # presses Back, which closes the app. Buttons are scrolled to instead.
-appId: app.travelog.mobile
+appId: app.triposaur.mobile
 name: First run, see the globe, create a trip on it, add a stop, a booking and an expense
 ---
 - launchApp:

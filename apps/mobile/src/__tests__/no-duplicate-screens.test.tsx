@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { createTrip, getLocalProfile, saveLocalProfile } from '@travelog/db';
+import { createTrip, getLocalProfile, saveLocalProfile } from '@triposaur/db';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 
 import ReadyScreen from '@/app/trip/[id]/ready';

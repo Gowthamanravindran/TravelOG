@@ -1,5 +1,5 @@
-import { distanceKm, formatKm } from '@travelog/core';
-import { type } from '@travelog/ui';
+import { distanceKm, formatKm } from '@triposaur/core';
+import { type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 

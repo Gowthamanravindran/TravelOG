@@ -17,20 +17,19 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
 ---
 
 ## §1 GitHub — Phase 0 · free
-1. Repo `gowthamanravindran/travelog` exists.
+1. Repo `gowthamanravindran/triposaur` exists (renamed from the first name in Plan 100: GitHub → the repo → **Settings → General → Repository name**; GitHub forwards the old address).
 2. Settings → Branches → Add rule for `main`: require a pull request and passing status checks.
 3. Settings → Actions → General: allow GitHub Actions.
 
 ## §2 Domain — Phase 0 · ~₹800–1,500/yr
-1. Buy a domain (e.g. `travelog.app` or `travelog.in`) at any registrar.
+1. **Done:** `triposaur.app` (Plan 100).
 2. In Cloudflare (§3) add the site and change the registrar's nameservers to Cloudflare's.
 3. Later (Phase 2) Claude adds the universal-link files; you only confirm the domain is on Cloudflare.
-- Tell Claude: the domain name.
 
 ## §3 Cloudflare — Phase 0 · free to start
 1. Create an account at cloudflare.com.
-2. **R2:** R2 → Create bucket `travelog-media-staging` and `travelog-media-prod` (location: Asia-Pacific). These hold people's own photos and tickets and **stay private**: never turn on public access for them. R2 → Manage API tokens → Create token with *Object Read & Write* on these two buckets only.
-   - Also create **`travelog-public`** (same location) for images meant for everyone, such as destination photos (step 6). It's the only bucket that is ever public (Plan 55).
+2. **R2:** R2 → Create bucket `triposaur-media-staging` and `triposaur-media-prod` (location: Asia-Pacific). These hold people's own photos and tickets and **stay private**: never turn on public access for them. R2 → Manage API tokens → Create token with *Object Read & Write* on these two buckets only.
+   - Also create **`triposaur-public`** (same location) for images meant for everyone, such as destination photos (step 6). It's the only bucket that is ever public (Plan 55).
    - Supabase function secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
 3. **Pages:** Workers & Pages → Create → Pages → Connect to Git → choose the repo; build settings come later from Claude.
 4. **API token for CI:** My Profile → API Tokens → Create token → template "Edit Cloudflare Workers".
@@ -38,14 +37,14 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
 5. **Turnstile** (Phase 1): Turnstile → Add site → domain → get site key + secret.
    - EAS variable `EXPO_PUBLIC_TURNSTILE_SITE_KEY`; Supabase dashboard → Auth → Attack protection → enable CAPTCHA (Turnstile) with the secret.
 6. **Destination photos for trip covers (Plans 53, 55, 56, 99) · before beta:**
-   1. Needs the domain on Cloudflare (§2). R2 → **`travelog-public`** → Settings → **Custom Domains** → Connect domain → `media.<your domain>`; Cloudflare adds the DNS record. Public here means:
+   1. Needs the domain on Cloudflare (§2). R2 → **`triposaur-public`** → Settings → **Custom Domains** → Connect domain → `media.<your domain>`; Cloudflare adds the DNS record. Public here means:
       - anyone with a file's exact link can **view** it, like an image on any website;
       - nobody can **list** what's in the bucket;
       - nobody can **upload, change or delete** files through that address. That needs your Cloudflare login or an R2 API token, which never goes in the app, the repo or chat.
 
       To try photos before the domain is ready, you can turn on the bucket's **Public Development URL** (`r2.dev`) instead. Cloudflare limits how much it serves and means it for testing only, so turn it off once the custom domain works.
    2. Nothing to turn on in Images: our script uploads each photo with its five sizes already made, so Cloudflare never resizes anything (Plan 99).
-   3. **An upload token for this bucket only:** R2 → Manage API tokens → Create token → *Object Read & Write*, applied to **`travelog-public`** only. Copy the Access Key ID and Secret Access Key, and your Account ID (R2 overview page). Keep them in a password manager. Never put them in the repo, a `.env` file in the repo, or chat.
+   3. **An upload token for this bucket only:** R2 → Manage API tokens → Create token → *Object Read & Write*, applied to **`triposaur-public`** only. Copy the Access Key ID and Secret Access Key, and your Account ID (R2 overview page). Keep them in a password manager. Never put them in the repo, a `.env` file in the repo, or chat.
    4. Collect the photos: only ones you have the rights to, and only what you're happy for anyone to see (never personal photos or documents). For each: the file, the places it shows, the country, who took it and the licence.
    5. Adding them, the interim way until Plan 56 is built (`data/destinations/README.md`):
       - put the originals in `data/destinations/photos/` (not committed) and add a row per photo to `data/destinations/destinations.csv`;
@@ -62,13 +61,13 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
 
 ## §4 Supabase — Phase 0 · free for staging, Pro $25/mo for production
 1. Sign up at supabase.com, create an organisation.
-2. Create project **travelog-staging** — region **Mumbai (ap-south-1)**; save the database password in a password manager.
-3. Create project **travelog-prod** — same region. Upgrade it to **Pro** before beta (backups, no pausing).
+2. Create project **triposaur-staging** — region **Mumbai (ap-south-1)**; save the database password in a password manager.
+3. Create project **triposaur-prod** — same region. Upgrade it to **Pro** before beta (backups, no pausing).
 4. For each project: Project Settings → API → copy the Project URL and anon key; Project Settings → General → copy the project ref.
    - EAS variables (per environment): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
    - GitHub secrets: `STAGING_PROJECT_REF`, `PROD_PROJECT_REF`, `STAGING_DB_PASSWORD`, `PROD_DB_PASSWORD`.
 5. Account → Access Tokens → Generate token → GitHub secret `SUPABASE_ACCESS_TOKEN`.
-6. Authentication → URL configuration: add `travelog://*` and `https://<domain>/*` to redirect URLs.
+6. Authentication → URL configuration: add `triposaur://*` and `https://<domain>/*` to redirect URLs.
 7. The service-role key stays in Supabase only — never in the app or GitHub.
 8. **Places autocomplete (Plans 29–30).** Do these in order. Nothing secret ever goes in chat or in the repo.
    1. **Supabase API values.** Project Settings → API (or **Connect** → App frameworks):
@@ -89,34 +88,40 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
    6. **Try it:** `git pull && pnpm dev:go`, then in the app New trip → Where, type "Man", "Hampi", "Japan", "Europe". Cities appear after a moment; countries and continents appear at once. To test a lookup, type a small place you know (it's saved for everyone after).
 
 ## §5 Expo / EAS — Phase 0 · free tier to start
-**Done:** organisation **TravelOGApp** (account name `travelogapp`) with project **travelog** (`c1fca343-1181-4e23-a750-137c4ca9447d`), linked in `apps/mobile/app.config.ts`. You don't need `eas init` or `create-expo-app` — the app already lives in `apps/mobile`.
+**Done:** an organisation and a project, linked in `apps/mobile/app.config.ts` by the project id. You don't need `eas init` or `create-expo-app` — the app already lives in `apps/mobile`.
+
+**To do (Plan 100), the Triposaur names on Expo:**
+1. expo.dev → the organisation → **Settings → General → Rename account** → `triposaur` (or the closest free name). Accounts can be renamed only a few times, so check the spelling.
+2. In that organisation → **Projects → Create project** → name and slug `triposaur`. Copy its **project id** and send it to Claude, with the organisation's new account name. Claude puts both in `apps/mobile/app.config.ts` and the build workflow links. EAS ties builds to the project id and its slug, so the old project can't simply take the new slug.
+3. Add any EAS environment variables again in the new project (expo.dev → project → **Environment variables**), then delete the old project. The robot token (`EXPO_TOKEN`) belongs to the organisation and keeps working.
+4. Build a new development build (steps 5–7): the store id changed to `app.triposaur.mobile`, so it installs as a new app next to the old one. Delete the old one after.
 
 **Create the `EXPO_TOKEN` for GitHub Actions (use a robot user, not your personal token):**
-1. expo.dev → switch to the **TravelOGApp** organisation (top-left account switcher). Check the address bar shows `expo.dev/accounts/travelogapp/…`; if the name differs, tell Claude.
+1. expo.dev → switch to the Triposaur organisation (top-left account switcher). Check the address bar shows `expo.dev/accounts/<its account name>/…`, the same name as `EAS_OWNER` in `apps/mobile/app.config.ts`; if it differs, tell Claude.
 2. Organisation **Settings → Access tokens** (some layouts: **Members → Robot users**) → **Add robot** → name `github-actions`, role **Developer**.
 3. On that robot → **Create token** → name `github-actions` → **copy it now** (shown only once).
    *Fallback if robots aren't available: your **Account settings → Access tokens → Create token**.*
 4. GitHub repo → **Settings → Secrets and variables → Actions → New repository secret** → Name `EXPO_TOKEN`, Secret = the token → **Add secret**. Tell Claude it's added; never paste the token in chat.
 
 **Get the app on your Android phone:**
-5. GitHub → **Actions → "EAS build (Android development)" → Run workflow** → branch `claude/kind-allen-2woote` (or `main` once merged) → profile **`preview`** to try the app (changed in Plan 14; see step 7 for `development`). The GitHub job finishes in about a minute because it only *starts* the build; the build itself runs on Expo's servers (~10–20 min). **Where's the link?** Open the finished run in GitHub: the build link is at the top of the run page (summary) and in the annotations. You can also go to expo.dev → TravelOGApp → travelog → **Builds**.
-6. Open the link on your Android phone → wait for **Finished** → tap **Install** / **Download build** → allow your browser to "install unknown apps" → install **TravelOG**. It's its own app; don't open it through Expo Go.
+5. GitHub → **Actions → "EAS build (Android development)" → Run workflow** → branch `claude/kind-allen-2woote` (or `main` once merged) → profile **`preview`** to try the app (changed in Plan 14; see step 7 for `development`). The GitHub job finishes in about a minute because it only *starts* the build; the build itself runs on Expo's servers (~10–20 min). **Where's the link?** Open the finished run in GitHub: the build link is at the top of the run page (summary) and in the annotations. You can also go to expo.dev → the organisation → the project → **Builds**.
+6. Open the link on your Android phone → wait for **Finished** → tap **Install** / **Download build** → allow your browser to "install unknown apps" → install **Triposaur**. It's its own app; don't open it through Expo Go.
 7. That's it for a **preview** build: the app code is inside the APK, so it works on its own, offline, with no computer. Each new change from Claude needs a new preview build (run step 5 again; ~15 min in the queue plus the build) until EAS Update is set up.
    **Everyday testing without building (Plan 19):** install **Expo Go** from the Play Store / App Store, then on your computer run `git pull && pnpm dev:go` in the repo and scan the QR code **from inside Expo Go** (Expo Go → Scan QR code; same Wi-Fi). The phone's camera opens a web page instead, which only says to use Expo Go (Plan 63). Every change I push shows after a pull, no build needed. Expo Go keeps its own unencrypted test data, and Instagram/Facebook posting falls back to the share sheet there. Profile → This app build says "Running in Expo Go".
    *Development build (for encryption, Instagram/Facebook posting, and when a plan says a new build is needed):* a **development** build has no app code inside; it loads it from a dev server on your computer. On a computer with Node 22 and pnpm 10, on the same Wi-Fi as the phone, run inside a copy of the repo:
    ```bash
-   git clone https://github.com/Gowthamanravindran/TravelOG.git
-   cd TravelOG
+   git clone https://github.com/Gowthamanravindran/Triposaur.git
+   cd Triposaur
    git checkout claude/kind-allen-2woote
    pnpm dev
    ```
-   then open the development build of TravelOG on the phone. After every `git pull`, start with `pnpm dev` again: it installs any packages a plan added (otherwise you'd see `Unable to resolve "<package>"`). When a plan adds phone features, also install a new development build; Profile → **This app build** says whether yours is up to date.
+   then open the development build of Triposaur on the phone. After every `git pull`, start with `pnpm dev` again: it installs any packages a plan added (otherwise you'd see `Unable to resolve "<package>"`). When a plan adds phone features, also install a new development build; Profile → **This app build** says whether yours is up to date.
 8. iPhone: needs the Apple Developer account (§6) first, then `eas device:create` to register your iPhone.
 9. **End-to-end checks (Plan 49, optional):** GitHub runs them nightly. To start one yourself, go to **Actions → "E2E (Android emulator)" → Run workflow**. It builds a release app, runs it on an Android emulator and taps through a first run: welcome, plan a trip, add a stop, a booking and an expense. The run's **e2e-results** download has a screenshot of each step. To run the same flows on your own phone or emulator, install Maestro (`curl -Ls "https://get.maestro.mobile.dev" | bash`), install a preview build, and run `pnpm e2e`. The flows clear the app's data on that device first, so use a test phone or emulator.
 
 ## §6 Apple Developer Program — Phase 1 · $99/yr (individual)
 1. Enrol at developer.apple.com/programs with your Apple ID (individual; needs 2-factor auth). Approval usually takes 1–2 days.
-2. Certificates, Identifiers & Profiles → Identifiers → register App ID `app.travelog.mobile` (Claude confirms the exact id) with capabilities: **Sign in with Apple**, **Push Notifications**, **Associated Domains**.
+2. Certificates, Identifiers & Profiles → Identifiers → register App ID `app.triposaur.mobile` (Claude confirms the exact id) with capabilities: **Sign in with Apple**, **Push Notifications**, **Associated Domains**.
 3. Keys → create an **APNs key** (download the .p8 once) — upload it to EAS with `eas credentials` when Claude asks.
 4. App Store Connect → My Apps → New App (name, bundle id, SKU).
 5. Supabase → Authentication → Providers → Apple: enable; for native sign-in add the bundle id as a client ID.
@@ -132,7 +137,7 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
 6. App signing: let Google manage the app signing key; EAS manages the upload key.
 
 ## §8 Google Cloud (sign-in and Places) — Phase 1 · free (Places pay-as-you-go later)
-1. console.cloud.google.com → create project `travelog`.
+1. console.cloud.google.com → create project `triposaur`.
 2. APIs & Services → OAuth consent screen → External → app name, support email, domain, privacy policy URL (Claude provides) → publish.
 3. Credentials → Create OAuth client ID:
    - **Web application** (used by Supabase to verify tokens) → copy Client ID + secret into Supabase → Authentication → Providers → Google.
@@ -145,7 +150,7 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
 ## §9 Resend (email codes) — Phase 1 · free tier
 1. Sign up at resend.com → Domains → add your domain → add the DNS records it shows in Cloudflare → verify.
 2. API Keys → create.
-3. Supabase → Project Settings → Authentication → SMTP: host `smtp.resend.com`, port 465, user `resend`, password = API key, sender `TravelOG <login@yourdomain>`.
+3. Supabase → Project Settings → Authentication → SMTP: host `smtp.resend.com`, port 465, user `resend`, password = API key, sender `Triposaur <login@yourdomain>`.
 4. Supabase → Authentication → Email templates: Claude provides the 6-digit code template.
 
 ## §10 Maps and routing — Phase 4
@@ -159,7 +164,7 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
 3. Turn on usage alerts at 50 % and 80 % of the limit.
 
 ## §12 Money-making and sharing — Phases 5–6
-1. **Meta for Developers** (Phase 5, optional): create an app → copy the App ID → EAS variable `EXPO_PUBLIC_FACEBOOK_APP_ID` (Plan 15: switches on the "Instagram Story" button in the Studio export screen; posting carousels to Instagram/Facebook works without it). The App ID is public, not a secret; add it in expo.dev → TravelOGApp → travelog → Environment variables, for development, preview and production, then rebuild.
+1. **Meta for Developers** (Phase 5, optional): create an app → copy the App ID → EAS variable `EXPO_PUBLIC_FACEBOOK_APP_ID` (Plan 15: switches on the "Instagram Story" button in the Studio export screen; posting carousels to Instagram/Facebook works without it). The App ID is public, not a secret; add it in expo.dev → the organisation → the project → Environment variables, for development, preview and production, then rebuild.
 2. **RevenueCat** (Phase 6): sign up → create project → add iOS and Android apps (needs App Store Connect API key and Play service account from §6–§7) → EAS variables `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`; webhook secret → Supabase `REVENUECAT_WEBHOOK_SECRET`.
 3. **Store products:** App Store Connect → Subscriptions → "Plus Yearly"; In-App Purchases → "Trip Pass". Play Console → Monetize → same products. Fill tax and banking forms in both consoles (needs PAN and a bank account).
 4. **Affiliate networks:** sign up (e.g. vCommission, EarnKaro, Involve Asia, Travelpayouts) with PAN; tracking IDs go into the `/go` Worker config (Claude adds).

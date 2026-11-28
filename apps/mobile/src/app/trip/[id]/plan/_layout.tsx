@@ -1,4 +1,4 @@
-import { listMembers } from '@travelog/db';
+import { listMembers } from '@triposaur/db';
 import { Tabs } from 'expo-router/tabs';
 
 import { TripHeader } from '@/components/trip-header';

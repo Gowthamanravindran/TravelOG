@@ -8,8 +8,8 @@ import {
   tapRange,
   WEEKDAYS,
   type DateRange,
-} from '@travelog/core';
-import { font, type } from '@travelog/ui';
+} from '@triposaur/core';
+import { font, type } from '@triposaur/ui';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 

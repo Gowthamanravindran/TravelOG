@@ -1,5 +1,5 @@
-import { getSetting, setSetting, type Db } from '@travelog/db';
-import { countryByCode, countryCodeOnGlobe } from '@travelog/globe';
+import { getSetting, setSetting, type Db } from '@triposaur/db';
+import { countryByCode, countryCodeOnGlobe } from '@triposaur/globe';
 
 /**
  * The countries a person has marked as visited (Plan 74). Kept on this phone as a JSON list of

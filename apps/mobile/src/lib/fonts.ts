@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 /**
  * The five faces the app uses (Plan 26), keyed by the family names in
- * `@travelog/ui` `fonts`. Imported one by one so only these files are bundled.
+ * `@triposaur/ui` `fonts`. Imported one by one so only these files are bundled.
  */
 export const FONT_ASSETS = {
   PlusJakartaSans_700Bold,

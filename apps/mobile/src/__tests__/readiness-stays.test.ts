@@ -1,5 +1,5 @@
-import type { Place } from '@travelog/core';
-import { addBooking, addStop, createTripWithStops } from '@travelog/db';
+import type { Place } from '@triposaur/core';
+import { addBooking, addStop, createTripWithStops } from '@triposaur/db';
 
 import { tripReadiness } from '@/lib/readiness';
 import { makeDb } from '@/testing/test-utils';

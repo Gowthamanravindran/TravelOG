@@ -1,4 +1,4 @@
-import { countryByIso } from '@travelog/globe';
+import { countryByIso } from '@triposaur/globe';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 

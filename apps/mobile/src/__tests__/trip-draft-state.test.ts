@@ -1,4 +1,4 @@
-import type { City } from '@travelog/globe';
+import type { City } from '@triposaur/globe';
 
 import { canGoNext, draftReducer, emptyDraft, type DraftState } from '@/lib/trip-draft-state';
 

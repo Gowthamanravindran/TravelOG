@@ -3,8 +3,8 @@ import {
   deleteAttachment,
   listTripAttachments,
   type TripDocument,
-} from '@travelog/db';
-import { type } from '@travelog/ui';
+} from '@triposaur/db';
+import { type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';

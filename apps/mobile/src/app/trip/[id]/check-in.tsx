@@ -1,4 +1,4 @@
-import { getTrip } from '@travelog/db';
+import { getTrip } from '@triposaur/db';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Switch } from 'react-native';
@@ -67,7 +67,7 @@ function CheckInForm() {
           />
         </Between>
         <Body muted small>
-          Read once when you check in, kept on this phone. TravelOG never tracks you in the
+          Read once when you check in, kept on this phone. Triposaur never tracks you in the
           background.
         </Body>
       </Card>

@@ -1,4 +1,4 @@
-import { normalizePlace, rankPlaces, type Place } from '@travelog/core';
+import { normalizePlace, rankPlaces, type Place } from '@triposaur/core';
 import { eq, inArray, like, or } from 'drizzle-orm';
 
 import { newId, tx, type Db } from '../db';
@@ -84,7 +84,7 @@ export function getPlace(db: Db, id: string): Place | undefined {
   return toPlace(row, aliasesOf(db, [id]).get(id) ?? []);
 }
 
-/** Places matching typed text, best first (ranking: @travelog/core rankPlaces). */
+/** Places matching typed text, best first (ranking: @triposaur/core rankPlaces). */
 export function searchPlaces(
   db: Db,
   query: string,

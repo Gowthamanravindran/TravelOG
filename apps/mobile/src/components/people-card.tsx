@@ -1,4 +1,4 @@
-import { addMember, listMembers } from '@travelog/db';
+import { addMember, listMembers } from '@triposaur/db';
 import { useState } from 'react';
 import { View } from 'react-native';
 

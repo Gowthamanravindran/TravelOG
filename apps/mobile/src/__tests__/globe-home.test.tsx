@@ -1,5 +1,5 @@
-import { saveLocalProfile } from '@travelog/db';
-import { defaultTheme } from '@travelog/globe';
+import { saveLocalProfile } from '@triposaur/db';
+import { defaultTheme } from '@triposaur/globe';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import HomeLayout from '@/app/(home)/_layout';

@@ -1,4 +1,4 @@
-import { timeToMinutes } from '@travelog/core';
+import { timeToMinutes } from '@triposaur/core';
 
 export interface TimedItem {
   id: string;

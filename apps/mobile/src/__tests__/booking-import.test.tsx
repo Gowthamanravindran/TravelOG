@@ -1,4 +1,4 @@
-import { createTrip, listAttachments, listBookings, listExpenses } from '@travelog/db';
+import { createTrip, listAttachments, listBookings, listExpenses } from '@triposaur/db';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -7,13 +7,13 @@ import BookingEditor from '@/app/trip/[id]/booking';
 import { BookingsView } from '@/components/bookings-view';
 import { buildImport, stashImport } from '@/lib/booking-import';
 import { makeDb, withData } from '@/testing/test-utils';
-import { emptyDraft, type BookingDraft } from '@travelog/core';
+import { emptyDraft, type BookingDraft } from '@triposaur/core';
 
 // The ticket PDF used by the core tests: printed by a browser, so it's laid out
 // like a real e-ticket.
 const TICKET = readFileSync(
   path.join(
-    path.dirname(require.resolve('@travelog/core/package.json')),
+    path.dirname(require.resolve('@triposaur/core/package.json')),
     'src/pdf/__fixtures__/chromium-ticket.pdf',
   ),
 );

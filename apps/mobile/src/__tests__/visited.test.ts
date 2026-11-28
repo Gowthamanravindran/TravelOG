@@ -1,4 +1,4 @@
-import { setSetting } from '@travelog/db';
+import { setSetting } from '@triposaur/db';
 
 import { addVisited, parseVisited, readVisited, removeVisited, VISITED_KEY } from '@/lib/visited';
 import { makeDb } from '@/testing/test-utils';

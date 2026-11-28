@@ -3,9 +3,9 @@ import {
   type GlobeMapHandle,
   type GlobeMapProps,
   type GlobeStep,
-} from '@travelog/globe';
-import type GlobeMapComponent from '@travelog/globe/src/GlobeMap';
-import { font, spacing, type } from '@travelog/ui';
+} from '@triposaur/globe';
+import type GlobeMapComponent from '@triposaur/globe/src/GlobeMap';
+import { font, spacing, type } from '@triposaur/ui';
 import { forwardRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -35,7 +35,7 @@ export const Globe = forwardRef<GlobeHandle, GlobeProps>(function Globe(props, r
   const ok = useMotionOk();
   if (!hasGlobe()) return null;
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const GlobeMap = require('@travelog/globe/src/GlobeMap').default as typeof GlobeMapComponent;
+  const GlobeMap = require('@triposaur/globe/src/GlobeMap').default as typeof GlobeMapComponent;
   return (
     <View style={[styles.fill, styles.space]}>
       <GlobeMap

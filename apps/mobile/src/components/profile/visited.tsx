@@ -1,5 +1,5 @@
-import { countryByCode, searchCountries, type CountryInfo } from '@travelog/globe';
-import { spacing } from '@travelog/ui';
+import { countryByCode, searchCountries, type CountryInfo } from '@triposaur/globe';
+import { spacing } from '@triposaur/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 

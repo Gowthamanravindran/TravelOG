@@ -1,4 +1,4 @@
-import { createTrip, listTrips } from '@travelog/db';
+import { createTrip, listTrips } from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import EditTrip from '@/app/trip/[id]/edit';

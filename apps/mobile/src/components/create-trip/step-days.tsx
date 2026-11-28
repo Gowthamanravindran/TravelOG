@@ -1,6 +1,6 @@
-import { splitStatus, stopDays, tripLengthDays } from '@travelog/core';
-import { countryByCode } from '@travelog/globe';
-import { font, spacing, type } from '@travelog/ui';
+import { splitStatus, stopDays, tripLengthDays } from '@triposaur/core';
+import { countryByCode } from '@triposaur/globe';
+import { font, spacing, type } from '@triposaur/ui';
 import { useEffect, useRef, useState, type Dispatch } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 

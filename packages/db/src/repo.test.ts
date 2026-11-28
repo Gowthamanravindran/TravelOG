@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { fitTemplate } from '@travelog/core';
+import { fitTemplate } from '@triposaur/core';
 
 import { newId, setClock, type Db } from './db';
 import {

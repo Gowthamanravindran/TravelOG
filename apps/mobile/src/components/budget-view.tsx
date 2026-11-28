@@ -1,5 +1,5 @@
-import { font, type } from '@travelog/ui';
-import { formatRate } from '@travelog/core';
+import { font, type } from '@triposaur/ui';
+import { formatRate } from '@triposaur/core';
 import {
   BUDGET_CATEGORIES,
   getTrip,
@@ -9,7 +9,7 @@ import {
   setBudget,
   tripMoney,
   type BudgetCategory,
-} from '@travelog/db';
+} from '@triposaur/db';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';

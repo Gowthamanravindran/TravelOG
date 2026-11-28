@@ -1,5 +1,5 @@
 import { asc, eq } from 'drizzle-orm';
-import { isLocalDate, tripState, type TripState } from '@travelog/core';
+import { isLocalDate, tripState, type TripState } from '@triposaur/core';
 
 import { deleteRow, getRow, insertRow, liveRows, now, tx, updateRow, type Db } from '../db';
 import { bookings, budgets, itineraryItems, trips, tripMembers } from '../schema';

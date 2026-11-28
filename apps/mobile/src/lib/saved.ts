@@ -1,4 +1,4 @@
-import { normalizePlace } from '@travelog/core';
+import { normalizePlace } from '@triposaur/core';
 import {
   getPlace,
   getTrip,
@@ -7,7 +7,7 @@ import {
   type SavedInput,
   type SavedPlace,
   type SavedSource,
-} from '@travelog/db';
+} from '@triposaur/db';
 
 import type { StopPlaceValue } from '@/ui/stop-place-field';
 

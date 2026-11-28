@@ -4,7 +4,7 @@
 // credits GeoNames on its licences screen. Rows are [id, name, countryCode, lat, lng, region?],
 // sorted by population, largest first. The ids are GeoNames ids, the same ones the app's places
 // use as `gn:<id>`.
-import { distanceKm } from '@travelog/core';
+import { distanceKm } from '@triposaur/core';
 
 export type City = {
   /** GeoNames id as text; or a whole place id (`osm:…`) for a city that came from the server. */

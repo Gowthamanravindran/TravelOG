@@ -1,5 +1,5 @@
-import { castVote, deletePoll, listMembers, listPolls, lockPoll, pollResults } from '@travelog/db';
-import { type } from '@travelog/ui';
+import { castVote, deletePoll, listMembers, listPolls, lockPoll, pollResults } from '@triposaur/db';
+import { type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';

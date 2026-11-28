@@ -1,5 +1,5 @@
 {
-  "name": "@travelog/globe",
+  "name": "@triposaur/globe",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@travelog/core": "workspace:*"
+    "@triposaur/core": "workspace:*"
   },
   "peerDependencies": {
     "react": "*",

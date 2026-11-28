@@ -1,4 +1,4 @@
-# TravelOG
+# Triposaur
 
 Plan trips with your crew, vote on where to go, run the trip live, and turn it into memories you can post to Instagram. iOS + Android, India-first.
 
@@ -30,7 +30,7 @@ Plan trips with your crew, vote on where to go, run the trip live, and turn it i
 ```bash
 pnpm install
 pnpm lint && pnpm typecheck && pnpm test
-pnpm --filter @travelog/mobile start   # open in Expo Go
+pnpm --filter @triposaur/mobile start   # open in Expo Go
 ```
 Structure, commands and conventions: [CLAUDE.md](CLAUDE.md).
 

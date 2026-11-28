@@ -1,4 +1,4 @@
-import { saveLocalProfile } from '@travelog/db';
+import { saveLocalProfile } from '@triposaur/db';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import HomeLayout from '@/app/(home)/_layout';

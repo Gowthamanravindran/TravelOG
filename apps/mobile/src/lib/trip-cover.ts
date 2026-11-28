@@ -1,4 +1,4 @@
-import { getPlace, type Db } from '@travelog/db';
+import { getPlace, type Db } from '@triposaur/db';
 
 import { useQuery } from '@/data/provider';
 

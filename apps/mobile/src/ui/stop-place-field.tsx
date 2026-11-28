@@ -1,5 +1,5 @@
-import type { LatLng } from '@travelog/core';
-import { type } from '@travelog/ui';
+import type { LatLng } from '@triposaur/core';
+import { type } from '@triposaur/ui';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 

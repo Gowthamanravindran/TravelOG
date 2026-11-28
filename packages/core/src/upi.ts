@@ -1,6 +1,6 @@
 /**
  * Builds a UPI payment link (upi://pay?...) that opens the payer's UPI app with
- * the amount filled in. TravelOG never handles the money itself.
+ * the amount filled in. Triposaur never handles the money itself.
  */
 export function upiPayLink(input: {
   payeeVpa: string;

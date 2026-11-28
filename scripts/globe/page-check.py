@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PKG = os.path.join(ROOT, "packages", "globe")
-HTML = "/tmp/travelog-globe.html"
+HTML = "/tmp/triposaur-globe.html"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from globe_page import build  # noqa: E402
 

@@ -1,15 +1,15 @@
 {
-  "name": "@travelog/mobile",
+  "name": "@triposaur/mobile",
   "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/figtree": "^0.4.1",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@expo/ui": "~58.0.27",
-    "@travelog/core": "workspace:*",
-    "@travelog/db": "workspace:*",
-    "@travelog/globe": "workspace:*",
-    "@travelog/ui": "workspace:*",
+    "@triposaur/core": "workspace:*",
+    "@triposaur/db": "workspace:*",
+    "@triposaur/globe": "workspace:*",
+    "@triposaur/ui": "workspace:*",
     "drizzle-orm": "0.45.4",
     "expo": "~58.0.23",
     "expo-asset": "~58.0.20",
@@ -78,7 +78,7 @@
       "/dist/"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|uuid|standard-navigation|drizzle-orm|@travelog/.*)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|uuid|standard-navigation|drizzle-orm|@triposaur/.*)"
     ],
     "testTimeout": 30000,
     "setupFiles": [

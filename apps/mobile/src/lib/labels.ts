@@ -1,5 +1,5 @@
-import type { TileFamily } from '@travelog/ui';
-import type { BookingType, BudgetCategory, ItemType, PollType, SplitMethod } from '@travelog/db';
+import type { TileFamily } from '@triposaur/ui';
+import type { BookingType, BudgetCategory, ItemType, PollType, SplitMethod } from '@triposaur/db';
 
 import { isIconName, type IconName } from '@/ui/icon';
 import type { ArtName } from '@/ui/art';

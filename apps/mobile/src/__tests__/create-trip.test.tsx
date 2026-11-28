@@ -1,5 +1,5 @@
-import { monthOf, shiftMonth, localDateIn, type Place } from '@travelog/core';
-import { listStops, listTrips, saveLocalProfile, savePlaces } from '@travelog/db';
+import { monthOf, shiftMonth, localDateIn, type Place } from '@triposaur/core';
+import { listStops, listTrips, saveLocalProfile, savePlaces } from '@triposaur/db';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { DeviceEventEmitter } from 'react-native';
 

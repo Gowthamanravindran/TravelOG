@@ -1,4 +1,4 @@
-import { themeFor, type Mode, type Scheme, type Theme } from '@travelog/ui';
+import { themeFor, type Mode, type Scheme, type Theme } from '@triposaur/ui';
 import { createContext, useContext, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 

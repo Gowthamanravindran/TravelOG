@@ -1,4 +1,4 @@
-import { type } from '@travelog/ui';
+import { type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 

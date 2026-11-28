@@ -1,4 +1,4 @@
-import { dateFormatter, formatMoney, minorDigits, toMinor } from '@travelog/core';
+import { dateFormatter, formatMoney, minorDigits, toMinor } from '@triposaur/core';
 
 export const CURRENCIES = [
   'INR',

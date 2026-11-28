@@ -1,4 +1,4 @@
-package app.travelog.socialshare
+package app.triposaur.socialshare
 
 import androidx.core.content.FileProvider
 

@@ -1,4 +1,4 @@
-# 02 · Design System — TravelOG
+# 02 · Design System — Triposaur
 
 **Feel:** modern, fun, professional. Clean structure and calm neutrals do the "professional"; colour, emoji covers, rounded shapes and micro-animations do the "fun". Fun lives in accents, never in body text or data.
 

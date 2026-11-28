@@ -6,7 +6,7 @@ import {
   listItems,
   updateItem,
   type ItemType,
-} from '@travelog/db';
+} from '@triposaur/db';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';

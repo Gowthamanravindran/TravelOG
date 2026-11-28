@@ -1,5 +1,5 @@
 {
-  "name": "@travelog/db",
+  "name": "@triposaur/db",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@travelog/core": "workspace:*",
+    "@triposaur/core": "workspace:*",
     "drizzle-orm": "0.45.4",
     "uuid": "^14.0.3"
   },

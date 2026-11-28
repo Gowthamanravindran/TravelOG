@@ -20,7 +20,7 @@ Owner steps refer to numbered sections in [14 · Owner setup](14-owner-setup.md)
 >
 > **Plan 13** adds more account-free parts ahead of schedule: local reminders (Phase 4), expenses in other currencies (Phase 3), the photo pool and collage editor with share-sheet export (Phase 5, without uploads or the Instagram Stories intent), and manual check-ins with an optional one-off location (Phase 4, without the background timeline). The admin app skeleton moves to the accounts milestone, since its only page edits server config.
 >
-> **Plan 15** replaces Phase 5's collage editor with the **Studio**, a seamless carousel maker in a Memories tab, built without Skia, with posting handed off to Instagram / Facebook / Photos through a small local native module. What still waits for accounts in Phase 5: the shared photo pool (uploads), posting to the TravelOG Feed, and Verified trips.
+> **Plan 15** replaces Phase 5's collage editor with the **Studio**, a seamless carousel maker in a Memories tab, built without Skia, with posting handed off to Instagram / Facebook / Photos through a small local native module. What still waits for accounts in Phase 5: the shared photo pool (uploads), posting to the Triposaur Feed, and Verified trips.
 
 ## How each phase runs
 1. Claude opens a branch `phase-N-<name>`, works in small commits, keeps tests green.

@@ -1,4 +1,4 @@
-import type { Place, WhereBooking, WherePlace, WhereStop, WhereTrip } from '@travelog/core';
+import type { Place, WhereBooking, WherePlace, WhereStop, WhereTrip } from '@triposaur/core';
 import { eq } from 'drizzle-orm';
 
 import { deleteRow, getRow, insertRow, liveRows, tx, updateRow, type Db } from '../db';
@@ -80,7 +80,7 @@ export function listStops(db: Db, tripId: string): TripStop[] {
   );
 }
 
-/** Everything `whereabouts` (@travelog/core) needs for one trip. */
+/** Everything `whereabouts` (@triposaur/core) needs for one trip. */
 export function whereInputs(
   db: Db,
   tripId: string,

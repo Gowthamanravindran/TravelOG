@@ -1,4 +1,4 @@
-import { daysBetween, localDateIn } from '@travelog/core';
+import { daysBetween, localDateIn } from '@triposaur/core';
 import { and, eq, inArray } from 'drizzle-orm';
 
 import { deleteRow, getRow, insertRow, liveRows, now, tx, updateRow, type Db } from '../db';

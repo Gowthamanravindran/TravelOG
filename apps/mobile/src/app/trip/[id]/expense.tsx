@@ -5,8 +5,8 @@ import {
   listMembers,
   type BudgetCategory,
   type SplitMethod,
-} from '@travelog/db';
-import { convertMinor, formatRate, parseRate } from '@travelog/core';
+} from '@triposaur/db';
+import { convertMinor, formatRate, parseRate } from '@triposaur/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';

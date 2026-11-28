@@ -1,4 +1,4 @@
-import { getLocalProfile, saveLocalProfile } from '@travelog/db';
+import { getLocalProfile, saveLocalProfile } from '@triposaur/db';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
@@ -42,7 +42,7 @@ export default function Welcome() {
         <Art name="airplane" size={64} float delay={400} style={styles.plane} />
         <Art name="sparkles" size={40} float delay={800} style={styles.sparkles} />
       </ArtBackdrop>
-      <H1 eyebrow="Welcome to TravelOG">Plan trips with your friends</H1>
+      <H1 eyebrow="Welcome to Triposaur">Plan trips with your friends</H1>
       <Body muted>Vote, split, go. Your trips are saved on this phone and work offline.</Body>
       <Field
         label="Your name"

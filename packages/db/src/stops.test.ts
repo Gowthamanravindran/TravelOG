@@ -1,4 +1,4 @@
-import { whereabouts } from '@travelog/core';
+import { whereabouts } from '@triposaur/core';
 import { describe, expect, it } from 'vitest';
 
 import { outbox } from './schema';

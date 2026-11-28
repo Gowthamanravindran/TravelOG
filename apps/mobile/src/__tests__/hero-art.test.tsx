@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { createTrip, listTrips } from '@travelog/db';
+import { createTrip, listTrips } from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import Licenses from '@/app/licenses';
@@ -80,7 +80,7 @@ describe('licences', () => {
       ).packages.map((p) => p.name),
     );
     const missing = Object.keys(pkg.dependencies).filter(
-      (d) => !d.startsWith('@travelog/') && !listed.has(d),
+      (d) => !d.startsWith('@triposaur/') && !listed.has(d),
     );
     expect(missing).toEqual([]);
   });

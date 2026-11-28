@@ -1,5 +1,5 @@
-import { addDays, localDateIn } from '@travelog/core';
-import { addItem, createTrip, ensureMainVariant, listCheckIns } from '@travelog/db';
+import { addDays, localDateIn } from '@triposaur/core';
+import { addItem, createTrip, ensureMainVariant, listCheckIns } from '@triposaur/db';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import TodayTab from '@/app/trip/[id]/live/index';

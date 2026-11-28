@@ -1,5 +1,5 @@
-import type { TripWithState } from '@travelog/db';
-import { radius, spacing, type } from '@travelog/ui';
+import type { TripWithState } from '@triposaur/db';
+import { radius, spacing, type } from '@triposaur/ui';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { dateRange } from '@/lib/format';

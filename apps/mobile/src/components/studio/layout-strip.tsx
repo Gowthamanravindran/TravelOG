@@ -6,9 +6,9 @@ import {
   type StudioDoc,
   type StudioFormat,
   type StudioTemplateId,
-} from '@travelog/core';
-import { newId } from '@travelog/db';
-import { type } from '@travelog/ui';
+} from '@triposaur/core';
+import { newId } from '@triposaur/db';
+import { type } from '@triposaur/ui';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 

@@ -1,4 +1,4 @@
-import { saveLocalProfile } from '@travelog/db';
+import { saveLocalProfile } from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 // Where the globe cannot run (Expo Go without the web view, an old build), each tab is a plain

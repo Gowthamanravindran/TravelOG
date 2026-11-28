@@ -1,5 +1,5 @@
-import { tripDayNumber } from '@travelog/core';
-import { listTrips, type TripWithState } from '@travelog/db';
+import { tripDayNumber } from '@triposaur/core';
+import { listTrips, type TripWithState } from '@triposaur/db';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useWindowDimensions } from 'react-native';

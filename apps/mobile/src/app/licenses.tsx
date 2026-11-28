@@ -1,4 +1,4 @@
-import { font, spacing, type } from '@travelog/ui';
+import { font, spacing, type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -88,7 +88,7 @@ export default function Licenses() {
               <H1>Licences and credits</H1>
               <Button label="Done" variant="link" onPress={() => router.back()} />
             </Between>
-            <Body muted>TravelOG is built with work by others. Thank you to everyone below.</Body>
+            <Body muted>Triposaur is built with work by others. Thank you to everyone below.</Body>
             {groups.map((g) => (
               <View key={g} style={{ gap: spacing.sm }}>
                 <Text style={[type.label, { color: t.ink2 }]}>{g.toUpperCase()}</Text>

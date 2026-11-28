@@ -1,4 +1,4 @@
-import { font, radius, type } from '@travelog/ui';
+import { font, radius, type } from '@triposaur/ui';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon, type IconName } from './icon';

@@ -54,7 +54,7 @@ export function r2Client(env, fetcher = fetch) {
     service: 's3',
     region: 'auto',
   });
-  const bucket = env.R2_BUCKET || 'travelog-public';
+  const bucket = env.R2_BUCKET || 'triposaur-public';
   const url = (key) =>
     `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${bucket}/${encodeURI(key)}`;
   return {
@@ -84,7 +84,7 @@ export async function upload(client, key, body, contentType) {
   return 'uploaded';
 }
 
-/** Same as normalizePlace in @travelog/core: lowercase, no accents, single spaces. */
+/** Same as normalizePlace in @triposaur/core: lowercase, no accents, single spaces. */
 export function normalizePlace(s) {
   return s
     .normalize('NFD')
@@ -239,7 +239,7 @@ async function main() {
   const client = process.argv.includes('--no-upload') ? null : r2Client(process.env);
   if (client?.missing) {
     console.error(
-      `Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (an R2 token for travelog-public), or pass --no-upload. Missing: ${client.missing.join(', ')}`,
+      `Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (an R2 token for triposaur-public), or pass --no-upload. Missing: ${client.missing.join(', ')}`,
     );
     process.exit(1);
   }

@@ -1,4 +1,4 @@
-import type { Place } from '@travelog/core';
+import type { Place } from '@triposaur/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {

@@ -1,5 +1,5 @@
-import { schema, type Db } from '@travelog/db';
-import migrations from '@travelog/db/drizzle/migrations';
+import { schema, type Db } from '@triposaur/db';
+import migrations from '@triposaur/db/drizzle/migrations';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import * as Crypto from 'expo-crypto';
@@ -8,6 +8,8 @@ import { openDatabaseSync } from 'expo-sqlite';
 
 import { isExpoGo } from '@/lib/runtime';
 
+// These file names keep the app's first working name (Plan 100): renaming them would lose the
+// trips already saved on a phone.
 const KEY_NAME = 'travelog.db.key';
 const DB_NAME = 'travelog.db';
 /** Expo Go can't encrypt, so it gets its own test database (Plan 19). */

@@ -1,4 +1,4 @@
-# 01 · Product Spec — TravelOG
+# 01 · Product Spec — Triposaur
 
 > Plan trips with your crew, vote on where to go, run the trip live, and turn it into memories.
 
@@ -123,7 +123,7 @@ A segmented control at the top switches between searching and the ticket wallet.
 - Fields: provider, PNR/confirmation #, times, who it covers, cost (auto-adds to budget/expenses), attachments (PDF, image).
 - Attachments cached offline automatically when the trip becomes Upcoming.
 - Reminders (check-in opens, departure in 3 h).
-- v2: forward confirmation emails to `trip-xyz@in.travelog.app` → parsed into bookings.
+- v2: forward confirmation emails to `trip-xyz@in.triposaur.app` → parsed into bookings.
 
 **Documents** (Plan 40): Bookings has two tabs, All bookings · Documents. Documents lists every ticket, voucher and trip document (passport, insurance), grouped by booking. They are kept on the phone and open without signal. The trip header's Documents button reaches them from anywhere, including Trip mode.
 
@@ -219,11 +219,11 @@ Dark, high-contrast UI built for one-handed use outdoors. Header: trip name · "
 3. **Auto-pick**: best ~9–20 photos (on-device: faces, sharpness, diversity by place/day).
 4. **Collage editor**: templates (grid, polaroid, film strip, map + photos, "trip stats" card), drag to swap, text, stickers (route line, dates, km, ₹ spent).
 5. **Export**: 1080×1350 (IG post, 4:5), 1080×1920 (Story/Reel cover), 1080×1080; carousel export for multi-slide posts.
-6. **Share**: Instagram Story (IG Stories share intent), Instagram feed (share sheet), WhatsApp, save to gallery, **post to TravelOG Feed**.
+6. **Share**: Instagram Story (IG Stories share intent), Instagram feed (share sheet), WhatsApp, save to gallery, **post to Triposaur Feed**.
 
 Free tier: watermark + standard resolution; Plus/Pass: HD, no watermark, premium templates.
 
-**Studio (Plan 15).** Memories is a tab in Plan and Trip mode. The collage editor is a **seamless carousel maker**: one wide canvas of 1–10 slides (4:5, 1:1 or 9:16) where photos, text, emoji stickers and a trip-stats card can sit across the seams, so the post scrolls as one picture. Seamless templates (panorama, bridge, polaroids, film roll, split grid) plus one-page layouts; drag, pinch, twist, crop, snapping, undo. Export is exactly 1080 px wide with a small "Made with TravelOG" mark on the last slide (free for now). Posting hands the slides to the apps, because Meta's publishing API covers only Business/Creator accounts: Android opens Instagram's new-post screen or Facebook with all slides; iPhone saves them to Photos in order and opens Instagram; Instagram Story direct with the Meta App ID; save to gallery; any app via the share sheet. Candidates for Plus later: premium templates, HD, no mark.
+**Studio (Plan 15).** Memories is a tab in Plan and Trip mode. The collage editor is a **seamless carousel maker**: one wide canvas of 1–10 slides (4:5, 1:1 or 9:16) where photos, text, emoji stickers and a trip-stats card can sit across the seams, so the post scrolls as one picture. Seamless templates (panorama, bridge, polaroids, film roll, split grid) plus one-page layouts; drag, pinch, twist, crop, snapping, undo. Export is exactly 1080 px wide with a small "Made with Triposaur" mark on the last slide (free for now). Posting hands the slides to the apps, because Meta's publishing API covers only Business/Creator accounts: Android opens Instagram's new-post screen or Facebook with all slides; iPhone saves them to Photos in order and opens Instagram; Instagram Story direct with the Meta App ID; save to gallery; any app via the share sheet. Candidates for Plus later: premium templates, HD, no mark.
 
 ---
 
@@ -301,7 +301,7 @@ Free-tier AI runs on Claude Haiku 5.5 so it costs a few rupees per user per year
 
 ## 10. Sharing past itineraries ("Verified trips")
 
-A paid itinerary marketplace is out of scope for v1: free plans are everywhere, and payments, refunds and quality disputes cost more than the sales would earn. Instead, TravelOG makes its itineraries more useful than a blog post and rewards people for sharing them.
+A paid itinerary marketplace is out of scope for v1: free plans are everywhere, and payments, refunds and quality disputes cost more than the sales would earn. Instead, Triposaur makes its itineraries more useful than a blog post and rewards people for sharing them.
 
 ### 10.1 Flow
 1. When a trip ends, the app drafts a **shareable itinerary** alongside the Memories prompt. Members' names, private bookings, PNRs and per-person splits are removed.
@@ -316,7 +316,7 @@ A paid itinerary marketplace is out of scope for v1: free plans are everywhere, 
 | Creator earnings | A share of the affiliate commission when someone who copied the plan books through Find & book |
 | Credits | e.g. 5 copies → a free Trip Pass; tips from readers |
 | Status | Copy count, Verified badge, "Top Spiti planner", placement in Explore |
-| Instagram loop | Memories collage carries "Plan this trip on TravelOG" |
+| Instagram loop | Memories collage carries "Plan this trip on Triposaur" |
 
 Paid itineraries may return later for a small set of verified local experts.
 

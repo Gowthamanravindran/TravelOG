@@ -1,4 +1,4 @@
-import { addItem, createTrip, ensureMainVariant, listItems } from '@travelog/db';
+import { addItem, createTrip, ensureMainVariant, listItems } from '@triposaur/db';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 

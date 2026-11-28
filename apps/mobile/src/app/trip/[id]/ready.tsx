@@ -9,9 +9,9 @@ import {
   updateChecklistItem,
   type ChecklistItem,
   type ChecklistSection,
-} from '@travelog/db';
-import type { AutoItem } from '@travelog/core';
-import { type } from '@travelog/ui';
+} from '@triposaur/db';
+import type { AutoItem } from '@triposaur/core';
+import { type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';

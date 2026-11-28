@@ -1,5 +1,5 @@
-import type { TripInput } from '@travelog/db';
-import { currencyLabel, placeText, timeZoneLabel, type Place } from '@travelog/core';
+import type { TripInput } from '@triposaur/db';
+import { currencyLabel, placeText, timeZoneLabel, type Place } from '@triposaur/core';
 import { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 

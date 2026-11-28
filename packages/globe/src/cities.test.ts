@@ -1,4 +1,4 @@
-import { distanceKm } from '@travelog/core';
+import { distanceKm } from '@triposaur/core';
 import { describe, expect, it } from 'vitest';
 
 import {

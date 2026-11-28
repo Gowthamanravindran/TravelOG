@@ -2,7 +2,7 @@
 
 > **Interim.** This bundles the photo list in the app, so a new photo needs an app release. Plan 56 replaces it with a Supabase catalogue (`destination_photos`) before beta; this folder and `pnpm media:destinations` are then removed.
 
-Trip covers come from photos in our public Cloudflare R2 bucket, `travelog-public` (Plan 55). Anyone with a link can view its files, so put nothing personal there; people's own photos live in the private `travelog-media-*` buckets. Each photo is stored with five ready-made WebP copies, 320 to 1440 pixels wide, so nothing is resized when the app asks (Plan 99). To add photos:
+Trip covers come from photos in our public Cloudflare R2 bucket, `triposaur-public` (Plan 55). Anyone with a link can view its files, so put nothing personal there; people's own photos live in the private `triposaur-media-*` buckets. Each photo is stored with five ready-made WebP copies, 320 to 1440 pixels wide, so nothing is resized when the app asks (Plan 99). To add photos:
 
 1. Put each original in `data/destinations/photos/`, for example `data/destinations/photos/goa.jpg`. Use only photos you have the rights to use. This folder is not committed.
 2. Add one row per photo to `destinations.csv`:
@@ -17,7 +17,7 @@ Trip covers come from photos in our public Cloudflare R2 bucket, `travelog-publi
    | `license` | The licence or permission | `Own photo` / `CC BY 4.0` |
    | `source` | Optional link to the original | `https://commons.wikimedia.org/…` |
 
-3. In a terminal, set your R2 token for `travelog-public` (`docs/14` §3 step 6) for this session only, then run the script:
+3. In a terminal, set your R2 token for `triposaur-public` (`docs/14` §3 step 6) for this session only, then run the script:
 
    ```bash
    export R2_ACCOUNT_ID=… R2_ACCESS_KEY_ID=… R2_SECRET_ACCESS_KEY=…

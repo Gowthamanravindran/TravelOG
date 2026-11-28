@@ -6,8 +6,8 @@ import {
   undo,
   type History,
   type StudioDoc,
-} from '@travelog/core';
-import { getProject, saveProjectDoc, type StudioProject } from '@travelog/db';
+} from '@triposaur/core';
+import { getProject, saveProjectDoc, type StudioProject } from '@triposaur/db';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useDb, useMutate } from '@/data/provider';

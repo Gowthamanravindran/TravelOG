@@ -1,6 +1,6 @@
-import { getTrip, listMembers } from '@travelog/db';
-import { daysUntilStart, tripDayNumber, tripState } from '@travelog/core';
-import { font, type } from '@travelog/ui';
+import { getTrip, listMembers } from '@triposaur/db';
+import { daysUntilStart, tripDayNumber, tripState } from '@triposaur/core';
+import { font, type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { InsetView } from '@/ui/inset-view';

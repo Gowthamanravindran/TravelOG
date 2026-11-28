@@ -1,4 +1,4 @@
-# 05 · Profit Plan — TravelOG
+# 05 · Profit Plan — Triposaur
 
 **Interactive version:** [`mockups/profit-calculator.html`](../mockups/profit-calculator.html) (open in a browser; every assumption is a slider). The tables below are produced by the same formulas.
 

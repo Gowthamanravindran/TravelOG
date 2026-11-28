@@ -1,5 +1,5 @@
-import type { Place } from '@travelog/core';
-import { getPlace, listTrips, saveLocalProfile, savePlaces, seedPlaces } from '@travelog/db';
+import type { Place } from '@triposaur/core';
+import { getPlace, listTrips, saveLocalProfile, savePlaces, seedPlaces } from '@triposaur/db';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 

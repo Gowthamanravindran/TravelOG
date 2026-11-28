@@ -31,7 +31,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - name: Export Android bundle
-        run: pnpm --filter @travelog/mobile export:android
+        run: pnpm --filter @triposaur/mobile export:android
       - name: Check bundle size budget
         run: node scripts/check-bundle-size.mjs
       # Plan 63: the dev server also serves a web page; make sure it still bundles and renders.

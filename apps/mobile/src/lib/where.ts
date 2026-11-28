@@ -8,8 +8,8 @@ import {
   type RouteItem,
   type WherePlace,
   type Whereabouts,
-} from '@travelog/core';
-import { getSetting, setSetting, whereInputs, type Db } from '@travelog/db';
+} from '@triposaur/core';
+import { getSetting, setSetting, whereInputs, type Db } from '@triposaur/db';
 
 import { useQuery } from '@/data/provider';
 

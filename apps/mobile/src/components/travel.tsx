@@ -5,9 +5,9 @@ import {
   formatMinutes,
   type BestOrder,
   type LatLng,
-} from '@travelog/core';
-import type { Item } from '@travelog/db';
-import { type } from '@travelog/ui';
+} from '@triposaur/core';
+import type { Item } from '@triposaur/db';
+import { type } from '@triposaur/ui';
 import { Text, View } from 'react-native';
 
 import { BottomSheet } from '@/ui/bottom-sheet';

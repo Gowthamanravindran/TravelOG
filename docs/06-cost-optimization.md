@@ -1,4 +1,4 @@
-# 06 · Cost Optimisation — TravelOG
+# 06 · Cost Optimisation — Triposaur
 
 How to cut AI and infrastructure cost per user without making the app worse. Numbers come from the same model as [05 · Profit plan](05-profit-plan.md); the [calculator](../mockups/profit-calculator.html) has an **Optimised costs** switch.
 

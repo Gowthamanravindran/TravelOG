@@ -1,5 +1,5 @@
-import { localToUtcIso } from '@travelog/core';
-import type { PhotoInput } from '@travelog/db';
+import { localToUtcIso } from '@triposaur/core';
+import type { PhotoInput } from '@triposaur/db';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TravelOG · Plan trips with your friends</title>
+<title>Triposaur · Plan trips with your friends</title>
 <meta name="description" content="Plan trips with your friends — vote on where to go, split the money, and keep the memories. Join the waitlist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,12 +87,12 @@
     <div class="card"><span class="chip">✨ Trip check</span><div style="font-size:13px;margin-top:6px">Rain likely 3–6 pm — swap kayaking for the spice farm?</div></div>
   </aside>
 </main>
-<footer>© TravelOG</footer>
+<footer>© Triposaur</footer>
 <script src="config.js"></script>
 <script>
 (function () {
   var form = document.getElementById('wl'), msg = document.getElementById('msg'), btn = document.getElementById('go');
-  var cfg = window.TRAVELOG_CONFIG || {};
+  var cfg = window.TRIPOSAUR_CONFIG || {};
   function say(text, kind) { msg.textContent = text; msg.className = 'msg ' + (kind || ''); }
   form.addEventListener('submit', function (e) {
     e.preventDefault();

@@ -23,7 +23,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { spacing } from '@travelog/ui';
+import { spacing } from '@triposaur/ui';
 
 import { Icon } from './icon';
 import { useTheme } from './theme';

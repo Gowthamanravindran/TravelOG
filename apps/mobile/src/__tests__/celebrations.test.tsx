@@ -1,4 +1,4 @@
-import { listTrips, saveLocalProfile } from '@travelog/db';
+import { listTrips, saveLocalProfile } from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { SafeAreaProvider } from 'react-native-safe-area-context';

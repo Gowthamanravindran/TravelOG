@@ -1,6 +1,6 @@
-import { stopRows, type Place } from '@travelog/core';
-import { savePlaces } from '@travelog/db';
-import type { City } from '@travelog/globe';
+import { stopRows, type Place } from '@triposaur/core';
+import { savePlaces } from '@triposaur/db';
+import type { City } from '@triposaur/globe';
 
 import { draftCountries, draftStops, draftToSave } from '@/lib/trip-draft-save';
 import { makeDb } from '@/testing/test-utils';

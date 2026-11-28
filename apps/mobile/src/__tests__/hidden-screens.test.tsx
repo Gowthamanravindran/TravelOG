@@ -1,4 +1,4 @@
-import { createTrip, whereInputs, type Db } from '@travelog/db';
+import { createTrip, whereInputs, type Db } from '@triposaur/db';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';
@@ -22,8 +22,8 @@ import { makeDb } from '@/testing/test-utils';
 
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 // Counts trip reads; behaves as the real one.
-jest.mock('@travelog/db', () => {
-  const actual = jest.requireActual('@travelog/db');
+jest.mock('@triposaur/db', () => {
+  const actual = jest.requireActual('@triposaur/db');
   return { ...actual, whereInputs: jest.fn(actual.whereInputs) };
 });
 jest.mock('expo-location', () => ({ requestForegroundPermissionsAsync: jest.fn() }));

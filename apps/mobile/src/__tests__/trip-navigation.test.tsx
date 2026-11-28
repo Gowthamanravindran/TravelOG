@@ -1,4 +1,4 @@
-import { addMember, createTrip, type Db } from '@travelog/db';
+import { addMember, createTrip, type Db } from '@triposaur/db';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import type { ReactNode } from 'react';

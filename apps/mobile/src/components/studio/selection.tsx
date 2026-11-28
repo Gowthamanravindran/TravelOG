@@ -7,7 +7,7 @@ import {
   type GestureDelta,
   type Layer,
   type StudioDoc,
-} from '@travelog/core';
+} from '@triposaur/core';
 import { useEffect, useRef, useState } from 'react';
 import {
   PanResponder,

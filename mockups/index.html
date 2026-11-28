@@ -1,5 +1,5 @@
-<title>TravelOG Prototype</title>
-<meta name="description" content="Clickable phone prototype of TravelOG: Home, Plan and Trip modes plus Memories.">
+<title>Triposaur Prototype</title>
+<meta name="description" content="Clickable phone prototype of Triposaur: Home, Plan and Trip modes plus Memories.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
@@ -556,14 +556,14 @@ function homeExplore(){
 function homeProfile(){
   return `<div class="top"><h2>Profile</h2><button class="icon-btn" aria-label="Settings">${ic('more')}</button></div>
   <div class="row" style="gap:14px"><span class="av" style="width:64px;height:64px;font-size:24px;background:var(--coral);margin:0">Y</span>
-    <div><h3 style="font-size:20px">You</h3><div class="small muted">@travelog_you · Bengaluru</div><span class="chip accent" style="margin-top:6px">Free plan</span></div></div>
+    <div><h3 style="font-size:20px">You</h3><div class="small muted">@triposaur_you · Bengaluru</div><span class="chip accent" style="margin-top:6px">Free plan</span></div></div>
   <div class="stats3" style="margin-top:16px">
     ${[['12','trips'],['47','days away'],['3,840','km']].map(s=>`<div class="card stat" style="padding:12px"><b>${s[0]}</b><span class="tiny muted">${s[1]}</span></div>`).join('')}
   </div>
   <div class="section-h"><h3>Memories</h3><span class="link">All</span></div>
   <div class="grid3">${['🛶','🏔️','🌴','🛕','🐘','🌅'].map((e,i)=>`<div class="ph" style="background:${['#B7E4C7','#CDB4DB','#BDE0FE','#FFD6A5','#FFC8DD','#FFE6E2'][i]}">${e}</div>`).join('')}</div>
   <div class="card" style="margin-top:16px;background:linear-gradient(135deg,var(--indigo),#8B5CF6);color:#fff;border:0">
-    <b style="font-family:var(--display);font-size:17px">TravelOG Plus</b>
+    <b style="font-family:var(--display);font-size:17px">Triposaur Plus</b>
     <div class="small" style="opacity:.9">Unlimited trips & photos, offline maps, HD memories. ₹1,199/yr or ₹199 per trip.</div>
   </div>
   <div class="stack" style="margin-top:16px;gap:0">${['Friends & crews','Notifications','Privacy & location','Currency · INR','Delete account'].map(s=>`<div class="between" style="padding:12px 2px;border-bottom:1px solid var(--line)"><span>${s}</span><span class="muted">›</span></div>`).join('')}</div>`;
@@ -688,7 +688,7 @@ function myBook(){
     ${tk('Bus · HRTC Volvo','DEL','MNL','Fri 14 Nov · 18:30 → 07:15 · Seat 21–25','8K2QXP',all,7250,true)}
     ${tk('Camp','Chandratal','2N','Sun 16 → Tue 18 Nov · 2 Swiss tents','CT-4471',all,9000,true)}
     ${tk('Flight · IndiGo 6E 2134','KUU','DEL','Wed 26 Nov · 13:05 → 14:35','R7TZ2M',['you','kabir'],11840,false)}
-    <button class="card" style="border-style:dashed;box-shadow:none;text-align:left" data-act="toast" data-msg="Upload a PDF/screenshot or forward the email to spiti@in.travelog.app (v2)"><div class="row"><span class="icon-btn" style="background:var(--accent-soft);color:var(--accent);border:0">${ic('plus')}</span><div><b>Add a booking you made elsewhere</b><div class="small muted">PDF, screenshot or forward the email</div></div></div></button>
+    <button class="card" style="border-style:dashed;box-shadow:none;text-align:left" data-act="toast" data-msg="Upload a PDF/screenshot or forward the email to spiti@in.triposaur.app (v2)"><div class="row"><span class="icon-btn" style="background:var(--accent-soft);color:var(--accent);border:0">${ic('plus')}</span><div><b>Add a booking you made elsewhere</b><div class="small muted">PDF, screenshot or forward the email</div></div></div></button>
   </div>`;
 }
 function pollCard(p){
@@ -839,7 +839,7 @@ function memories(){
     <button data-act="toast" data-msg="Sizes: 4:5 post, 9:16 story, 1:1, carousel"><span class="q">📐</span>Size</button>
   </div>
   <button class="btn primary block" style="margin-top:14px;background:linear-gradient(90deg,#F58529,#DD2A7B,#8134AF);color:#fff" data-act="sheet" data-sheet="ig">${ic('share',16)} Share to Instagram</button>
-  <button class="btn ghost block" style="margin-top:8px" data-act="toast" data-msg="Posted to your TravelOG feed">Post to TravelOG feed</button>
+  <button class="btn ghost block" style="margin-top:8px" data-act="toast" data-msg="Posted to your Triposaur feed">Post to Triposaur feed</button>
   <button class="btn ghost block" style="margin-top:8px" data-act="sheet" data-sheet="share">${S.published?'✓ Itinerary published · 0 copies yet':'🗺️ Share the itinerary (Verified trip)'}</button>`;
 }
 
@@ -892,7 +892,7 @@ function stateScreen(){
     <button class="btn primary block" data-act="st" data-k="location">Continue</button></div>`;
   case 'location': return `<div class="center-col">
     <div class="logo" style="background:var(--teal)">📍</div><h2 style="font-size:22px;text-align:center">See where you spent your time</h2>
-    <p class="muted small" style="text-align:center;margin:8px 0 16px">During a live trip, TravelOG can notice when you arrive and leave each stop, so your map shows real time spent and your memories write themselves.</p>
+    <p class="muted small" style="text-align:center;margin:8px 0 16px">During a live trip, Triposaur can notice when you arrive and leave each stop, so your map shows real time spent and your memories write themselves.</p>
     <div class="card stack" style="gap:8px;width:100%;box-shadow:none">${['Only while a trip is live','Only stops are saved, not your full route','Only your trip-mates see it','Delete it any time in Settings'].map(t=>`<div class="row small">${ic('check',16)} ${t}</div>`).join('')}</div>
     <button class="btn primary block" style="margin-top:16px" data-act="toast" data-msg="System permission prompt appears next">Turn on for live trips</button>
     <button class="btn ghost block" style="margin-top:8px" data-act="toast" data-msg="You can check in manually instead">Not now</button></div>`;
@@ -920,7 +920,7 @@ function stateScreen(){
     <div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" data-act="st" data-k="settings">Cancel</button><button class="btn" style="flex:1;background:var(--danger);color:#fff" data-act="del-go">Delete account</button></div>
     <p class="tiny muted" style="margin-top:8px">Completed immediately in most cases, always within 30 days. A confirmation email follows.</p>`;
   case 'paywall': return `<div class="center-col" style="align-items:stretch">
-    <div class="eyebrow" style="text-align:center">TravelOG Plus</div><h2 style="font-size:24px;text-align:center;margin:4px 0 14px">Plan bigger trips, together</h2>
+    <div class="eyebrow" style="text-align:center">Triposaur Plus</div><h2 style="font-size:24px;text-align:center;margin:4px 0 14px">Plan bigger trips, together</h2>
     <div class="stack" style="gap:6px;margin-bottom:14px">${['Unlimited trips and members','✨ Unlimited AI plans + Re-plan today','Offline maps for every trip','Ranked polls and availability grid','HD memories, no watermark','Expense export'].map(t=>`<div class="row small">${ic('check',16)} ${t}</div>`).join('')}</div>
     <button class="plancard ${S.plan==='plus'?'sel':''}" data-act="plan" data-k="plus"><div><b>Plus · yearly</b><div class="tiny muted">Every trip you create gets Plus features</div></div><div style="text-align:right"><b class="num">₹1,199</b><div class="tiny muted">≈ ₹100/month</div></div></button>
     <button class="plancard ${S.plan==='pass'?'sel':''}" data-act="plan" data-k="pass"><div><b>Trip Pass · Spiti Road Trip</b><div class="tiny muted">Unlocks Plus features for all 5 members of this trip</div></div><div style="text-align:right"><b class="num">₹199</b><div class="tiny muted">₹40 each if split</div></div></button>
@@ -938,7 +938,7 @@ function stateScreen(){
   case 'error': return `<div class="center-col" style="margin-top:40px"><div style="font-size:48px">🧭</div><h2 style="font-size:22px">We couldn't load the Feed</h2>
     <p class="muted small" style="text-align:center;margin:8px 0 16px">Check your connection and try again. Your trips still work offline.</p>
     <button class="btn primary" data-act="toast" data-msg="Retrying…">Try again</button><button class="link" style="margin-top:12px" data-act="go-mode" data-mode="home">Go to my trips</button></div>`;
-  case 'update': return `<div class="center-col" style="margin-top:40px"><div class="logo">⬆️</div><h2 style="font-size:22px;text-align:center">Update TravelOG to continue</h2>
+  case 'update': return `<div class="center-col" style="margin-top:40px"><div class="logo">⬆️</div><h2 style="font-size:22px;text-align:center">Update Triposaur to continue</h2>
     <p class="muted small" style="text-align:center;margin:8px 0 16px">This version (1.2.0) can no longer sync. Your trips are safe — update to keep planning.</p>
     <button class="btn primary block" data-act="toast" data-msg="Opens the store page">Update now</button></div>`;
   }
@@ -967,10 +967,10 @@ function sheet(){
     const net=balances();
     const k=Object.entries(net).filter(([p,v])=>p!=='you').sort((a,b)=>a[1]-b[1])[0];
     const amt=Math.round(-k[1]);
-    body=`<h3 style="font-size:20px">Settle up</h3><p class="small muted" style="margin:4px 0 14px">Simplified to the fewest payments. Money moves in your UPI app; TravelOG never holds it.</p>
+    body=`<h3 style="font-size:20px">Settle up</h3><p class="small muted" style="margin:4px 0 14px">Simplified to the fewest payments. Money moves in your UPI app; Triposaur never holds it.</p>
     <div class="card stack"><div class="between"><div class="row">${av([k[0]])}<b>${people[k[0]].n} → You</b></div><b class="num">${inr(amt)}</b></div>
     <span class="tiny muted">${people[k[0]].n} gets this request with a prefilled UPI link:</span>
-    <div class="upi">upi://pay?pa=you@okaxis&amp;pn=You&amp;am=${amt}&amp;cu=INR&amp;tn=TravelOG%20Goa</div></div>
+    <div class="upi">upi://pay?pa=you@okaxis&amp;pn=You&amp;am=${amt}&amp;cu=INR&amp;tn=Triposaur%20Goa</div></div>
     <div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" data-act="toast-close" data-msg="Marked as settled in cash">Cash</button><button class="btn primary" style="flex:1" data-act="toast-close" data-msg="Request sent to ${people[k[0]].n} on WhatsApp + push">Send request</button></div>`;
   }
   if(S.sheet==='ai') body=`<h3 style="font-size:20px">✨ Plan with AI</h3><p class="small muted" style="margin:4px 0 12px">Ask for anything: a city break, a road trip, or 10 days abroad. You'll get a draft to edit and share.</p>
@@ -992,7 +992,7 @@ function sheet(){
     <div class="card stack" style="gap:8px;box-shadow:none"><div class="between"><b>🛶 Kerala Backwaters</b><span class="chip verified">✓ Verified trip</span></div>
       <div class="stats3">${[['₹18.4k','spent per person'],['6 days','412 km'],['14 stops','time per stop']].map(s=>`<div class="stat"><b style="font-size:16px">${s[0]}</b><span class="tiny muted">${s[1]}</span></div>`).join('')}</div>
       ${['Day 1–2 · Alleppey houseboat (actual 22 h on board)','Day 3 · Kumarakom bird sanctuary — “go before 8 am”','Day 4–6 · Munnar tea estates, Top Station'].map(t=>`<div class="tiny">• ${t}</div>`).join('')}</div>
-    <div class="card between" style="margin-top:10px;box-shadow:none;background:var(--surface-2)"><span class="tiny">You earn a share when people who use your plan book stays through TravelOG, plus a free Trip Pass every 5 copies.</span></div>
+    <div class="card between" style="margin-top:10px;box-shadow:none;background:var(--surface-2)"><span class="tiny">You earn a share when people who use your plan book stays through Triposaur, plus a free Trip Pass every 5 copies.</span></div>
     <div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" data-act="toast-close" data-msg="Private link copied">Copy link</button><button class="btn primary" style="flex:1" data-act="publish">Publish to Feed</button></div>`;
   if(S.sheet==='booked'){
     const b=S.pending;
@@ -1034,7 +1034,7 @@ function render(keepScroll){
   $('overlay').innerHTML = sheet() + (S.toast?`<div class="toast" role="status">${S.toast}</div>`:'');
   sc.scrollTop = keepScroll?top:0;
   document.querySelectorAll('.mode-btn').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===S.mode));
-  try{ localStorage.setItem('travelog-proto', JSON.stringify({mode:S.mode,tab:S.tab,planTab:S.planTab,tripTab:S.tripTab})); }catch(e){}
+  try{ localStorage.setItem('triposaur-proto', JSON.stringify({mode:S.mode,tab:S.tab,planTab:S.planTab,tripTab:S.tripTab})); }catch(e){}
 }
 let tt;
 function toast(m){ S.toast=m; clearTimeout(tt); tt=setTimeout(()=>{S.toast=null; const o=document.querySelector('.toast'); if(o) o.remove();},2600); }
@@ -1118,7 +1118,7 @@ document.addEventListener('click',e=>{
 });
 
 document.addEventListener('input',e=>{ if(e.target.id && e.target.id in S.form) S.form[e.target.id]=e.target.value; });
-try{ const s=JSON.parse(localStorage.getItem('travelog-proto')||'null'); if(s){ Object.assign(S,s); } }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('triposaur-proto')||'null'); if(s){ Object.assign(S,s); } }catch(e){}
 const h=(location.hash||'').slice(1); if(['home','plan','trip','memories'].includes(h)) S.mode=h;
 render();
 })();

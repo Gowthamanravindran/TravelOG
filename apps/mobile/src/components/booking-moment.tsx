@@ -1,6 +1,6 @@
-import type { DayMoment, StayingStrip } from '@travelog/core';
-import type { Attachment, Booking } from '@travelog/db';
-import { font, type } from '@travelog/ui';
+import type { DayMoment, StayingStrip } from '@triposaur/core';
+import type { Attachment, Booking } from '@triposaur/db';
+import { font, type } from '@triposaur/ui';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { dayChip, shortDate } from '@/lib/format';

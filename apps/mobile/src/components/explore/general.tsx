@@ -1,4 +1,4 @@
-import { searchCountries, type CountryInfo } from '@travelog/globe';
+import { searchCountries, type CountryInfo } from '@triposaur/globe';
 import { useState } from 'react';
 import { View } from 'react-native';
 

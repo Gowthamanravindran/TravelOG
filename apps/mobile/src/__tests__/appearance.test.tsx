@@ -1,5 +1,5 @@
-import { themeFor } from '@travelog/ui';
-import { createProject, createTrip, saveLocalProfile, setSetting } from '@travelog/db';
+import { themeFor } from '@triposaur/ui';
+import { createProject, createTrip, saveLocalProfile, setSetting } from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Pressable, Text } from 'react-native';
 

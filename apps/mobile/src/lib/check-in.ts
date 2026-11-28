@@ -5,7 +5,7 @@ import {
   type CheckIn,
   type CheckInInput,
   type Db,
-} from '@travelog/db';
+} from '@triposaur/db';
 import * as Location from 'expo-location';
 
 /**

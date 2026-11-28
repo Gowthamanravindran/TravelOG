@@ -1,4 +1,4 @@
-import { distanceKm, normalizePlace, type LatLng } from '@travelog/core';
+import { distanceKm, normalizePlace, type LatLng } from '@triposaur/core';
 import { deleteRow, insertRow, liveRows, tx, updateRow, type Db } from '../db';
 import { savedPlaces, type ItemType, type SavedSource } from '../schema';
 import { addItem, ensureMainVariant, liveTripItems, type Item, type ItemInput } from './itinerary';

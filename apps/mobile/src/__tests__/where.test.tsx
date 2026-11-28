@@ -1,5 +1,5 @@
-import type { Place } from '@travelog/core';
-import { addBooking, createTrip, listStops, savePlaces } from '@travelog/db';
+import type { Place } from '@triposaur/core';
+import { addBooking, createTrip, listStops, savePlaces } from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import StopEditor from '@/app/trip/[id]/stop';

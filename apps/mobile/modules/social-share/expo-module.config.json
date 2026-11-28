@@ -4,6 +4,6 @@
     "modules": ["SocialShareModule"]
   },
   "android": {
-    "modules": ["app.travelog.socialshare.SocialShareModule"]
+    "modules": ["app.triposaur.socialshare.SocialShareModule"]
   }
 }

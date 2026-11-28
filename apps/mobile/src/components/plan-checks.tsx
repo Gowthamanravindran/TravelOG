@@ -1,5 +1,5 @@
-import { type PlanCheck } from '@travelog/core';
-import { type, type TileFamily } from '@travelog/ui';
+import { type PlanCheck } from '@triposaur/core';
+import { type, type TileFamily } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';

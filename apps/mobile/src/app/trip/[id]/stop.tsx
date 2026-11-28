@@ -1,4 +1,4 @@
-import { addDays, placeText, type Place } from '@travelog/core';
+import { addDays, placeText, type Place } from '@triposaur/core';
 import {
   addStop,
   deleteStop,
@@ -9,7 +9,7 @@ import {
   updateStop,
   type Db,
   type StopKind,
-} from '@travelog/db';
+} from '@triposaur/db';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';

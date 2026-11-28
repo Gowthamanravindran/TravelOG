@@ -122,7 +122,7 @@ test('with credentials, asks the bucket at its R2 address (Plan 99)', async () =
   assert.equal(await client.head('destinations/goa/720.webp'), false);
   assert.equal(
     asked[0].url,
-    'https://acct.r2.cloudflarestorage.com/travelog-public/destinations/goa/720.webp',
+    'https://acct.r2.cloudflarestorage.com/triposaur-public/destinations/goa/720.webp',
   );
   assert.equal(asked[0].method, 'HEAD');
   assert.match(asked[0].headers.get('authorization'), /^AWS4-HMAC-SHA256 Credential=id\//);

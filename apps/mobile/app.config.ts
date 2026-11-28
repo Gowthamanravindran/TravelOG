@@ -1,14 +1,17 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 /**
- * Placeholders chosen in Plan 9; change them here when the owner confirms
- * the final name, domain and bundle id (docs/17-owner-checklist.md, section A).
+ * The app is Triposaur (Plan 100): domain triposaur.app, store id app.triposaur.mobile. The
+ * store id can never change once the app is published.
  */
-const APP_NAME = 'TravelOG';
-const BUNDLE_ID = 'app.travelog.mobile';
-const SCHEME = 'travelog';
-const WEB_DOMAIN = process.env.EXPO_PUBLIC_WEB_DOMAIN ?? 'travelog.app';
-/** EAS project created by the owner (not a secret), in the TravelOGApp organisation. */
+const APP_NAME = 'Triposaur';
+const BUNDLE_ID = 'app.triposaur.mobile';
+const SCHEME = 'triposaur';
+const WEB_DOMAIN = process.env.EXPO_PUBLIC_WEB_DOMAIN ?? 'triposaur.app';
+/**
+ * EAS project created by the owner (not a secret). Still the first project's owner and slug until
+ * the owner renames the organisation and makes the triposaur project on expo.dev (Plan 100).
+ */
 const EAS_PROJECT_ID = 'c1fca343-1181-4e23-a750-137c4ca9447d';
 const EAS_OWNER = 'travelogapp';
 
@@ -57,7 +60,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-location',
       {
         locationWhenInUsePermission:
-          'TravelOG adds your location to a check-in only when you choose to.',
+          'Triposaur adds your location to a check-in only when you choose to.',
         locationAlwaysAndWhenInUsePermission: false,
         isIosBackgroundLocationEnabled: false,
         isAndroidBackgroundLocationEnabled: false,
@@ -67,7 +70,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-image-picker',
       {
-        photosPermission: 'TravelOG uses your photos to add them to your trip memories.',
+        photosPermission: 'Triposaur uses your photos to add them to your trip memories.',
         cameraPermission: false,
         microphonePermission: false,
       },
@@ -98,7 +101,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? null,
     // Meta App ID: only needed to share to Instagram Stories (docs/14 §12). Public, not a secret.
     facebookAppId: process.env.EXPO_PUBLIC_FACEBOOK_APP_ID ?? null,
-    // Public base URL of the Cloudflare R2 media bucket (Plan 53), e.g. https://media.travelog.app.
+    // Public base URL of the Cloudflare R2 media bucket (Plan 53), e.g. https://media.triposaur.app.
     // Not a secret. Without it, trips show their 3D art instead of photos.
     mediaUrl: process.env.EXPO_PUBLIC_MEDIA_URL ?? null,
   },

@@ -13,7 +13,7 @@ import {
   saveTypedPlace,
   updateBooking,
   type BookingType,
-} from '@travelog/db';
+} from '@triposaur/db';
 import {
   localDateIn,
   localTimeIn,
@@ -22,7 +22,7 @@ import {
   type BookingDraft,
   type DraftField,
   type Place,
-} from '@travelog/core';
+} from '@triposaur/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';

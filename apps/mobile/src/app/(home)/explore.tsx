@@ -1,4 +1,4 @@
-import { countryByIso } from '@travelog/globe';
+import { countryByIso } from '@triposaur/globe';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { ExploreCountry } from '@/components/explore/country';

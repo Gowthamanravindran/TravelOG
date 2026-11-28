@@ -1,5 +1,5 @@
-import { defaultTheme } from '@travelog/globe';
-import { font, spacing, type } from '@travelog/ui';
+import { defaultTheme } from '@triposaur/globe';
+import { font, spacing, type } from '@triposaur/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {

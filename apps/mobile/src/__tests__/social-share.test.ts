@@ -117,6 +117,6 @@ describe('iPhone', () => {
 
   it('explains when Photos access is refused', async () => {
     mockNative.saveToPhotos.mockResolvedValueOnce([]);
-    await expect(load().postToInstagram(files)).rejects.toThrow(/allow TravelOG to add photos/);
+    await expect(load().postToInstagram(files)).rejects.toThrow(/allow Triposaur to add photos/);
   });
 });

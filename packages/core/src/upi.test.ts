@@ -8,9 +8,9 @@ describe('upiPayLink', () => {
         payeeVpa: 'riya@okaxis',
         payeeName: 'Riya',
         amountMinor: 816000,
-        note: 'TravelOG Goa',
+        note: 'Triposaur Goa',
       }),
-    ).toBe('upi://pay?pa=riya%40okaxis&pn=Riya&am=8160.00&cu=INR&tn=TravelOG+Goa');
+    ).toBe('upi://pay?pa=riya%40okaxis&pn=Riya&am=8160.00&cu=INR&tn=Triposaur+Goa');
   });
 
   it('rejects bad UPI IDs and amounts', () => {

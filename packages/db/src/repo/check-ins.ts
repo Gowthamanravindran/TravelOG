@@ -1,4 +1,4 @@
-import { localDateIn } from '@travelog/core';
+import { localDateIn } from '@triposaur/core';
 import { and, eq } from 'drizzle-orm';
 
 import { deleteRow, getRow, insertRow, liveRows, now, updateRow, type Db } from '../db';

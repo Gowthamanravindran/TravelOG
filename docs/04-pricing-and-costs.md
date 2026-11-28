@@ -1,4 +1,4 @@
-# 04 · Pricing Models & Cost Approximation — TravelOG
+# 04 · Pricing Models & Cost Approximation — Triposaur
 
 India-first. Prices are **GST-inclusive INR** (as shown in the stores). FX assumption: **₹88 = $1**. Vendor prices checked October 2026 (sources at the end); re-verify before launch.
 
@@ -26,7 +26,7 @@ Core collaboration stays free — a group app dies if one friend hits a paywall 
 
 ## 2. Three pricing models
 
-### Model A — Per-user subscription ("TravelOG Plus")
+### Model A — Per-user subscription ("Triposaur Plus")
 - **₹149 / month** or **₹999 / year** (~44 % off).
 - Pros: predictable recurring revenue; simple.
 - Cons: most Indians travel in groups 1–3×/year → hard to justify a yearly sub; one paying friend doesn't unlock the group.

@@ -5,7 +5,7 @@ import { checklistItems, type ChecklistList, type ChecklistSection } from '../sc
 
 /**
  * Plan 61 (Get ready) and Plan 62 (Must-do): checklist items added by hand. Items the app
- * ticks from the trip (bookings, stays, budget) are worked out in @travelog/core, not stored.
+ * ticks from the trip (bookings, stays, budget) are worked out in @triposaur/core, not stored.
  */
 export type ChecklistItem = typeof checklistItems.$inferSelect;
 

@@ -1,4 +1,4 @@
-import { addPhotos, createProject, createTrip, getProject } from '@travelog/db';
+import { addPhotos, createProject, createTrip, getProject } from '@triposaur/db';
 import { render, screen, waitFor } from '@testing-library/react-native';
 
 import StudioExport from '@/app/trip/[id]/studio/export';
@@ -55,5 +55,5 @@ it('exports every slide in order, remembers the export and offers sharing', asyn
   });
   expect(getProject(db, project.id)?.project.exportedAt).toBeTruthy();
   // The watermark is on the last slide only.
-  expect(screen.getAllByText('Made with TravelOG')).toHaveLength(1);
+  expect(screen.getAllByText('Made with Triposaur')).toHaveLength(1);
 });

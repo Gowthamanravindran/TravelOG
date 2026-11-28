@@ -3,11 +3,11 @@ plugins {
   id 'expo-module-gradle-plugin'
 }
 
-group = 'app.travelog'
+group = 'app.triposaur'
 version = '0.1.0'
 
 android {
-  namespace "app.travelog.socialshare"
+  namespace "app.triposaur.socialshare"
   defaultConfig {
     versionCode 1
     versionName '0.1.0'

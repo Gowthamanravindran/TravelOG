@@ -1,4 +1,4 @@
-import type { Place } from '@travelog/core';
+import type { Place } from '@triposaur/core';
 import {
   addItem,
   createTrip,
@@ -7,7 +7,7 @@ import {
   listSaved,
   savePlace,
   savePlaces,
-} from '@travelog/db';
+} from '@triposaur/db';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 

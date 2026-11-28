@@ -5,9 +5,9 @@ import {
   type DraftCountry,
   type DraftStop,
   type Place,
-} from '@travelog/core';
-import { getPlace, type Db, type TripInput } from '@travelog/db';
-import { cityPlaceId, countryByCode, countryCodeOnGlobe, type City } from '@travelog/globe';
+} from '@triposaur/core';
+import { getPlace, type Db, type TripInput } from '@triposaur/db';
+import { cityPlaceId, countryByCode, countryCodeOnGlobe, type City } from '@triposaur/globe';
 
 import { deviceTimeZone } from '@/lib/format';
 
@@ -26,7 +26,7 @@ export interface DraftToSave {
 /** The country a city counts under: territories drawn inside a parent count as the parent. */
 const countryOf = (city: City) => countryCodeOnGlobe(city.countryCode);
 
-/** The picked cities as the rules in `@travelog/core` take them. */
+/** The picked cities as the rules in `@triposaur/core` take them. */
 export function draftStops(draft: Pick<DraftToSave, 'cities' | 'days'>): DraftStop[] {
   return draft.cities.map((c) => ({
     placeId: cityPlaceId(c),

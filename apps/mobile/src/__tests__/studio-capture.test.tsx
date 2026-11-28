@@ -1,4 +1,4 @@
-import { fitTemplate } from '@travelog/core';
+import { fitTemplate } from '@triposaur/core';
 import { render, screen } from '@testing-library/react-native';
 
 import { StudioCanvas } from '@/components/studio/studio-canvas';

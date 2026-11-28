@@ -1,5 +1,5 @@
-import { createPoll, myMember, type OptionPayload } from '@travelog/db';
-import { isLocalDate } from '@travelog/core';
+import { createPoll, myMember, type OptionPayload } from '@triposaur/db';
+import { isLocalDate } from '@triposaur/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';

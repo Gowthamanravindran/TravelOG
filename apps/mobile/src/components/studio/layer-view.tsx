@@ -1,4 +1,4 @@
-import { photoPlacement, type Layer, type StudioFont } from '@travelog/core';
+import { photoPlacement, type Layer, type StudioFont } from '@triposaur/core';
 import { Image, Platform, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import { Icon, isIconName } from '@/ui/icon';
 import { rotationStyle } from './rotation';

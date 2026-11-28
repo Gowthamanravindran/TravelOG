@@ -1,4 +1,4 @@
-import type { Place } from '@travelog/core';
+import type { Place } from '@triposaur/core';
 import {
   addBooking,
   createTrip,
@@ -6,7 +6,7 @@ import {
   getPlace,
   listBookings,
   savePlaces,
-} from '@travelog/db';
+} from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 

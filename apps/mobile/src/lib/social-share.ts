@@ -102,7 +102,7 @@ export async function saveAndOpenInstagram(files: readonly string[]): Promise<Po
     return native.launchApp?.(INSTAGRAM) ? 'saved-and-opened' : 'saved';
   }
   const ids = (await native.saveToPhotos?.([...files])) ?? [];
-  if (!ids.length) throw new Error('allow TravelOG to add photos in Settings, then try again');
+  if (!ids.length) throw new Error('allow Triposaur to add photos in Settings, then try again');
   const opened = ids[0] ? await native.openInstagramLibrary?.(ids[0]) : false;
   return opened ? 'saved-and-opened' : 'saved';
 }
@@ -130,7 +130,7 @@ export async function saveAll(files: readonly string[]): Promise<PostResult> {
   } else if (native?.saveToPhotos) {
     const ids = await native.saveToPhotos([...files]);
     if (ids.length) return 'saved';
-    throw new Error('allow TravelOG to add photos in Settings, then try again');
+    throw new Error('allow Triposaur to add photos in Settings, then try again');
   }
   // Older Android or older app build: the share sheet has "Save image".
   return shareAll(files);

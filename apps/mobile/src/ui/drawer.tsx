@@ -1,4 +1,4 @@
-import { radius, spacing } from '@travelog/ui';
+import { radius, spacing } from '@triposaur/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';

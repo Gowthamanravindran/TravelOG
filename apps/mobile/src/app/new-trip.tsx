@@ -1,4 +1,4 @@
-import { createTrip, getLocalProfile } from '@travelog/db';
+import { createTrip, getLocalProfile } from '@triposaur/db';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 

@@ -8,9 +8,9 @@ import {
   myMember,
   tripMoney,
   listBookings,
-} from '@travelog/db';
-import { durationLabel, localDateIn, localTimeIn, timeline } from '@travelog/core';
-import { type } from '@travelog/ui';
+} from '@triposaur/db';
+import { durationLabel, localDateIn, localTimeIn, timeline } from '@triposaur/core';
+import { type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';

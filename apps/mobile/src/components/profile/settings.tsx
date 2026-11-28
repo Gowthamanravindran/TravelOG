@@ -1,4 +1,4 @@
-import { spacing, type } from '@travelog/ui';
+import { spacing, type } from '@triposaur/ui';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -81,7 +81,7 @@ export function ProfileSettings() {
           <Strong>Licences and credits</Strong>
           <Body muted small>
             3D art by Microsoft (Fluent Emoji, MIT), fonts, icons, place data from GeoNames and
-            OpenStreetMap, and the open-source packages TravelOG is built with.
+            OpenStreetMap, and the open-source packages Triposaur is built with.
           </Body>
         </Card>
         <Card>
@@ -110,7 +110,7 @@ export function ProfileSettings() {
           </Body>
         </Card>
         <Body small muted>
-          TravelOG {Constants.expoConfig?.version ?? ''}
+          Triposaur {Constants.expoConfig?.version ?? ''}
         </Body>
       </Expander>
     </View>

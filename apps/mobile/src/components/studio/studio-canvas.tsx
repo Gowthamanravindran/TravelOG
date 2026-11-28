@@ -1,4 +1,4 @@
-import { canvasSize, layersOnSlide, slideSize, type Layer, type StudioDoc } from '@travelog/core';
+import { canvasSize, layersOnSlide, slideSize, type Layer, type StudioDoc } from '@triposaur/core';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -50,7 +50,7 @@ export function StudioCanvas({
   /** Lets the editor replace how a layer is drawn (e.g. the one being dragged). */
   renderLayer?: (layer: Layer, node: ReactNode) => ReactNode;
   overlay?: ReactNode;
-  /** "Made with TravelOG" on the last slide. */
+  /** "Made with Triposaur" on the last slide. */
   watermark?: boolean;
   onImageLoad?: () => void;
 }) {
@@ -150,7 +150,7 @@ export function StudioCanvas({
             textShadowRadius: 6 * scale,
           }}
         >
-          Made with TravelOG
+          Made with Triposaur
         </Text>
       ) : null}
       {overlay}

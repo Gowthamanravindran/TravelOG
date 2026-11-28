@@ -1,4 +1,4 @@
-import { normalizePlace } from '@travelog/core';
+import { normalizePlace } from '@triposaur/core';
 
 import manifest from '../../assets/destinations.json';
 

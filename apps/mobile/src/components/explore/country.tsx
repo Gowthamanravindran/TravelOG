@@ -1,5 +1,5 @@
-import { searchCitiesIn, topCities, type City, type CountryInfo } from '@travelog/globe';
-import { font, radius, spacing, type } from '@travelog/ui';
+import { searchCitiesIn, topCities, type City, type CountryInfo } from '@triposaur/globe';
+import { font, radius, spacing, type } from '@triposaur/ui';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 

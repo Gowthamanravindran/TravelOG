@@ -1,5 +1,5 @@
-import { getLocalProfile } from '@travelog/db';
-import { spacing } from '@travelog/ui';
+import { getLocalProfile } from '@triposaur/db';
+import { spacing } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 

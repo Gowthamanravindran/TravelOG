@@ -60,7 +60,7 @@ jobs:
             echo
             echo "1. Open the link on your Android phone (sign in to expo.dev if asked)."
             echo "2. Wait until it says **Finished** — usually 10–20 minutes."
-            echo "3. Tap **Install** / **Download build**, allow your browser to install unknown apps, and install **TravelOG**."
+            echo "3. Tap **Install** / **Download build**, allow your browser to install unknown apps, and install **Triposaur**."
             echo
             echo "All builds: https://expo.dev/accounts/travelogapp/projects/travelog/builds"
             echo

@@ -1,5 +1,5 @@
-import { cityById, countryByIso, type City } from '@travelog/globe';
-import { type } from '@travelog/ui';
+import { cityById, countryByIso, type City } from '@triposaur/globe';
+import { type } from '@triposaur/ui';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Keyboard, Text, View } from 'react-native';

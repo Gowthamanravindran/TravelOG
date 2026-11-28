@@ -1,5 +1,5 @@
-import { placeFromServerRow, placesFromCompact, type Place } from '@travelog/core';
-import { savePlaces, searchPlaces, seedPlaces, type Db } from '@travelog/db';
+import { placeFromServerRow, placesFromCompact, type Place } from '@triposaur/core';
+import { savePlaces, searchPlaces, seedPlaces, type Db } from '@triposaur/db';
 import { Asset } from 'expo-asset';
 import Constants from 'expo-constants';
 import { File } from 'expo-file-system';

@@ -5,7 +5,7 @@ import {
   settleUp,
   type SplitInput,
   type Transfer,
-} from '@travelog/core';
+} from '@triposaur/core';
 
 import { deleteRow, getRow, insertRow, liveRows, now, tx, updateRow, type Db } from '../db';
 import {

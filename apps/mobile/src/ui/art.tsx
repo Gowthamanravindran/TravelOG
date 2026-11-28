@@ -1,4 +1,4 @@
-import type { TileFamily } from '@travelog/ui';
+import type { TileFamily } from '@triposaur/ui';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, type ReactNode } from 'react';

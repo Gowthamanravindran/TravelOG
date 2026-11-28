@@ -1,4 +1,4 @@
-import type { Place } from '@travelog/core';
+import type { Place } from '@triposaur/core';
 import {
   countryByCode,
   countryCodeOnGlobe,
@@ -6,8 +6,8 @@ import {
   searchCities,
   searchCitiesIn,
   type City,
-} from '@travelog/globe';
-import { font, type } from '@travelog/ui';
+} from '@triposaur/globe';
+import { font, type } from '@triposaur/ui';
 import { useState, type Dispatch } from 'react';
 import { Text, View } from 'react-native';
 

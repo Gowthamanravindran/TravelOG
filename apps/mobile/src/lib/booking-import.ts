@@ -5,8 +5,8 @@ import {
   localTimeIn,
   parseBookingPages,
   type BookingDraft,
-} from '@travelog/core';
-import { getPlace, listBookings, listTripAttachments, type Db } from '@travelog/db';
+} from '@triposaur/core';
+import { getPlace, listBookings, listTripAttachments, type Db } from '@triposaur/db';
 import { File } from 'expo-file-system';
 
 import type { PickedFile } from './files';

@@ -1,4 +1,4 @@
-import { radius, type, type ThemeName } from '@travelog/ui';
+import { radius, type, type ThemeName } from '@triposaur/ui';
 import { Pressable, Text, View } from 'react-native';
 
 import { useMutate } from '@/data/provider';

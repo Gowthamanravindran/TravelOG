@@ -1,4 +1,4 @@
-import { addExpense, addMember, createTrip, myMember, setBudget } from '@travelog/db';
+import { addExpense, addMember, createTrip, myMember, setBudget } from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { BudgetView } from '@/components/budget-view';

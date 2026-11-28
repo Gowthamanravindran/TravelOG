@@ -1,5 +1,5 @@
-import { getSetting, setSetting, type Db } from '@travelog/db';
-import { THEME_NAMES, type Scheme, type ThemeName } from '@travelog/ui';
+import { getSetting, setSetting, type Db } from '@triposaur/db';
+import { THEME_NAMES, type Scheme, type ThemeName } from '@triposaur/ui';
 import { createContext, useContext, type ReactNode } from 'react';
 
 import { useQuery } from '@/data/provider';

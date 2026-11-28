@@ -5,9 +5,9 @@ import {
   type Layer,
   type StudioDoc,
   type TextLayer,
-} from '@travelog/core';
-import type { Photo } from '@travelog/db';
-import { type } from '@travelog/ui';
+} from '@triposaur/core';
+import type { Photo } from '@triposaur/db';
+import { type } from '@triposaur/ui';
 import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import type { IconName } from '@/ui/icon';

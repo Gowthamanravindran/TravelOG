@@ -1,5 +1,5 @@
-import { normalizePlace, type BookingDraft, type Place } from '@travelog/core';
-import { savePlaces, searchPlaces, type Db } from '@travelog/db';
+import { normalizePlace, type BookingDraft, type Place } from '@triposaur/core';
+import { savePlaces, searchPlaces, type Db } from '@triposaur/db';
 import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
 

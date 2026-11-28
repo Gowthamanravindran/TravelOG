@@ -1,5 +1,5 @@
-import { getTrip, listMembers, recordSettlement, tripMoney } from '@travelog/db';
-import { upiPayLink } from '@travelog/core';
+import { getTrip, listMembers, recordSettlement, tripMoney } from '@triposaur/db';
+import { upiPayLink } from '@triposaur/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Linking } from 'react-native';
@@ -48,7 +48,7 @@ export default function Settle() {
         payeeVpa: payee.upiId,
         payeeName: payee.displayName,
         amountMinor,
-        note: `TravelOG ${trip.title}`,
+        note: `Triposaur ${trip.title}`,
       });
       await Linking.openURL(url);
       markPaid(from, to, amountMinor, 'upi');
@@ -65,7 +65,7 @@ export default function Settle() {
           <Button label="Done" variant="link" onPress={() => router.back()} />
         </Between>
         <Body muted>
-          The fewest payments that square everyone up. Money moves in your UPI app; TravelOG never
+          The fewest payments that square everyone up. Money moves in your UPI app; Triposaur never
           holds it.
         </Body>
         {transfers.length ? (

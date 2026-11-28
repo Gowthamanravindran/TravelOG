@@ -6,8 +6,8 @@ import {
   myMember,
   type ItemType,
   type SavedPlace,
-} from '@travelog/db';
-import { type } from '@travelog/ui';
+} from '@triposaur/db';
+import { type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';

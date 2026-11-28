@@ -1,4 +1,4 @@
-import { tripState, type TripForState } from '@travelog/core';
+import { tripState, type TripForState } from '@triposaur/core';
 
 /**
  * Where opening a trip lands (Plan 36): Trip mode while it's on, Memories once

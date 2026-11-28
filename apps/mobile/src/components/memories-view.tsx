@@ -1,5 +1,5 @@
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import { daysBetween, fitTemplate, parseDoc, photosInDoc, tripState } from '@travelog/core';
+import { daysBetween, fitTemplate, parseDoc, photosInDoc, tripState } from '@triposaur/core';
 import {
   addPhotos,
   createProjectFromDoc,
@@ -12,8 +12,8 @@ import {
   newId,
   type Photo,
   type StudioProject,
-} from '@travelog/db';
-import { font, spacing, type } from '@travelog/ui';
+} from '@triposaur/db';
+import { font, spacing, type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';

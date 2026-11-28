@@ -1,4 +1,4 @@
-# TravelOG — project guide
+# Triposaur — project guide
 
 Group trip-planning app (iOS + Android, India-first). Design and plans live in `docs/`; read
 `docs/13-development-plan.md` for the current phase and `docs/plans/` for the history of decisions.
@@ -23,18 +23,18 @@ pnpm typecheck               # tsc in every package
 pnpm test                    # Vitest (packages) + Jest/jest-expo (mobile)
 pnpm format                  # Prettier
 pnpm dev:go                  # everyday testing: install anything new, start for Expo Go (scan the QR code)
-pnpm dev                     # same for the TravelOG development build (encryption, Instagram posting, native changes)
-pnpm --filter @travelog/mobile start          # dev server without the install step
-pnpm --filter @travelog/mobile export:android # production bundle → apps/mobile/dist
+pnpm dev                     # same for the Triposaur development build (encryption, Instagram posting, native changes)
+pnpm --filter @triposaur/mobile start          # dev server without the install step
+pnpm --filter @triposaur/mobile export:android # production bundle → apps/mobile/dist
 node scripts/check-bundle-size.mjs            # bundle size vs budget (docs/08); reports only, enforcement paused (Plan 50)
 pnpm db:start | db:reset | db:test | db:types # local Supabase (needs Docker)
-pnpm --filter @travelog/db exec drizzle-kit generate   # after editing packages/db/src/schema.ts
+pnpm --filter @triposaur/db exec drizzle-kit generate   # after editing packages/db/src/schema.ts
 ```
 In this cloud environment the Expo CLI cannot reach `api.expo.dev`; prefix Expo commands with
 `EXPO_OFFLINE=1` (e.g. `EXPO_OFFLINE=1 npx expo install <pkg>` inside `apps/mobile`).
 
 ## Conventions
-- **Money:** integer minor units + currency code (`@travelog/core` money helpers). Never store floats.
+- **Money:** integer minor units + currency code (`@triposaur/core` money helpers). Never store floats.
 - **Time:** store UTC; keep the trip's time zone alongside.
 - **Database:** every table gets RLS, policies, indexes for its policies and a pgTAP test in the same change.
   Never edit a merged migration — add a new one. Breaking changes use expand → migrate → contract (`docs/12`).
@@ -45,8 +45,9 @@ In this cloud environment the Expo CLI cannot reach `api.expo.dev`; prefix Expo 
   `pnpm check:native`); an unlisted one is not in the owner's installed app and crashes there (Plan 48).
 - **Secrets never go in the repo.** Public values only (Supabase URL/anon key, EAS project id).
   Secret stores: GitHub Actions, EAS environment variables, Supabase function secrets (`docs/14`).
-- **Placeholders** to change once the owner decides: bundle id `app.travelog.mobile`, scheme `travelog`,
-  domain `travelog.app` — all in `apps/mobile/app.config.ts`.
+- **Name and ids** (Plan 100): the app is **Triposaur**; store id `app.triposaur.mobile` (never changes once
+  published), scheme `triposaur`, domain `triposaur.app` — all in `apps/mobile/app.config.ts`. The on-phone
+  database keeps its first file names (`travelog.db`), so saved trips survive.
 - **Reference apps:** never name other apps or products the owner shares as inspiration in docs, code, comments
   or commit messages; describe the feature itself, and if needed say "a reference app (reference only)".
 - **Design:** colours only from `themeFor` / `useTheme()` (`packages/ui`). No violet (OKLCH hue 270–330°). Every text pair at least 4.5:1, enforced by the `packages/ui` theme test. No hex colours or `fontWeight` in app chrome (style guard). Fonts come from `font(role, weight)`.

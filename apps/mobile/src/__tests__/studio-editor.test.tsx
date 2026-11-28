@@ -1,4 +1,4 @@
-import { addPhotos, createProject, createTrip, getProject } from '@travelog/db';
+import { addPhotos, createProject, createTrip, getProject } from '@triposaur/db';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import StudioEditorScreen from '@/app/trip/[id]/studio/[projectId]';

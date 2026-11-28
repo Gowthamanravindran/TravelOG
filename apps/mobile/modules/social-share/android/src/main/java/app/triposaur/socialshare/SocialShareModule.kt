@@ -1,4 +1,4 @@
-package app.travelog.socialshare
+package app.triposaur.socialshare
 
 import android.content.ClipData
 import android.content.ComponentName
@@ -121,9 +121,9 @@ class SocialShareModule : Module() {
       fileUris.forEachIndexed { i, fileUri ->
         val file = fileFor(fileUri)
         val values = ContentValues().apply {
-          put(MediaStore.Images.Media.DISPLAY_NAME, "TravelOG-$base-${i + 1}.jpg")
+          put(MediaStore.Images.Media.DISPLAY_NAME, "Triposaur-$base-${i + 1}.jpg")
           put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-          put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/TravelOG")
+          put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Triposaur")
           // Keeps the slides in order in the gallery.
           put(MediaStore.Images.Media.DATE_TAKEN, base + i * 1000L)
           put(MediaStore.Images.Media.IS_PENDING, 1)

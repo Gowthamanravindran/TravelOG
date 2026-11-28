@@ -1,4 +1,4 @@
-import { donutArcs } from '@travelog/core';
+import { donutArcs } from '@triposaur/core';
 import {
   BUDGET_CATEGORIES,
   getTrip,
@@ -6,8 +6,8 @@ import {
   listMembers,
   tripMoney,
   type BudgetCategory,
-} from '@travelog/db';
-import { font, type } from '@travelog/ui';
+} from '@triposaur/db';
+import { font, type } from '@triposaur/ui';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';

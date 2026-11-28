@@ -1,4 +1,4 @@
-import type { Db } from '@travelog/db';
+import type { Db } from '@triposaur/db';
 import { NavigationContext } from 'expo-router/react-navigation';
 import {
   createContext,

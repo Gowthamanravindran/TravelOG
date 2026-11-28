@@ -5,7 +5,7 @@ import {
   getProject,
   listPhotos,
   listProjects,
-} from '@travelog/db';
+} from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 

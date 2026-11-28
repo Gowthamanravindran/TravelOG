@@ -1,5 +1,5 @@
-import { splitStatus, tripLengthDays } from '@travelog/core';
-import { countryCodeOnGlobe, type City } from '@travelog/globe';
+import { splitStatus, tripLengthDays } from '@triposaur/core';
+import { countryCodeOnGlobe, type City } from '@triposaur/globe';
 
 /**
  * The state of "create a trip" on the globe (Plan 67), as a reducer: which step is showing and

@@ -3,7 +3,7 @@
 The profit plan ([05](05-profit-plan.md)) works only if most new users arrive for free: **at most ~30 % of new users from paid ads**. This doc is how we get there.
 
 ## 1. Who it's for
-| Segment | Why they need TravelOG | Where to find them |
+| Segment | Why they need Triposaur | Where to find them |
 |---|---|---|
 | **Primary: friend groups, 20–32, Indian metros and colleges** | 3–8 people planning long weekends and a first international trip; plans live in messy WhatsApp groups; splitting money is painful | Colleges, first jobs, trekking/travel clubs, Instagram travel pages, Reddit (r/india travel threads, city subs) |
 | Secondary: families and couples | Fewer people, more bookings per trip (higher affiliate value) | Later, via Verified trips and SEO |
@@ -17,7 +17,7 @@ The profit plan ([05](05-profit-plan.md)) works only if most new users arrive fo
 | **Trip invite loop** | Every trip needs the group → the creator invites ~3 friends via WhatsApp link → some of them start their own trips | ≥ 3 invites per trip; ≥ 50 % of invitees join |
 | **Referral reward** | Inviter gets a free Trip Pass when 3 invited friends complete a trip | Raises invites on paid-feature-curious users |
 | **Verified trips + public itinerary pages** | Completed trips published as itineraries; pages indexed by search engines ("Spiti 7-day itinerary with real costs") → "Use this plan" installs the app | 10 % of completed trips published |
-| **Instagram memories** | Collages carry "Plan this trip on TravelOG" + link | 15 % of completed trips share a collage |
+| **Instagram memories** | Collages carry "Plan this trip on Triposaur" + link | 15 % of completed trips share a collage |
 | **Creators** | Travel micro-creators publish Verified trips; they earn from bookings made from their plans ([01](01-product-spec.md) §10) | 20 active creators by launch + 3 months |
 
 **k-factor goal:** each new user brings ≥ 0.7 more users within 60 days.

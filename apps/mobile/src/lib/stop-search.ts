@@ -1,5 +1,5 @@
-import { normalizePlace, type LatLng } from '@travelog/core';
-import { getPlace, getTrip, liveTripItems, type Db } from '@travelog/db';
+import { normalizePlace, type LatLng } from '@triposaur/core';
+import { getPlace, getTrip, liveTripItems, type Db } from '@triposaur/db';
 import { useEffect, useState } from 'react';
 
 import { useDb } from '@/data/provider';

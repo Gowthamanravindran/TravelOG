@@ -1,4 +1,4 @@
-import { getTrip } from '@travelog/db';
+import { getTrip } from '@triposaur/db';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { DocumentsView } from '@/components/documents-view';

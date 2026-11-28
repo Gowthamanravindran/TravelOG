@@ -5,7 +5,7 @@ import {
   createTrip,
   myMember,
   saveLocalProfile,
-} from '@travelog/db';
+} from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 // These render the Trips route on its own: the plain list page, as drawn where the globe

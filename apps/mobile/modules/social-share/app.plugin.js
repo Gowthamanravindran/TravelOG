@@ -11,7 +11,7 @@ module.exports = function withSocialShare(config, { savePhotosPermission } = {})
     cfg.modResults.NSPhotoLibraryAddUsageDescription =
       savePhotosPermission ??
       cfg.modResults.NSPhotoLibraryAddUsageDescription ??
-      'TravelOG saves your carousel slides to Photos so you can post them.';
+      'Triposaur saves your carousel slides to Photos so you can post them.';
     return cfg;
   });
 };

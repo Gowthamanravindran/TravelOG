@@ -1,4 +1,4 @@
-// Pure helpers and types only. The component itself is imported from '@travelog/globe/src/GlobeMap',
+// Pure helpers and types only. The component itself is imported from '@triposaur/globe/src/GlobeMap',
 // and only where the web view's native module exists: importing it elsewhere throws (Plan 66).
 export * from './cities';
 export * from './countries';

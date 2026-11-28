@@ -1,12 +1,12 @@
-import { localTimeIn, tripState } from '@travelog/core';
+import { localTimeIn, tripState } from '@triposaur/core';
 import {
   addChecklistItem,
   deleteChecklistItem,
   getTrip,
   setCheckInNote,
   type CheckIn,
-} from '@travelog/db';
-import { type } from '@travelog/ui';
+} from '@triposaur/db';
+import { type } from '@triposaur/ui';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 

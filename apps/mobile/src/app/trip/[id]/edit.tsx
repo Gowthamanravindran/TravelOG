@@ -7,8 +7,8 @@ import {
   removeMember,
   updateMember,
   updateTrip,
-} from '@travelog/db';
-import { tripState } from '@travelog/core';
+} from '@triposaur/db';
+import { tripState } from '@triposaur/core';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';

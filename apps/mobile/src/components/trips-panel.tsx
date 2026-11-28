@@ -1,6 +1,6 @@
-import { createTripWithStops, getLocalProfile } from '@travelog/db';
-import { cityById, countryByCode, countryByIso, type City } from '@travelog/globe';
-import { spacing, type } from '@travelog/ui';
+import { createTripWithStops, getLocalProfile } from '@triposaur/db';
+import { cityById, countryByCode, countryByIso, type City } from '@triposaur/globe';
+import { spacing, type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { AccessibilityInfo, BackHandler, Keyboard, StyleSheet, Text, View } from 'react-native';

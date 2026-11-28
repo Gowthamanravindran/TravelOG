@@ -17,9 +17,9 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from globe_page import build  # noqa: E402
 
-HTML = "/tmp/travelog-globe-zero-page.html"
+HTML = "/tmp/triposaur-globe-zero-page.html"
 build(HTML)
-WRAP = "/tmp/travelog-globe-zero.html"
+WRAP = "/tmp/triposaur-globe-zero.html"
 W, H = 390, 470
 
 with open(WRAP, "w") as f:

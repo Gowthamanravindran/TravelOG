@@ -1,5 +1,5 @@
-import { emptyDraft, type Place } from '@travelog/core';
-import { getPlace, savePlaces } from '@travelog/db';
+import { emptyDraft, type Place } from '@triposaur/core';
+import { getPlace, savePlaces } from '@triposaur/db';
 
 import { findPlace, resolveDraftPlaces, setAirports } from '@/lib/booking-places';
 import { makeDb } from '@/testing/test-utils';

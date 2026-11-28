@@ -1,4 +1,4 @@
-import { createTrip } from '@travelog/db';
+import { createTrip } from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ScrollView } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';

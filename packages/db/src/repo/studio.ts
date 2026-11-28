@@ -7,7 +7,7 @@ import {
   type StudioDoc,
   type StudioFormat,
   type StudioTemplateId,
-} from '@travelog/core';
+} from '@triposaur/core';
 import { eq } from 'drizzle-orm';
 
 import { deleteRow, getRow, insertRow, liveRows, newId, nowIso, updateRow, type Db } from '../db';

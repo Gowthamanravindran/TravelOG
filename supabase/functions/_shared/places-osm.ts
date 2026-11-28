@@ -39,7 +39,7 @@ export interface PlaceRow {
   search: string;
 }
 
-/** Same rule as @travelog/core normalizePlace (a test keeps them in step). */
+/** Same rule as @triposaur/core normalizePlace (a test keeps them in step). */
 export function normalizeForSearch(s: string): string {
   return s
     .normalize('NFD')

@@ -3,7 +3,7 @@ import { dateFormatter } from './intl';
 /**
  * Places for destination autocomplete (Plan 29): cities, regions, countries and
  * continents from open data (GeoNames, OpenStreetMap). Pure ranking and wording;
- * storage lives in @travelog/db and the Supabase places table.
+ * storage lives in @triposaur/db and the Supabase places table.
  */
 
 export type PlaceKind = 'city' | 'region' | 'country' | 'continent';

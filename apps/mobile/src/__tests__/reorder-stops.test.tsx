@@ -1,4 +1,4 @@
-import type { City } from '@travelog/globe';
+import type { City } from '@triposaur/globe';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useReducer } from 'react';
 import { State } from 'react-native-gesture-handler';

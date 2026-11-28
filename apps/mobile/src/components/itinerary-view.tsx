@@ -15,9 +15,9 @@ import {
   setMainVariant,
   summarizeItems,
   type Item,
-} from '@travelog/db';
-import { datesBetween, dayBookings, localDateIn, type DayMoment } from '@travelog/core';
-import { type } from '@travelog/ui';
+} from '@triposaur/db';
+import { datesBetween, dayBookings, localDateIn, type DayMoment } from '@triposaur/core';
+import { type } from '@triposaur/ui';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {

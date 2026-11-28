@@ -359,7 +359,7 @@ export const checkIns = sqliteTable(
   (t) => [index('check_ins_trip_day_idx').on(t.tripId, t.dayDate, t.at)],
 );
 
-/** Studio carousel projects (Plan 15). `doc` is the JSON document from @travelog/core studio. */
+/** Studio carousel projects (Plan 15). `doc` is the JSON document from @triposaur/core studio. */
 export const studioProjects = sqliteTable(
   'studio_projects',
   {

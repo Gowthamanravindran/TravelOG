@@ -1,4 +1,4 @@
-import { getSetting, getTrip, setSetting, upcomingReminders, type Db } from '@travelog/db';
+import { getSetting, getTrip, setSetting, upcomingReminders, type Db } from '@triposaur/db';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
@@ -9,7 +9,7 @@ import { useDataVersion, useDb } from '@/data/provider';
 import { tripHref } from './trip-route';
 
 /**
- * Local reminders (docs/01 §11): planned from the database by @travelog/db and
+ * Local reminders (docs/01 §11): planned from the database by @triposaur/db and
  * scheduled on the phone. Re-planned after every change, a moment later.
  */
 

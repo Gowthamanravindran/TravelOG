@@ -1,4 +1,4 @@
-import type { Place } from '@travelog/core';
+import type { Place } from '@triposaur/core';
 import {
   addAttachment,
   addBooking,
@@ -7,7 +7,7 @@ import {
   ensureMainVariant,
   savePlaces,
   whereInputs,
-} from '@travelog/db';
+} from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ItineraryView } from '@/components/itinerary-view';
@@ -21,8 +21,8 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('expo-constants', () => ({ expoConfig: { extra: {} } }));
 // Counts trip reads (Plan 45); behaves as the real one.
-jest.mock('@travelog/db', () => {
-  const actual = jest.requireActual('@travelog/db');
+jest.mock('@triposaur/db', () => {
+  const actual = jest.requireActual('@triposaur/db');
   return { ...actual, whereInputs: jest.fn(actual.whereInputs) };
 });
 const mockOpen = jest.fn();

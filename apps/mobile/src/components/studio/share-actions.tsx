@@ -1,5 +1,5 @@
-import type { StudioFormat } from '@travelog/core';
-import { type } from '@travelog/ui';
+import type { StudioFormat } from '@triposaur/core';
+import { type } from '@triposaur/ui';
 import { useEffect, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
@@ -84,7 +84,7 @@ export function ShareActions({
 
       {targets && !targets.native ? (
         <Text style={[type.caption, { color: t.ink2 }]}>
-          Install the latest TravelOG build to post straight to Instagram and Facebook. Until then,
+          Install the latest Triposaur build to post straight to Instagram and Facebook. Until then,
           share each slide below.
         </Text>
       ) : null}

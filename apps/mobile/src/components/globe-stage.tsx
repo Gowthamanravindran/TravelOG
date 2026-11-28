@@ -1,4 +1,4 @@
-import type { CountryTap, Place } from '@travelog/globe';
+import type { CountryTap, Place } from '@triposaur/globe';
 import { StatusBar } from 'expo-status-bar';
 import {
   createContext,

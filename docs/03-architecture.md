@@ -1,4 +1,4 @@
-# 03 · Architecture & Tech Stack — TravelOG
+# 03 · Architecture & Tech Stack — Triposaur
 
 > **Stack updates:** [09 · Tech stack](09-tech-stack.md) is now the complete, authoritative list. It supersedes three choices below: offline storage is **expo-sqlite + Drizzle** with our own sync ([11](11-local-db-and-sync.md)) rather than TanStack Query + MMKV; maps are **MapLibre** rather than `@rnmapbox/maps`; the web runs on **Cloudflare Pages/Workers** rather than Vercel. Auth details: [10](10-auth.md). Migrations: [12](12-migrations.md).
 
@@ -177,7 +177,7 @@ Bookings happen on the partner's site, so no in-app purchase rules or payment ha
 
 **Verified trips** — at trip completion a job builds an `itinerary_posts` row from the main variant plus actuals (`expenses`, `location_visits`), strips private fields, and waits for the owner to publish. **Use this plan** creates a new trip and a `forks` row; affiliate clicks from a forked trip carry the post id so `creator_earnings` can be credited when the conversion confirms.
 
-**Settle up** — `upi://pay?pa=<payee upi>&pn=<name>&am=<amount>&cu=INR&tn=TravelOG <trip>`; user confirms "paid" afterwards (we never touch funds).
+**Settle up** — `upi://pay?pa=<payee upi>&pn=<name>&am=<amount>&cu=INR&tn=Triposaur <trip>`; user confirms "paid" afterwards (we never touch funds).
 
 ## 6. Security & compliance
 - RLS on every table; service-role key only in Edge Functions.

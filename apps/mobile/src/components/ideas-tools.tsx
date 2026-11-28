@@ -1,4 +1,4 @@
-import { spreadOverDays } from '@travelog/core';
+import { spreadOverDays } from '@triposaur/core';
 import {
   addSavedToTrip,
   getPlace,
@@ -10,8 +10,8 @@ import {
   savedNear,
   savedOnTrip,
   type Item,
-} from '@travelog/db';
-import { type } from '@travelog/ui';
+} from '@triposaur/db';
+import { type } from '@triposaur/ui';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 

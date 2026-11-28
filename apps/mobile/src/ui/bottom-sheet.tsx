@@ -1,4 +1,4 @@
-import { radius } from '@travelog/ui';
+import { radius } from '@triposaur/ui';
 import { useEffect, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {

@@ -1,5 +1,5 @@
-import { countryByCode, topCities, type City } from '@travelog/globe';
-import { spacing, type } from '@travelog/ui';
+import { countryByCode, topCities, type City } from '@triposaur/globe';
+import { spacing, type } from '@triposaur/ui';
 import type { Dispatch } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 

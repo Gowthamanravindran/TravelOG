@@ -1,11 +1,11 @@
 Pod::Spec.new do |s|
   s.name           = 'SocialShare'
   s.version        = '0.1.0'
-  s.summary        = 'Hands TravelOG Studio slides to Instagram, Facebook and Photos'
+  s.summary        = 'Hands Triposaur Studio slides to Instagram, Facebook and Photos'
   s.description    = s.summary
   s.license        = 'UNLICENSED'
-  s.author         = 'TravelOG'
-  s.homepage       = 'https://travelog.app'
+  s.author         = 'Triposaur'
+  s.homepage       = 'https://triposaur.app'
   s.platforms      = { :ios => '16.4' }
   s.swift_version  = '5.9'
   s.source         = { git: '' }

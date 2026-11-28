@@ -1,4 +1,4 @@
-import { tripLengthDays } from '@travelog/core';
+import { tripLengthDays } from '@triposaur/core';
 import type { Dispatch } from 'react';
 import { View } from 'react-native';
 

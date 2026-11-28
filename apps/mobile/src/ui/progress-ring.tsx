@@ -1,4 +1,4 @@
-import { font } from '@travelog/ui';
+import { font } from '@triposaur/ui';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from './theme';

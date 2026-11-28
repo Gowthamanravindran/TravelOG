@@ -1,5 +1,5 @@
-import { monthOf, shiftMonth, localDateIn } from '@travelog/core';
-import { saveLocalProfile } from '@travelog/db';
+import { monthOf, shiftMonth, localDateIn } from '@triposaur/core';
+import { saveLocalProfile } from '@triposaur/db';
 import * as Haptics from 'expo-haptics';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
