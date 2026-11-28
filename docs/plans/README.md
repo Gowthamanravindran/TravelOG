@@ -99,3 +99,4 @@ Each planning step in order. Earlier plans are never edited; new work is added a
 | 93 | [Every cold start stalled for 5 s: the stars were drawn before the globe had a size](93-globe-cold-start-stall.md) | see git log |
 | 94 | [No dark screen and no jump when the globe starts](94-smooth-globe-start.md) | see git log |
 | 95 | [The night sky covers the whole globe while it starts](95-sky-covers-the-whole-globe.md) | see git log |
+| 96 | [The stops search keeps to the trip’s countries](96-stops-search-trip-countries.md) | see git log |

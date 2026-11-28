@@ -4,6 +4,7 @@ import {
   countryCodeOnGlobe,
   getFlag,
   searchCities,
+  searchCitiesIn,
   type City,
 } from '@travelog/globe';
 import { font, type } from '@travelog/ui';
@@ -56,16 +57,25 @@ export function StepCities({
   const t = useTheme();
   const [query, setQuery] = useState('');
   const q = query.trim();
-  const bundled = q ? searchCities(q, 8) : [];
+  // Only the trip's countries are searched: a city elsewhere would quietly add its country
+  // to the trip (Plan 96). Countries are picked in the step before.
+  const picked = draft.countries;
+  const onTrip = (c: City) => !picked.length || picked.includes(countryCodeOnGlobe(c.countryCode));
+  const bundled = !q
+    ? []
+    : picked.length
+      ? picked.flatMap((code) => searchCitiesIn(code, q, picked.length > 1 ? 5 : 8))
+      : searchCities(q, 8);
   const server = usePlaceSearch(q);
   const seen = new Set(bundled.map((c) => c.id));
   const more = q
     ? server.places
         .map(cityFromPlace)
-        .filter((c): c is City => !!c && !seen.has(c.id))
+        .filter((c): c is City => !!c && !seen.has(c.id) && onTrip(c))
         .slice(0, 4)
     : [];
   const results = [...bundled, ...more];
+  const tripCountries = listOf(picked.map((code) => countryByCode(code)?.name ?? code));
 
   return (
     <View style={{ gap: 12 }}>
@@ -73,7 +83,7 @@ export function StepCities({
         label="Search a city"
         value={query}
         onChangeText={setQuery}
-        placeholder="Kyoto, Busan…"
+        placeholder={tripCountries ? `A city in ${tripCountries}` : 'Kyoto, Busan…'}
         autoCorrect={false}
         returnKeyType="search"
         onFocus={() => onSearching(true)}
@@ -113,7 +123,13 @@ export function StepCities({
             );
           })}
           {!results.length ? (
-            <Body muted>{server.searching ? 'Searching…' : `No city matches “${q}”.`}</Body>
+            <Body muted>
+              {server.searching
+                ? 'Searching…'
+                : tripCountries
+                  ? `No city called “${q}” in ${tripCountries}.`
+                  : `No city matches “${q}”.`}
+            </Body>
           ) : null}
           {/* The credit the place data asks for, as the destination field shows it. */}
           {more.length && server.attribution ? (
@@ -153,4 +169,10 @@ export function StepCities({
       )}
     </View>
   );
+}
+
+/** "Italy", "Italy or France", "Italy, France or Spain". */
+function listOf(names: string[]): string {
+  if (names.length < 2) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`;
 }

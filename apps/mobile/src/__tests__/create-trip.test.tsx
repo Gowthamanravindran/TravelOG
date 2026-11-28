@@ -147,6 +147,9 @@ describe('creating a trip on the globe, by search and buttons alone (Plan 67)', 
     await search('Search a country or city', 'tok');
     await press('Add Tokyo, Japan');
     expect(screen.getByRole('button', { name: 'Remove Japan' })).toBeTruthy();
+    // South Korea too: the stops step searches only the trip's countries (Plan 96).
+    await search('Search a country or city', 'south ko');
+    await press('Add South Korea');
     await press('Let’s go →');
 
     expect(screen.getByText('When?')).toBeTruthy();

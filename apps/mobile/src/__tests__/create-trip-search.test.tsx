@@ -32,8 +32,8 @@ jest.mock('@/lib/places', () => ({
 }));
 jest.mock('expo-notifications', () => ({ setNotificationHandler: jest.fn() }));
 
-function Harness() {
-  const [draft, dispatch] = useReducer(draftReducer, { ...emptyDraft, step: 'cities' });
+function Harness({ countries = ['IN'] }: { countries?: string[] }) {
+  const [draft, dispatch] = useReducer(draftReducer, { ...emptyDraft, step: 'cities', countries });
   return (
     <StepCities
       draft={draft}
@@ -54,5 +54,32 @@ describe('finding a small town that is not in the bundled list (Plan 67)', () =>
     expect(screen.getByText('© OpenStreetMap contributors')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Add Hampi, India' }));
     expect(screen.getByRole('button', { name: 'Remove Hampi' })).toBeTruthy();
+  });
+});
+
+describe('the search keeps to the trip’s countries (Plan 96)', () => {
+  async function search(text: string, countries: string[]) {
+    const db = makeDb();
+    saveLocalProfile(db, { displayName: 'Gowtham', homeCurrency: 'INR', upiId: null });
+    await render(withData(db, <Harness countries={countries} />));
+    await fireEvent.changeText(screen.getByLabelText('Search a city'), text);
+  }
+
+  it('finds a city in a picked country', async () => {
+    await search('rome', ['IT']);
+    expect(screen.getByRole('button', { name: 'Add Rome, Italy' })).toBeTruthy();
+  });
+
+  it('leaves out cities in countries not picked, from both lists', async () => {
+    await search('paris', ['IT']);
+    expect(screen.queryByRole('button', { name: /Add Paris/ })).toBeNull();
+    // The app's own search found Hampi, in India, which is not on this trip.
+    expect(screen.queryByRole('button', { name: /Add Hampi/ })).toBeNull();
+    expect(screen.getByText('No city called “paris” in Italy.')).toBeTruthy();
+  });
+
+  it('with several countries, finds cities in each', async () => {
+    await search('paris', ['IT', 'FR']);
+    expect(screen.getByRole('button', { name: 'Add Paris, France' })).toBeTruthy();
   });
 });
