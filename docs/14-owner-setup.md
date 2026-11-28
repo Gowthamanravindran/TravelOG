@@ -37,18 +37,28 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
    - GitHub secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 5. **Turnstile** (Phase 1): Turnstile → Add site → domain → get site key + secret.
    - EAS variable `EXPO_PUBLIC_TURNSTILE_SITE_KEY`; Supabase dashboard → Auth → Attack protection → enable CAPTCHA (Turnstile) with the secret.
-6. **Destination photos for trip covers (Plans 53, 55, 56) · before beta:**
-   1. Needs the domain on Cloudflare (§2). R2 → **`travelog-public`** → Settings → **Custom Domains** → Connect domain → `media.<your domain>`; Cloudflare adds the DNS record. Leave the **Public Development URL** (`r2.dev`) **off**: Cloudflare's image resizing doesn't work on `r2.dev` addresses, so covers would stay on the 3D art. Public here means:
+6. **Destination photos for trip covers (Plans 53, 55, 56, 99) · before beta:**
+   1. Needs the domain on Cloudflare (§2). R2 → **`travelog-public`** → Settings → **Custom Domains** → Connect domain → `media.<your domain>`; Cloudflare adds the DNS record. Public here means:
       - anyone with a file's exact link can **view** it, like an image on any website;
       - nobody can **list** what's in the bucket;
       - nobody can **upload, change or delete** files through that address. That needs your Cloudflare login or an R2 API token, which never goes in the app, the repo or chat.
-   2. **Images → Transformations:** turn on transformations for that domain, and protect the free quota (5,000 unique resizes a month, plenty for destination photos):
-      - allow resizing only for your own domain (turn off resizing images from other origins);
-      - optionally, add a rate limit for `/cdn-cgi/image/` in the domain's Security rules.
-      If the quota ever runs out, covers simply fall back to the 3D art.
-   3. Collect the photos: only ones you have the rights to, and only what you're happy for anyone to see (never personal photos or documents). For each: the file, the places it shows, the country, who took it and the licence.
-   4. Adding them: once Plan 56 is built, `pnpm media:add` uploads a photo to `travelog-public` and adds it to the Supabase catalogue, with no app release. Until then, send Claude the list and Claude adds them the interim way (`data/destinations/README.md`).
-   5. Put the public base URL in `apps/mobile/.env` and in the EAS environment variables as `EXPO_PUBLIC_MEDIA_URL=https://media.<your domain>`. It's public, not a secret. Until it's set, trips keep showing their 3D art.
+
+      To try photos before the domain is ready, you can turn on the bucket's **Public Development URL** (`r2.dev`) instead. Cloudflare limits how much it serves and means it for testing only, so turn it off once the custom domain works.
+   2. Nothing to turn on in Images: our script uploads each photo with its five sizes already made, so Cloudflare never resizes anything (Plan 99).
+   3. **An upload token for this bucket only:** R2 → Manage API tokens → Create token → *Object Read & Write*, applied to **`travelog-public`** only. Copy the Access Key ID and Secret Access Key, and your Account ID (R2 overview page). Keep them in a password manager. Never put them in the repo, a `.env` file in the repo, or chat.
+   4. Collect the photos: only ones you have the rights to, and only what you're happy for anyone to see (never personal photos or documents). For each: the file, the places it shows, the country, who took it and the licence.
+   5. Adding them, the interim way until Plan 56 is built (`data/destinations/README.md`):
+      - put the originals in `data/destinations/photos/` (not committed) and add a row per photo to `data/destinations/destinations.csv`;
+      - in the same terminal, set the token for this session only:
+        ```bash
+        export R2_ACCOUNT_ID=… R2_ACCESS_KEY_ID=… R2_SECRET_ACCESS_KEY=…
+        pnpm media:destinations
+        ```
+        It uploads each original and its five sizes, skips anything already there, and updates `apps/mobile/assets/destinations.json`. Commit the CSV and that file.
+      - A file is never replaced, because phones keep a photo's link for a year. To change a place's photo, add it under a new name (`goa-2.jpg`) and change its row.
+
+      Once Plan 56 is built, `pnpm media:add` does the same without an app release.
+   6. Put the public base URL in `apps/mobile/.env` and in the EAS environment variables as `EXPO_PUBLIC_MEDIA_URL=https://media.<your domain>` (or the `r2.dev` address while testing). It's public, not a secret. Until it's set, trips keep showing their 3D art.
 
 ## §4 Supabase — Phase 0 · free for staging, Pro $25/mo for production
 1. Sign up at supabase.com, create an organisation.

@@ -1,6 +1,6 @@
 # Plan 99 — Destination photos are resized once, when they're uploaded
 
-**Status:** 📝 Planned, not built.
+**Status:** ✅ Built (photos appear once the owner uploads them; see Verification)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -156,3 +156,29 @@ In `destinations.test.mjs`, add `test('sized keys match the app', …)`, asserti
   - its six files appear in `travelog-public`, and a second run reports them as skipped;
   - with `EXPO_PUBLIC_MEDIA_URL` set to the bucket's public address, the trip card shows the photo, and the trip header shows the 320-wide file.
 - [ ] **Step 4: Commit.** "Owner docs for photos resized at upload (Plan 99)".
+
+## Verification
+- `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test`.
+- `scripts/media/destinations.test.mjs`:
+  - the key rule matches the app's;
+  - every size is WebP at its width, and a 600-wide photo isn't enlarged;
+  - missing credentials are named without printing a value;
+  - the signed request goes to `<account>.r2.cloudflarestorage.com/travelog-public/…`;
+  - existing keys are skipped;
+  - uploads carry a year of caching.
+- `remote-images.test.tsx`: links point at `destinations/<name>/<width>.webp`.
+- By hand:
+  - the script stops with the missing names when no token is set;
+  - `--no-upload` only rewrites the list;
+  - a signed PUT carries its body and headers.
+- Ruling: `r2Client(env, fetcher)` takes an optional `fetcher`, so tests can check the signed request without the network.
+
+### What the owner does
+1. Create an R2 token with *Object Read & Write* on `travelog-public` only (`docs/14` §3 step 6.3).
+2. Give the bucket a public address:
+   - the custom domain, once the domain is on Cloudflare;
+   - or, to try it first, the `r2.dev` Public Development URL, which is for testing only.
+3. Put a photo in `data/destinations/photos/`, add its row, set the three values in the terminal and run `pnpm media:destinations`.
+   - Its six files appear in the bucket.
+   - A second run reports them as skipped.
+4. Set `EXPO_PUBLIC_MEDIA_URL` to the bucket's public address in `apps/mobile/.env`, restart `pnpm dev:go`, and open a trip to that place: the card and header show the photo.

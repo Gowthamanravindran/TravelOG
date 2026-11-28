@@ -102,4 +102,4 @@ Each planning step in order. Earlier plans are never edited; new work is added a
 | 96 | [The stops search keeps to the trip’s countries](96-stops-search-trip-countries.md) | see git log |
 | 97 | [The globe spins as soon as it has flown in](97-spin-starts-on-landing.md) | see git log |
 | 98 | [The drawer settling does not hold the spin off](98-drawer-height-during-flight-in.md) | see git log |
-| 99 | [Destination photos are resized once, when uploaded](99-pre-sized-destination-photos.md) | planned |
+| 99 | [Destination photos are resized once, when uploaded](99-pre-sized-destination-photos.md) | see git log |
