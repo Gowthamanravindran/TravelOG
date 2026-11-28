@@ -100,3 +100,4 @@ Each planning step in order. Earlier plans are never edited; new work is added a
 | 94 | [No dark screen and no jump when the globe starts](94-smooth-globe-start.md) | see git log |
 | 95 | [The night sky covers the whole globe while it starts](95-sky-covers-the-whole-globe.md) | see git log |
 | 96 | [The stops search keeps to the trip’s countries](96-stops-search-trip-countries.md) | see git log |
+| 97 | [The globe spins as soon as it has flown in](97-spin-starts-on-landing.md) | see git log |

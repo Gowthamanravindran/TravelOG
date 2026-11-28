@@ -385,7 +385,13 @@ function start() {
   var touching = false;
   var resumeAt = 0;
   var resumeTimer = null;
-  var DEG_PER_SEC = 6;
+  // A turn in 45 s (Plan 97; it was 60 s).
+  var DEG_PER_SEC = 8;
+  // The first spin step after the flight in speeds up from still, as the flight ends still.
+  var rampNext = false;
+  // When the flight in started and when the spin first took over, for the desktop checks.
+  var flewAt = 0;
+  var spunAt = 0;
 
   function canSpin() {
     return spinEnabled && !touching && !selected && !document.hidden && Date.now() >= resumeAt && map.getZoom() < 3;
@@ -394,10 +400,18 @@ function start() {
   function spin() {
     // easeTo stops any running animation first, which fires moveend and would re-enter here.
     if (inSpin || !canSpin()) return;
+    if (flewAt && !spunAt) spunAt = Date.now();
+    // Started by the end of a move, it must not be started again by the timer a moment later,
+    // which would cut its first step short.
+    clearTimeout(resumeTimer);
     inSpin = true;
     try {
       var c = map.getCenter();
-      map.easeTo({ center: [c.lng - DEG_PER_SEC, c.lat], duration: 1000, easing: function (t) { return t; } });
+      // Speeding up evenly over the second covers half the ground and ends at full speed.
+      var ramp = rampNext;
+      rampNext = false;
+      map.easeTo({ center: [c.lng - (ramp ? DEG_PER_SEC / 2 : DEG_PER_SEC), c.lat], duration: 1000,
+        easing: ramp ? function (t) { return t * t; } : function (t) { return t; } });
     } finally {
       inSpin = false;
     }
@@ -791,9 +805,17 @@ function start() {
     map.triggerRepaint();
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       // That frame can take seconds on a slow phone; the spin is held off from when the flight
-      // starts, or it would take over the camera half-way in.
-      pause(dur(ARRIVE_MS) + 1200);
-      if (flight) { if (command === flight) move(commandMs, flight); return; }
+      // starts, or it would take over the camera half-way in. It takes over as the flight lands,
+      // with no still pause after it (Plan 97).
+      flewAt = Date.now();
+      if (flight) {
+        pause(dur(ARRIVE_MS) + 1200);
+        if (command === flight) move(commandMs, flight);
+        return;
+      }
+      // With Reduce motion there is no flight; the globe waits a moment as before.
+      pause(dur(ARRIVE_MS) || 1200);
+      rampNext = true;
       var lng = map.getCenter().lng - ARRIVE_TURN;
       move(ARRIVE_MS, function () {
         map.easeTo({ center: [lng, HOME_LAT], zoom: homeZoom(), padding: pad(), duration: dur(ARRIVE_MS),
@@ -911,6 +933,9 @@ function start() {
     qs = { quality: quality, slow: 0, since: performance.now(), wait: Q_WAIT, readyAt: qs.readyAt };
   }
   // For the desktop check script: read or set the automatic quality's state.
+  function debugSpin() {
+    return { flight: dur(ARRIVE_MS), wait: flewAt && spunAt ? spunAt - flewAt : null };
+  }
   function debugQuality(st) { if (st) qs = st; return { state: qs, now: performance.now() }; }
 
   // ---- taps ---------------------------------------------------------------
@@ -1110,7 +1135,7 @@ function start() {
       setData: setData, flyTo: flyTo, setSpin: setSpin, setQuality: setQuality,
       focusCountry: focusByIso, clearSelection: function () { select(null); },
       setCountryTap: setCountryTap, setReduceMotion: setReduceMotion, fitPoints: fitPoints, fitCountries: fitCountries,
-      setInset: setInset, setTapMode: setTapMode, goHome: goHome, setFocus: setFocus, arrive: arrive, setVisible: setVisible, debugSize: debugSize, debugPoint: debugPoint, debugBox: debugBox, debugQuality: debugQuality
+      setInset: setInset, setTapMode: setTapMode, goHome: goHome, setFocus: setFocus, arrive: arrive, setVisible: setVisible, debugSize: debugSize, debugPoint: debugPoint, debugBox: debugBox, debugQuality: debugQuality, debugSpin: debugSpin
     };
     if (quality === 'low') applyQuality('low', 'config');
     setOff();

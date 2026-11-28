@@ -74,6 +74,11 @@ with sync_playwright() as p:
     out["arrive_moves"] = far["diameter"] < mid["diameter"] < end["diameter"]
     out["arrive_home"] = 0.8 * min(W, H - INSET) <= end["diameter"] <= min(W, H - INSET) + 2 and abs(end["centerY"] - BAND_MID) <= 6
     out["arrive_at"] = [far, mid, end]
+    # Plan 97: the spin carries on from the flight in, with no still pause after it.
+    page.wait_for_function("window.globe.debugSpin().wait != null", timeout=6000, polling=50)
+    spin = page.evaluate("window.globe.debugSpin()")
+    out["spins_after_arrive"] = spin["wait"] <= spin["flight"] + 300
+    out["spin_wait"] = spin
     page.evaluate("window.globe.setSpin(false); window.globe.setReduceMotion(true)")
 
     def tap(x, y):
@@ -256,5 +261,5 @@ with sync_playwright() as p:
     browser.close()
 
 print(json.dumps(out, indent=1))
-checks = ["hidden_until_arrive", "shown_on_arrive", "creating_has_size", "idle_quiet", "hidden_no_crash", "shown_lost_crashes", "quality_ready_known", "quality_returns", "fit_fills", "tap_nearest", "start_steps", "arrive_far", "arrive_moves", "arrive_home", "inset_focus", "report_only", "focus_mode", "home_fits", "motion_focus", "focus_held", "motion_home", "motion_fit", "no_errors"]
+checks = ["hidden_until_arrive", "shown_on_arrive", "creating_has_size", "idle_quiet", "hidden_no_crash", "shown_lost_crashes", "quality_ready_known", "quality_returns", "fit_fills", "tap_nearest", "start_steps", "arrive_far", "arrive_moves", "arrive_home", "spins_after_arrive", "inset_focus", "report_only", "focus_mode", "home_fits", "motion_focus", "focus_held", "motion_home", "motion_fit", "no_errors"]
 sys.exit(0 if all(out.get(c) for c in checks) else 1)
