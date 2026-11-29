@@ -48,11 +48,17 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
    4. Collect the photos: only ones you have the rights to, and only what you're happy for anyone to see (never personal photos or documents). For each: the file, the places it shows, the country, who took it and the licence.
    5. Adding them, the interim way until Plan 56 is built (`data/destinations/README.md`):
       - put the originals in `data/destinations/photos/` (not committed) and add a row per photo to `data/destinations/destinations.csv`;
-      - in the same terminal, set the token for this session only:
+      - the first time, save the token's three values in your Mac's Keychain. Each command asks you to paste one value, so it never shows on screen or stays in the terminal's history:
         ```bash
-        export R2_ACCOUNT_ID=… R2_ACCESS_KEY_ID=… R2_SECRET_ACCESS_KEY=…
-        pnpm media:destinations
+        security add-generic-password -U -a "$USER" -s triposaur-r2-account -w
+        security add-generic-password -U -a "$USER" -s triposaur-r2-key-id -w
+        security add-generic-password -U -a "$USER" -s triposaur-r2-secret -w
         ```
+      - then, each time you add photos:
+        ```bash
+        pnpm media:upload
+        ```
+        It reads the three values from the Keychain for that run only (Plan 102). On another computer, set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` in the terminal and run `pnpm media:destinations` instead.
         It uploads each original and its five sizes, skips anything already there, and updates `apps/mobile/assets/destinations.json`. Commit the CSV and that file.
       - A file is never replaced, because phones keep a photo's link for a year. To change a place's photo, add it under a new name (`goa-2.jpg`) and change its row.
 

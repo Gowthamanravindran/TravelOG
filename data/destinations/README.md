@@ -17,7 +17,7 @@ Trip covers come from photos in our public Cloudflare R2 bucket, `triposaur-publ
    | `license` | The licence or permission | `Own photo` / `CC BY 4.0` |
    | `source` | Optional link to the original | `https://commons.wikimedia.org/…` |
 
-3. In a terminal, set your R2 token for `triposaur-public` (`docs/14` §3 step 6) for this session only, then run the script:
+3. Run `pnpm media:upload`. On a Mac it reads your R2 token for `triposaur-public` from the Keychain; the first time, it prints the three `security add-generic-password` commands that save it there (`docs/14` §3 step 6). On another computer, set the token in the terminal for that session and run the script directly:
 
    ```bash
    export R2_ACCOUNT_ID=… R2_ACCESS_KEY_ID=… R2_SECRET_ACCESS_KEY=…
