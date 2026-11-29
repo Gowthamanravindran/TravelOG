@@ -42,11 +42,13 @@ function useData(): DataContextValue {
 
 /**
  * True while the screen this is drawn in is the one in view. Outside navigation
- * (tests, the root) it's always true.
+ * (tests, the root) it's always true. Focus is read once the screen has drawn, not while it
+ * draws, when it can be stale (Plan 102); a screen counts as shown for its first draw, which
+ * reads its data then anyway.
  */
 export function useShown(): boolean {
   const nav = useContext(NavigationContext);
-  const [shown, setShown] = useState(() => nav?.isFocused() ?? true);
+  const [shown, setShown] = useState(true);
   useEffect(() => {
     if (!nav) return;
     setShown(nav.isFocused());

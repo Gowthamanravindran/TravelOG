@@ -2,7 +2,7 @@ import { countryByIso } from '@triposaur/globe';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
-import { useStage, useStageScene, type GlobeScene } from '@/components/globe-stage';
+import { useStage, useStageScene, type GlobeScene } from '@/components/stage';
 import { useMutate } from '@/data/provider';
 import { addVisited, removeVisited } from '@/lib/visited';
 import { Drawer } from '@/ui/drawer';

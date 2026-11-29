@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import HomeLayout from '@/app/(home)/_layout';
-import { stageTabFor } from '@/components/globe-stage';
+import { stageTabFor } from '@/components/stage';
 import { closeCreateFlow, createFlowOpen } from '@/lib/create-flow';
 import { hasGlobe } from '@/lib/runtime';
 import { makeDb, withData } from '@/testing/test-utils';

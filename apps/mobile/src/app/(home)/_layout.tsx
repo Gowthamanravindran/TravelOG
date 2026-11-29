@@ -4,7 +4,8 @@ import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
-import { GlobeStage, isTabPath, stageTabFor } from '@/components/globe-stage';
+import { GlobeStage } from '@/components/globe-stage';
+import { isTabPath, stageTabFor } from '@/components/stage';
 import { useQuery } from '@/data/provider';
 import { useCreateFlow } from '@/lib/create-flow';
 import { hasGlobe } from '@/lib/runtime';

@@ -4,7 +4,7 @@ import { useGlobalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, Keyboard, Text, View } from 'react-native';
 
-import { useStage, useStageScene, type GlobeScene } from '@/components/globe-stage';
+import { useStage, useStageScene, type GlobeScene } from '@/components/stage';
 import { Drawer } from '@/ui/drawer';
 import { useKeyboardHidden } from '@/ui/keyboard';
 import { Button, H1 } from '@/ui/kit';

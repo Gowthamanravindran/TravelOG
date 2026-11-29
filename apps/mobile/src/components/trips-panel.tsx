@@ -17,7 +17,7 @@ import { StepCities } from '@/components/create-trip/step-cities';
 import { StepCountries } from '@/components/create-trip/step-countries';
 import { StepDates } from '@/components/create-trip/step-dates';
 import { StepDays } from '@/components/create-trip/step-days';
-import { useStage, useStageScene, type GlobeScene } from '@/components/globe-stage';
+import { useStage, useStageScene, type GlobeScene } from '@/components/stage';
 import { TripsList } from '@/components/trips-list';
 import { useMutate, useQuery } from '@/data/provider';
 import { useCreateFlow } from '@/lib/create-flow';
