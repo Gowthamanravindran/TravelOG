@@ -1,14 +1,17 @@
 // Plan 29 · place-search: destination autocomplete for the app.
 // Plan 57 · `scope=poi&near=lat,lng`: cafés, sights and shops for itinerary stops, near the
 //   trip's destination. Not saved to `places`; kept briefly in memory to save lookups.
+// Plan 102 · `countries=IN,FR`: only places in those countries, from our table and the lookup.
 // 1. Search our `places` table (GeoNames seed plus places found earlier).
 // 2. Too few matches and a lookup key is set: ask Geoapify (OpenStreetMap data, ODbL)
 //    once, save the results to `places`, so the next search finds them here.
 // Secrets: PLACES_API_KEY (Geoapify). SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are
 // provided by Supabase. The key never reaches the app.
 import {
+  countryFilter,
   fromGeoapify,
   normalizeForSearch,
+  parseCountries,
   poiFromGeoapify,
   type PlaceRow,
   type PoiRow,
@@ -45,18 +48,20 @@ function allowed(ip: string): boolean {
   return h.count <= 30;
 }
 
-async function searchOurs(q: string): Promise<Record<string, unknown>[]> {
+async function searchOurs(q: string, countries: string[]): Promise<Record<string, unknown>[]> {
   const res = await db('rpc/search_places', {
     method: 'POST',
-    body: JSON.stringify({ q, lim: LIMIT }),
+    body: JSON.stringify({ q, lim: LIMIT, countries: countries.length ? countries : null }),
   });
   return res.ok ? await res.json() : [];
 }
 
-async function lookup(q: string): Promise<PlaceRow[]> {
+async function lookup(q: string, countries: string[]): Promise<PlaceRow[]> {
   if (!PLACES_API_KEY) return [];
   const url = new URL('https://api.geoapify.com/v1/geocode/autocomplete');
   url.searchParams.set('text', q);
+  const filter = countryFilter(countries);
+  if (filter) url.searchParams.set('filter', filter);
   url.searchParams.set('format', 'json');
   url.searchParams.set('limit', '5');
   url.searchParams.set('lang', 'en');
@@ -149,10 +154,11 @@ Deno.serve(async (req) => {
     return json({ pois, attribution: pois.length ? 'openstreetmap' : null });
   }
 
-  const ours = await searchOurs(q);
+  const countries = parseCountries(params.get('countries'));
+  const ours = await searchOurs(q, countries);
   if (ours.length >= ENOUGH) return json({ places: ours, attribution: null });
 
-  const found = await save(await lookup(q));
+  const found = await save(await lookup(q, countries));
   const seen = new Set(ours.map((p) => p.id));
   const places = [...ours, ...found.filter((p) => !seen.has(p.id))].slice(0, LIMIT);
   return json({ places, attribution: found.length ? 'openstreetmap' : null });

@@ -131,3 +131,20 @@ export function poiFromGeoapify(r: GeoapifyResult): PoiRow | null {
     lng: r.lon,
   };
 }
+
+/**
+ * The trip's countries from the `countries` parameter (Plan 102): two-letter codes, upper-cased,
+ * once each, at most ten. Anything else is dropped; none means everywhere.
+ */
+export function parseCountries(param: string | null): string[] {
+  const codes = (param ?? '')
+    .split(',')
+    .map((c) => c.trim().toUpperCase())
+    .filter((c) => /^[A-Z]{2}$/.test(c));
+  return [...new Set(codes)].slice(0, 10);
+}
+
+/** The outside lookup's filter for those countries, or null for everywhere. */
+export function countryFilter(codes: readonly string[]): string | null {
+  return codes.length ? `countrycode:${codes.map((c) => c.toLowerCase()).join(',')}` : null;
+}

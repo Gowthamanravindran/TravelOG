@@ -66,7 +66,8 @@ export function StepCities({
     : picked.length
       ? picked.flatMap((code) => searchCitiesIn(code, q, picked.length > 1 ? 5 : 8))
       : searchCities(q, 8);
-  const server = usePlaceSearch(q);
+  // Our server is asked for the trip's countries too, so its few results are theirs (Plan 102).
+  const server = usePlaceSearch(q, null, picked);
   const seen = new Set(bundled.map((c) => c.id));
   const more = q
     ? server.places

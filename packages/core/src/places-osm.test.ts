@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  countryFilter,
   fromGeoapify,
+  parseCountries,
   poiFromGeoapify,
   normalizeForSearch,
   type GeoapifyResult,
@@ -95,5 +97,30 @@ describe('place-search: stops near the trip (Plan 57)', () => {
     expect(poiFromGeoapify({ ...cafe, name: undefined })).toBeNull();
     expect(poiFromGeoapify({ ...cafe, result_type: 'city' })).toBeNull();
     expect(poiFromGeoapify({ ...cafe, datasource: undefined })).toBeNull();
+  });
+});
+
+describe('a trip’s countries in the search (Plan 102)', () => {
+  it('reads two-letter codes, upper-cased, once each', () => {
+    expect(parseCountries('in, fr,IN')).toEqual(['IN', 'FR']);
+  });
+
+  it('drops anything that isn’t a country code', () => {
+    expect(parseCountries("IN,FRA,1x,'); drop table,")).toEqual(['IN']);
+  });
+
+  it('no countries means everywhere', () => {
+    expect(parseCountries(null)).toEqual([]);
+    expect(parseCountries('')).toEqual([]);
+  });
+
+  it('keeps at most ten', () => {
+    const many = 'AA,AB,AC,AD,AE,AF,AG,AH,AI,AJ,AK,AL';
+    expect(parseCountries(many)).toHaveLength(10);
+  });
+
+  it('asks the outside lookup for those countries only', () => {
+    expect(countryFilter(['IN', 'FR'])).toBe('countrycode:in,fr');
+    expect(countryFilter([])).toBeNull();
   });
 });
