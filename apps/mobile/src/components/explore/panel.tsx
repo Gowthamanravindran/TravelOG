@@ -34,7 +34,7 @@ const pin = (c: City) => ({
 export function ExplorePanel() {
   const t = useTheme();
   const router = useRouter();
-  const { globe, height, full } = useStage();
+  const { globe, full, drawer } = useStage();
   const { country: param } = useGlobalSearchParams<{ country?: string }>();
   // A link can repeat the key, which arrives as a list: that is no country.
   const country = typeof param === 'string' ? countryByIso(param.toUpperCase()) : undefined;
@@ -43,7 +43,7 @@ export function ExplorePanel() {
   const [raised, setRaised] = useState(false);
   const [searching, setSearching] = useState(false);
   useKeyboardHidden(useCallback(() => setSearching(false), []));
-  const heights = [Math.round(height * (country ? COUNTRY : GENERAL)), full];
+  const heights = [drawer(country ? COUNTRY : GENERAL), full];
   const index = raised || searching ? 1 : 0;
 
   // A newly opened country starts with its page lowered, and is said aloud. The globe follows

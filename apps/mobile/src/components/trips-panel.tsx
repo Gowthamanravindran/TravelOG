@@ -48,13 +48,11 @@ export function TripsPanel() {
   const mutate = useMutate();
   const celebrate = useCelebrate();
   const profile = useQuery((db) => getLocalProfile(db));
-  const { globe, height, full } = useStage();
+  const { globe, full, drawer } = useStage();
 
   // Looking at trips the drawer rests low or covers the globe; creating a trip it has the
   // three heights its steps need.
-  const heights = flow.open
-    ? [LOW, MIDDLE, HIGH].map((part) => Math.round(height * part))
-    : [Math.round(height * LOW), full];
+  const heights = flow.open ? [LOW, MIDDLE, HIGH].map(drawer) : [drawer(LOW), full];
 
   const [homeIndex, setHomeIndex] = useState(0);
   const [draft, dispatch] = useReducer(draftReducer, emptyDraft);

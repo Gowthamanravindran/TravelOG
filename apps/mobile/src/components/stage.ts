@@ -39,6 +39,32 @@ export interface Stage {
   /** A drawer height that covers the globe completely (up to the status bar). */
   full: number;
   setScene: (tab: StageTab, scene: GlobeScene | null) => void;
+  /** A drawer resting at `part` of the stage: see drawerHeight (Plan 102). */
+  drawer: (part: number) => number;
+}
+
+/**
+ * The tab bar's height before it is measured: its padding, a row of icons with labels, its
+ * border, and the gap kept above the phone's gesture bar (`ui/tab-bar.tsx`).
+ */
+export function tabBarGuess(insetBottom: number): number {
+  return 76 + Math.max(insetBottom, 12);
+}
+
+/**
+ * How tall a drawer resting at `part` of the stage is. Its top edge is placed against the
+ * whole screen (the stage plus the tab bar under it) with the bar's expected height, and only
+ * the drawer's own height takes up the difference. So the top edge doesn't move while the bar
+ * is measured at start-up; with the bar as tall as expected it is `part` of the stage, as
+ * before (Plan 102).
+ */
+export function drawerHeight(
+  part: number,
+  { height, bottom, insetBottom }: { height: number; bottom: number; insetBottom: number },
+): number {
+  const screen = height + bottom;
+  const top = (1 - part) * (screen - tabBarGuess(insetBottom));
+  return Math.max(0, Math.round(screen - bottom - top));
 }
 
 export const StageContext = createContext<Stage | null>(null);

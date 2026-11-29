@@ -23,14 +23,14 @@ const REST = 0.55;
  * and close when the tab is left (this panel is only mounted on Profile).
  */
 export function ProfilePanel() {
-  const { globe, height, full } = useStage();
+  const { globe, full, drawer } = useStage();
   const mutate = useMutate();
   const visited = useVisited();
   const [settings, setSettings] = useState(false);
   const [raised, setRaised] = useState(false);
   const [searching, setSearching] = useState(false);
   useKeyboardHidden(useCallback(() => setSearching(false), []));
-  const heights = [Math.round(height * REST), full];
+  const heights = [drawer(REST), full];
   const index = settings || raised || searching ? 1 : 0;
 
   // Whatever the last tab left the globe looking at, Profile starts from the whole globe.

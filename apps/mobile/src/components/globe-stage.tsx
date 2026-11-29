@@ -5,7 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Globe, GLOBE_SPACE, type GlobeHandle } from '@/components/globe';
 import { ExplorePanel } from '@/components/explore/panel';
-import { StageContext, type GlobeScene, type Stage, type StageTab } from '@/components/stage';
+import {
+  drawerHeight,
+  StageContext,
+  type GlobeScene,
+  type Stage,
+  type StageTab,
+} from '@/components/stage';
 import { ProfilePanel } from '@/components/profile/panel';
 import { TripsPanel } from '@/components/trips-panel';
 
@@ -46,8 +52,11 @@ export function GlobeStage({
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const globe = useRef<GlobeHandle | null>(null);
-  // The window is a first guess, so the first frame is already laid out.
-  const [height, setHeight] = useState(window.height - bottom);
+  // The stage plus the tab bar under it: the window as a first guess, so the first frame is
+  // already laid out, then as measured. The stage's height follows from it at once when the
+  // bar's height changes, rather than a layout later (Plan 102).
+  const [screenHeight, setScreenHeight] = useState(window.height);
+  const height = Math.max(0, screenHeight - bottom);
   const scenes = useRef<Partial<Record<StageTab, GlobeScene | null>>>({});
   const tabRef = useRef(tab);
   tabRef.current = tab;
@@ -59,8 +68,14 @@ export function GlobeStage({
     if (changed && tabRef.current === of) redraw((n) => n + 1);
   }, []);
   const stage = useMemo<Stage>(
-    () => ({ globe, height, full: Math.max(0, height - insets.top), setScene }),
-    [height, insets.top, setScene],
+    () => ({
+      globe,
+      height,
+      full: Math.max(0, height - insets.top),
+      setScene,
+      drawer: (part: number) => drawerHeight(part, { height, bottom, insetBottom: insets.bottom }),
+    }),
+    [height, bottom, insets.top, insets.bottom, setScene],
   );
 
   const scene = (tab && scenes.current[tab]) || null;
@@ -78,7 +93,7 @@ export function GlobeStage({
       testID="globe-stage"
       pointerEvents={shown ? 'auto' : 'none'}
       style={[styles.stage, { bottom, display: shown ? 'flex' : 'none' }]}
-      onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
+      onLayout={(e) => setScreenHeight(e.nativeEvent.layout.height + bottom)}
     >
       {shown ? <StatusBar style="light" /> : null}
       <Globe
