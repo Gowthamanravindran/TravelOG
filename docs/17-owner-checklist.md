@@ -23,9 +23,9 @@ Tick items here as you go (edit this file, or ask Claude to tick them).
 - [ ] §2 Buy the domain; move its DNS to Cloudflare.
 - [ ] §3 Cloudflare: account; R2 buckets (staging, prod) + API token; Pages connected to the repo; API token for CI.
 - [ ] §4 Supabase: projects `triposaur-staging` and `triposaur-prod` in **Mumbai**; save DB passwords; add URL/keys/refs to EAS and GitHub secrets; personal access token → `SUPABASE_ACCESS_TOKEN`. *(Not needed to start coding — local development uses Docker. Needed by mid-Phase 1 for the shared staging database and the live waitlist.)*
-- [x] §5 Expo: account and project created (project id `c1fca343-…` linked in `apps/mobile/app.config.ts`, Plan 9).
+- [x] §5 Expo: organisation `triposaur` and project `triposaur` (id `5767ff98-…`) linked in `apps/mobile/app.config.ts` (Plans 9, 101).
 - [x] §5 Expo organisation name sent and set as `owner` in the app config (Plan 10).
-- [ ] §5 Rename the Expo organisation and create the `triposaur` project; send Claude the new account name and project id ([14](14-owner-setup.md) §5, "To do (Plan 100)").
+- [x] §5 Rename the Expo organisation and create the `triposaur` project; send Claude the new account name and project id ([14](14-owner-setup.md) §5, "To do (Plan 100)").
 - [ ] §1 Rename the GitHub repository to `triposaur` ([14](14-owner-setup.md) §1).
 - [ ] §5 Create a robot-user token and add it as GitHub secret `EXPO_TOKEN` ([14](14-owner-setup.md) §5 steps 1–4).
 - [ ] §5 Run **Actions → "EAS build (Android development)"** and install the `.apk` on your phone ([14](14-owner-setup.md) §5 steps 5–7).

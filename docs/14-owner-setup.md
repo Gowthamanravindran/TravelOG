@@ -88,13 +88,11 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
    6. **Try it:** `git pull && pnpm dev:go`, then in the app New trip → Where, type "Man", "Hampi", "Japan", "Europe". Cities appear after a moment; countries and continents appear at once. To test a lookup, type a small place you know (it's saved for everyone after).
 
 ## §5 Expo / EAS — Phase 0 · free tier to start
-**Done:** an organisation and a project, linked in `apps/mobile/app.config.ts` by the project id. You don't need `eas init` or `create-expo-app` — the app already lives in `apps/mobile`.
+**Done:** organisation **triposaur** with project **triposaur** (`5767ff98-c5ec-48b7-a178-e1045ce9a3a7`, expo.dev/accounts/triposaur/projects/triposaur), linked in `apps/mobile/app.config.ts` (Plan 101). You don't need `eas init` or `create-expo-app` — the app already lives in `apps/mobile`.
 
-**To do (Plan 100), the Triposaur names on Expo:**
-1. expo.dev → the organisation → **Settings → General → Rename account** → `triposaur` (or the closest free name). Accounts can be renamed only a few times, so check the spelling.
-2. In that organisation → **Projects → Create project** → name and slug `triposaur`. Copy its **project id** and send it to Claude, with the organisation's new account name. Claude puts both in `apps/mobile/app.config.ts` and the build workflow links. EAS ties builds to the project id and its slug, so the old project can't simply take the new slug.
-3. Add any EAS environment variables again in the new project (expo.dev → project → **Environment variables**), then delete the old project. The robot token (`EXPO_TOKEN`) belongs to the organisation and keeps working.
-4. Build a new development build (steps 5–7): the store id changed to `app.triposaur.mobile`, so it installs as a new app next to the old one. Delete the old one after.
+**Still to do after the move to the triposaur project (Plan 101):**
+1. Open the old project (expo.dev → triposaur → Projects → the first one) → **Environment variables**. Add each one again in the **triposaur** project with the same name, value and environments. Skip this if the list is empty.
+2. Build a new development build (steps 5–7). The store id is now `app.triposaur.mobile`, so it installs as a separate "Triposaur" app next to the old one. Delete the old app once the new one works, then delete the old project (project **Settings → Delete project**). The robot token (`EXPO_TOKEN`) belongs to the organisation and keeps working.
 
 **Create the `EXPO_TOKEN` for GitHub Actions (use a robot user, not your personal token):**
 1. expo.dev → switch to the Triposaur organisation (top-left account switcher). Check the address bar shows `expo.dev/accounts/<its account name>/…`, the same name as `EAS_OWNER` in `apps/mobile/app.config.ts`; if it differs, tell Claude.

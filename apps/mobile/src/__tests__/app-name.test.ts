@@ -13,10 +13,6 @@ const ALLOWED = [
   "'travelog.db'",
   "'travelog-expo-go.db'",
   '`travelog.db`',
-  // The Expo project, until the owner renames it on expo.dev and sends the new project id.
-  "EAS_OWNER = 'travelogapp'",
-  "slug: 'travelog'",
-  'expo.dev/accounts/travelogapp/projects/travelog',
 ];
 
 const SKIP_DIRS = new Set([

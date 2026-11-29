@@ -8,18 +8,15 @@ const APP_NAME = 'Triposaur';
 const BUNDLE_ID = 'app.triposaur.mobile';
 const SCHEME = 'triposaur';
 const WEB_DOMAIN = process.env.EXPO_PUBLIC_WEB_DOMAIN ?? 'triposaur.app';
-/**
- * EAS project created by the owner (not a secret). Still the first project's owner and slug until
- * the owner renames the organisation and makes the triposaur project on expo.dev (Plan 100).
- */
-const EAS_PROJECT_ID = 'c1fca343-1181-4e23-a750-137c4ca9447d';
-const EAS_OWNER = 'travelogapp';
+/** EAS project created by the owner (not a secret): expo.dev/accounts/triposaur/projects/triposaur (Plan 101). */
+const EAS_PROJECT_ID = '5767ff98-c5ec-48b7-a178-e1045ce9a3a7';
+const EAS_OWNER = 'triposaur';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: APP_NAME,
   owner: EAS_OWNER,
-  slug: 'travelog',
+  slug: 'triposaur',
   version: '0.1.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',

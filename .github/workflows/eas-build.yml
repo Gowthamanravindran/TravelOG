@@ -51,7 +51,7 @@ jobs:
           eas build --platform android --profile "${{ inputs.profile }}" --non-interactive --no-wait --json > build.json
           cat build.json
           id=$(jq -r '.[0].id' build.json)
-          link="https://expo.dev/accounts/travelogapp/projects/travelog/builds/$id"
+          link="https://expo.dev/accounts/triposaur/projects/triposaur/builds/$id"
           echo "::notice title=Android build started::Open on your Android phone: $link"
           {
             echo "## 📱 Android ${{ inputs.profile }} build started"
@@ -62,7 +62,7 @@ jobs:
             echo "2. Wait until it says **Finished** — usually 10–20 minutes."
             echo "3. Tap **Install** / **Download build**, allow your browser to install unknown apps, and install **Triposaur**."
             echo
-            echo "All builds: https://expo.dev/accounts/travelogapp/projects/travelog/builds"
+            echo "All builds: https://expo.dev/accounts/triposaur/projects/triposaur/builds"
             echo
             echo "_This is a development build: it is its own app, not opened through Expo Go._"
           } >> "$GITHUB_STEP_SUMMARY"
