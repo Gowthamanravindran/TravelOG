@@ -51,7 +51,8 @@ export function PlanChecks({
     <Card>
       {/* A small label, so each question's title leads (Plan 37). */}
       <Text style={[type.label, styles.eyebrow, { color: t.ink2 }]}>
-        {title} · {count} {count === 1 ? 'question' : 'questions'}
+        {title}
+        {count ? ` · ${count} ${count === 1 ? 'question' : 'questions'}` : ''}
       </Text>
       {fixed ? (
         <View style={styles.undo}>

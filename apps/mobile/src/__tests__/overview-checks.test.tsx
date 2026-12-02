@@ -3,7 +3,7 @@ import { addBooking, createTripWithStops, listStops, updateStop, type Db } from 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { PlanChecks } from '@/components/plan-checks';
-import { whereFor } from '@/lib/where';
+import { useWhere, whereFor } from '@/lib/where';
 import { makeDb, withData } from '@/testing/test-utils';
 
 // "Needs a look" (Plan 104): a hotel booked in another city from the plan, with a one-tap
@@ -72,6 +72,12 @@ async function show(db: Db, tripId: string) {
   );
 }
 
+// Re-reads the plan after each change, as Overview does.
+function Live({ tripId }: { tripId: string }) {
+  const where = useWhere(tripId);
+  return where ? <PlanChecks tripId={tripId} where={where} title="Needs a look" /> : null;
+}
+
 beforeEach(() => mockPush.mockClear());
 
 it('asks about the hotel in Kyoto on nights planned in Osaka', async () => {
@@ -126,4 +132,14 @@ it('a named stay there is two places to sleep, with no change offered', async ()
   expect(screen.queryByRole('button', { name: /instead/ })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Edit stay' }));
   expect(mockPush).toHaveBeenCalledWith(`/trip/${tripId}/stop?stopId=${osaka.id}`);
+});
+
+it('after Plan Kyoto instead, the question gives way to the Undo line, with no count', async () => {
+  const { db, tripId } = japanTrip();
+  await render(withData(db, <Live tripId={tripId} />, 'plan'));
+  await fireEvent.press(screen.getByRole('button', { name: 'Plan Kyoto instead' }));
+  expect(screen.queryByText('Hotel in Kyoto on 11–12 Dec')).toBeNull();
+  expect(screen.getByText('Planned Kyoto for 11–12 Dec')).toBeTruthy();
+  expect(screen.getByText('Needs a look')).toBeTruthy();
+  expect(screen.queryByText(/0 questions/)).toBeNull();
 });

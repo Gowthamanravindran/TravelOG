@@ -1,4 +1,4 @@
-import { addMember, createTrip, type Db } from '@triposaur/db';
+import { addBooking, addMember, createTrip, type Db } from '@triposaur/db';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import PlanItinerary from '@/app/trip/[id]/plan/index';
@@ -13,6 +13,14 @@ import { makeDb, withData } from '@/testing/test-utils';
 let mockParams: Record<string, string> = {};
 const mockPush = jest.fn();
 const mockNavigate = jest.fn();
+const mockStatusBars: (string | undefined)[] = [];
+jest.mock('expo-status-bar', () => ({
+  StatusBar: ({ style }: { style?: string }) => {
+    mockStatusBars.push(style);
+    return null;
+  },
+}));
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({
     push: mockPush,
@@ -120,6 +128,16 @@ it('polls are on Overview only on a group trip', async () => {
 it('the Itinerary no longer carries the ready card or the plan questions', async () => {
   const db = makeDb();
   trip(db);
+  // A gap with nothing booked would be a question on Overview.
+  addBooking(db, {
+    tripId: mockParams.id!,
+    type: 'stay',
+    title: 'Inn',
+    startsAt: '2027-03-12T06:00:00Z',
+    endsAt: '2027-03-13T02:00:00Z',
+  });
+  await overview(db);
+  expect(screen.getByText(/Needs a look/)).toBeTruthy();
   await render(withData(db, <PlanItinerary />, 'plan'));
   expect(screen.queryByText('Get ready')).toBeNull();
   expect(screen.queryByText(/Check your plan/)).toBeNull();
@@ -134,4 +152,26 @@ it('the bar is Overview, Itinerary, Bookings, Budget, Memories; Polls is off it'
     'Memories',
   ]);
   expect(PLAN_TABS.find((t) => t.name === 'polls')?.hidden).toBe(true);
+});
+
+it('the clock and battery are light over the photo', async () => {
+  const db = makeDb();
+  trip(db);
+  mockStatusBars.length = 0;
+  await overview(db);
+  expect(mockStatusBars.at(-1)).toBe('light');
+});
+
+it('a trip without dates but with a booking still opens, dated by the booking', async () => {
+  const db = makeDb();
+  const t = trip(db, false);
+  addBooking(db, {
+    tripId: t.id,
+    type: 'stay',
+    title: 'Inn',
+    startsAt: '2027-03-10T06:00:00Z',
+    endsAt: '2027-03-12T02:00:00Z',
+  });
+  await overview(db);
+  expect(screen.getByText('Ready for the trip')).toBeTruthy();
 });

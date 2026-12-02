@@ -1,6 +1,6 @@
 # Plan 104 — Trip Overview tab: is everything for this trip done?
 
-**Status:** 📝 Planned.
+**Status:** ✅ Built.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -242,3 +242,25 @@
   - book a Kyoto hotel for 11–12 Dec: Needs a look shows the question;
   - Plan Kyoto instead, then Undo.
 - [ ] **Step 3: Commit,** push to `claude/kind-allen-2woote`, and tell the owner to `git pull`.
+
+## Verification
+
+- Tests: core `whereabouts` (stayElsewhere, twoPlacesToSleep, Osaka/Ōsaka, unknown places) and
+  `plan-fix` (7); db `pollsWaiting`; ui contrast over white and black photos; mobile `plan-fix` (4),
+  `overview-checks` (6), `trip-overview` (12), `trip-navigation` on the real router, and updated
+  `trip-route`, `trip-tabs`, `where`, `checklists`. Full suite green: ui, core, globe, db, mobile 427,
+  scripts 31. Android bundle builds.
+- Rulings while building:
+  - A city you set beats nothing: a stop with a label there now asks "two places to sleep" (the
+    old "a place you set wins" test expects that question).
+  - Undo lasts while Overview is in view (`useShown`), so it also ends when a booking opens over it.
+  - Transport says what is missing (`there`, `back`, `both`), so Add opens the right day.
+  - The photo band's scrim is the same dark in every theme; its text passes 4.5:1 over any photo.
+  - The trip header was split so Overview can put its buttons over the photo.
+  - "Get ready" left the Itinerary; its job is Overview's ready card.
+  - Polls stays a real route, left off the bar: `href: null` redirects in Expo Router 58.
+- Fixed after the final review: the heading no longer reads "· 0 questions" after a fix, and the
+  clock and battery are light over the photo.
+- On the phone: a Japan trip opens on Overview with the castle; book a Kyoto hotel for 11–12 Dec
+  while those days are planned in Osaka; "Needs a look" asks; tap "Plan Kyoto instead", see the
+  Itinerary change; come back and tap Undo.

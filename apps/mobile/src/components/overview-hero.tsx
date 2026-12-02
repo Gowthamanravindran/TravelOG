@@ -1,9 +1,10 @@
 import { getTrip } from '@triposaur/db';
 import { type } from '@triposaur/ui';
+import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useQuery } from '@/data/provider';
+import { useQuery, useShown } from '@/data/provider';
 import { tripArt, tripIcon, tripIconFamily } from '@/lib/labels';
 import { useTripCover } from '@/lib/trip-cover';
 import { Art, ArtBackdrop } from '@/ui/art';
@@ -24,6 +25,8 @@ export function OverviewHero({ tripId }: { tripId: string }) {
   const { width, height } = useWindowDimensions();
   const trip = useQuery((db) => getTrip(db, tripId), [tripId]);
   const cover = useTripCover(trip, width);
+  // The photo runs under the clock and battery; keep them light while Overview is in view.
+  const shown = useShown();
   if (!trip) return null;
   const tall = Math.max(240, Math.round(height / 3)) + insets.top;
   const icon = tripIcon(trip.emoji);
@@ -31,6 +34,7 @@ export function OverviewHero({ tripId }: { tripId: string }) {
 
   return (
     <View testID="overview-hero">
+      {shown ? <StatusBar style="light" /> : null}
       <View style={{ height: tall }}>
         <RemoteImage
           uri={cover.uri}
