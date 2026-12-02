@@ -24,6 +24,9 @@ const places = new Map(
     place('gok', 'Gokarna'),
     place('del', 'Delhi'),
     place('tyo', 'Tokyo', 'Asia/Tokyo'),
+    place('osa', 'Osaka', 'Asia/Tokyo'),
+    place('osa2', 'Ōsaka', 'Asia/Tokyo'),
+    place('kyo', 'Kyoto', 'Asia/Tokyo'),
   ].map((p) => [p.id, p]),
 );
 const trip: WhereTrip = {
@@ -172,7 +175,11 @@ describe('whereabouts (Plan 35)', () => {
     const w = whereabouts(inputs);
     expect(w.nights.map((x) => x.kind)).toEqual(['stay', 'stay', 'set', 'set', 'set']);
     expect(w.nights[2]).toMatchObject({ placeId: 'gok', sourceId: 's2' });
-    expect(planChecks(inputs)).toEqual([]);
+    // No gap left. The hotel in Panaji still has the night of the 14th, when Aunt's house in
+    // Gokarna starts: two places to sleep that night (Plan 104).
+    expect(planChecks(inputs).map((c) => [c.kind, 'startDate' in c ? c.startDate : null])).toEqual([
+      ['twoPlacesToSleep', '2026-07-14'],
+    ]);
   });
 
   it('shows arrival times in the arrival city', () => {
@@ -349,5 +356,102 @@ describe('nightsWithoutStay (Plan 88): the nights with nowhere sorted to sleep',
       '2026-07-15',
       '2026-07-16',
     ]);
+  });
+});
+
+describe('a stay booked elsewhere (Plan 104)', () => {
+  // A trip planned on the globe sets a city for every night; here Osaka, 12–16 Jul.
+  const osaka: WhereStop = {
+    id: 'osaka',
+    kind: 'stay',
+    placeId: 'osa',
+    toPlaceId: null,
+    startDate: '2026-07-12',
+    endDate: '2026-07-16',
+    label: null,
+  };
+  // 14:00 to 11:00 in Japan (UTC+9): the nights of 13 and 14 Jul.
+  const kyotoHotel = booking({
+    type: 'stay',
+    title: 'Kyoto Inn',
+    startsAt: '2026-07-13T05:00:00Z',
+    endsAt: '2026-07-15T02:00:00Z',
+    placeId: 'kyo',
+  });
+  const run = (bookings: WhereBooking[], stops: WhereStop[]) =>
+    planChecks({ ...base, bookings, stops });
+
+  it('a hotel in Kyoto on nights planned in Osaka is one question', () => {
+    const checks = run([kyotoHotel], [osaka]).filter((c) => c.kind === 'stayElsewhere');
+    expect(checks).toEqual([
+      {
+        key: `stayElsewhere:${kyotoHotel.id}:2026-07-13`,
+        kind: 'stayElsewhere',
+        bookingId: kyotoHotel.id,
+        startDate: '2026-07-13',
+        endDate: '2026-07-15',
+        bookedPlaceId: 'kyo',
+        plannedPlaceId: 'osa',
+      },
+    ]);
+  });
+
+  it('the same city under two names is no question', () => {
+    const checks = run([{ ...kyotoHotel, placeId: 'osa2' }], [osaka]);
+    expect(checks.filter((c) => c.kind === 'stayElsewhere')).toEqual([]);
+  });
+
+  it('a booking without a city is no question', () => {
+    const checks = run([{ ...kyotoHotel, placeId: null }], [osaka]);
+    expect(checks.filter((c) => c.kind === 'stayElsewhere')).toEqual([]);
+  });
+
+  it('a named stay you set is two places to sleep, not a plan to change', () => {
+    const aunt = { ...osaka, id: 'aunt', label: "Aunt's house" };
+    const checks = run([kyotoHotel], [aunt]);
+    expect(checks.filter((c) => c.kind === 'stayElsewhere')).toEqual([]);
+    expect(checks.filter((c) => c.kind === 'twoPlacesToSleep')).toEqual([
+      {
+        key: `twoPlacesToSleep:${kyotoHotel.id}:aunt`,
+        kind: 'twoPlacesToSleep',
+        bookingId: kyotoHotel.id,
+        stopId: 'aunt',
+        startDate: '2026-07-13',
+        endDate: '2026-07-15',
+        bookedPlaceId: 'kyo',
+        stopPlaceId: 'osa',
+        stopLabel: "Aunt's house",
+      },
+    ]);
+  });
+
+  it('an address alone names a stay too', () => {
+    const flat = { ...osaka, id: 'flat', address: '2-1 Namba' };
+    const checks = run([kyotoHotel], [flat]);
+    expect(checks.find((c) => c.kind === 'twoPlacesToSleep')).toMatchObject({
+      stopLabel: '2-1 Namba',
+    });
+  });
+
+  it('the question comes after landing elsewhere and before two stays', () => {
+    // Fly into Kyoto on the 13th while Osaka is set: landing elsewhere. Two Osaka hotels
+    // on the 15th: two stays.
+    const flight = booking({
+      type: 'flight',
+      startsAt: '2026-07-13T00:00:00Z',
+      endsAt: '2026-07-13T02:00:00Z',
+      fromPlaceId: 'tyo',
+      toPlaceId: 'kyo',
+    });
+    const h1 = booking({
+      type: 'stay',
+      startsAt: '2026-07-15T05:00:00Z',
+      endsAt: '2026-07-16T02:00:00Z',
+      placeId: 'osa',
+    });
+    const h2 = { ...h1, id: 'h2' };
+    const kinds = run([flight, kyotoHotel, h1, h2], [osaka]).map((c) => c.kind);
+    const order = ['arrivalMismatch', 'stayElsewhere', 'doubleStay'];
+    expect(kinds.filter((k) => order.includes(k))).toEqual(order);
   });
 });

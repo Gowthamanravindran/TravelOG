@@ -1,4 +1,5 @@
 import { addDays, localDateIn, localTimeIn } from './dates';
+import { normalizePlace } from './places';
 
 /**
  * Where you'll be on each day of a trip (Plan 35), worked out from its bookings
@@ -363,6 +364,28 @@ export type PlanCheck =
       arrivePlaceId: string;
       stayPlaceId: string;
     }
+  | {
+      key: string;
+      kind: 'stayElsewhere';
+      bookingId: string;
+      /** The nights from startDate up to (not including) endDate. */
+      startDate: string;
+      endDate: string;
+      bookedPlaceId: string;
+      plannedPlaceId: string;
+    }
+  | {
+      key: string;
+      kind: 'twoPlacesToSleep';
+      bookingId: string;
+      stopId: string;
+      startDate: string;
+      endDate: string;
+      bookedPlaceId: string;
+      stopPlaceId: string;
+      /** The stay's name, or its address. */
+      stopLabel: string;
+    }
   | { key: string; kind: 'doubleStay'; date: string; sourceIds: string[] };
 
 /** Gaps and clashes worth a gentle question; nothing when the trip has no bookings or stops. */
@@ -409,6 +432,66 @@ export function planChecks(inputs: Inputs, w: Whereabouts = whereabouts(inputs))
       stayPlaceId: n.placeId,
     });
   }
+
+  // A booked stay in another city from the one you set for those nights (Plan 104). A city
+  // you set without a name is a plan, which "Plan … instead" can change; one you named or gave
+  // an address is somewhere to sleep, so that night has two.
+  const cityName = (id: string | null) => {
+    const p = id ? inputs.places.get(id) : undefined;
+    return p?.kind === 'city' ? normalizePlace(p.name) : null;
+  };
+  const stopById = new Map(inputs.stops.map((s) => [s.id, s]));
+  const elsewhere: Extract<PlanCheck, { kind: 'stayElsewhere' | 'twoPlacesToSleep' }>[] = [];
+  for (const n of w.nights) {
+    for (const b of stays.filter((x) => !x.set && x.start <= n.date && n.date < x.end)) {
+      for (const p of stays.filter((x) => x.set && x.start <= n.date && n.date < x.end)) {
+        const booked = cityName(b.placeId);
+        const planned = cityName(p.placeId);
+        if (!booked || !planned || booked === planned) continue;
+        const stop = stopById.get(p.sourceId);
+        const label = stop?.label?.trim() || stop?.address?.trim() || '';
+        const prev = elsewhere.find(
+          (c) =>
+            c.bookingId === b.sourceId &&
+            c.endDate === n.date &&
+            (c.kind === 'twoPlacesToSleep'
+              ? c.stopId === p.sourceId
+              : !label && c.plannedPlaceId === p.placeId),
+        );
+        if (prev) {
+          prev.endDate = addDays(n.date, 1);
+          continue;
+        }
+        elsewhere.push(
+          label
+            ? {
+                key: `twoPlacesToSleep:${b.sourceId}:${p.sourceId}`,
+                kind: 'twoPlacesToSleep',
+                bookingId: b.sourceId,
+                stopId: p.sourceId,
+                startDate: n.date,
+                endDate: addDays(n.date, 1),
+                bookedPlaceId: b.placeId!,
+                stopPlaceId: p.placeId!,
+                stopLabel: label,
+              }
+            : {
+                key: `stayElsewhere:${b.sourceId}:${n.date}`,
+                kind: 'stayElsewhere',
+                bookingId: b.sourceId,
+                startDate: n.date,
+                endDate: addDays(n.date, 1),
+                bookedPlaceId: b.placeId!,
+                plannedPlaceId: p.placeId!,
+              },
+        );
+      }
+    }
+  }
+  out.push(
+    ...elsewhere.filter((c) => c.kind === 'stayElsewhere'),
+    ...elsewhere.filter((c) => c.kind === 'twoPlacesToSleep'),
+  );
 
   // Two booked stays on one night (a place you set yourself overrides on purpose).
   for (const n of w.nights) {
