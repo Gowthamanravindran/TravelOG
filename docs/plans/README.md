@@ -107,3 +107,4 @@ Each planning step in order. Earlier plans are never edited; new work is added a
 | 101 | [The Expo project is Triposaur](101-expo-project-triposaur.md) | see git log |
 | 102 | [Four small fixes: dev-log warnings, drawer at start-up, one-command photo upload, countries in the place search](102-small-fixes.md) | see git log |
 | 103 | [Photos stored sideways are listed at the size they're seen](103-photo-sizes-and-names.md) | see git log |
+| 104 | [Trip Overview tab: is everything for this trip done?](104-trip-overview.md) | planned |
