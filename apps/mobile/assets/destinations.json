@@ -1,3 +1,45 @@
 {
- "photos": []
+ "photos": [
+  {
+   "key": "destinations/japan.jpg",
+   "names": [],
+   "placeIds": [],
+   "country": "JP",
+   "blurhash": "L8GRC?-r0fEkUVE8nAMx0c$_=~RT",
+   "width": 3072,
+   "height": 4096,
+   "credit": "Gowthaman Ravindran",
+   "license": "Own photo",
+   "source": null
+  },
+  {
+   "key": "destinations/osaka-castle.jpg",
+   "names": [
+    "osaka"
+   ],
+   "placeIds": [],
+   "country": "JP",
+   "blurhash": "L}E47#xux]ogpMocs.azRmobjDoL",
+   "width": 3072,
+   "height": 4096,
+   "credit": "Gowthaman Ravindran",
+   "license": "Own photo",
+   "source": null
+  },
+  {
+   "key": "destinations/osaka-dotonbori.jpg",
+   "names": [
+    "osaka",
+    "dotonbori"
+   ],
+   "placeIds": [],
+   "country": "JP",
+   "blurhash": "LVBg4QyGtKtRVooibyogE1n4rwV[",
+   "width": 3072,
+   "height": 4096,
+   "credit": "Gowthaman Ravindran",
+   "license": "Own photo",
+   "source": null
+  }
+ ]
 }
