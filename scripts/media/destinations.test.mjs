@@ -223,3 +223,24 @@ test('the original goes up without its EXIF, such as where it was taken (Plan 99
   assert.equal(m.format, 'jpeg');
   assert.equal(m.exif, undefined);
 });
+
+test('a photo stored sideways is listed at the size it is seen (Plan 103)', async () => {
+  const sideways = await sharp(await photo(400, 300))
+    .withMetadata({ orientation: 6 })
+    .jpeg()
+    .toBuffer();
+  const { photos } = await run([row('osaka.jpg')], {
+    client: null,
+    readBytes: async () => sideways,
+  });
+  assert.deepEqual([photos[0].width, photos[0].height], [300, 400]);
+});
+
+test('place names that read the same are listed once (Plan 103)', async () => {
+  const img = await photo(400, 300);
+  const { photos } = await run([{ ...row('osaka.jpg'), places: 'Osaka;Ōsaka;Dotonbori' }], {
+    client: null,
+    readBytes: async () => img,
+  });
+  assert.deepEqual(photos[0].names, ['osaka', 'dotonbori']);
+});

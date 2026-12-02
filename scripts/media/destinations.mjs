@@ -172,7 +172,12 @@ async function cleanOriginal(bytes) {
 /** The photo's entry in the bundled list: its tiny blurred preview, size and credit. */
 async function listEntry(r, bytes) {
   const img = sharp(bytes).rotate();
-  const { width, height } = await img.metadata();
+  // The size it's seen at: a phone photo is often stored sideways with a tag to turn it, which
+  // the copies follow (Plan 103).
+  const meta = await img.metadata();
+  const turned = (meta.orientation ?? 1) >= 5;
+  const width = turned ? meta.height : meta.width;
+  const height = turned ? meta.width : meta.height;
   const small = await img
     .clone()
     .resize(32, 32, { fit: 'inside' })
@@ -181,7 +186,7 @@ async function listEntry(r, bytes) {
     .toBuffer({ resolveWithObject: true });
   return {
     key: `destinations/${r.file}`,
-    names: split(r.places).map(normalizePlace),
+    names: [...new Set(split(r.places).map(normalizePlace))],
     placeIds: split(r.place_ids),
     country: r.country || null,
     blurhash: encode(new Uint8ClampedArray(small.data), small.info.width, small.info.height, 4, 3),
