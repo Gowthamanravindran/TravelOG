@@ -42,7 +42,33 @@ function colours(t: Theme): string[] {
   return out;
 }
 
+/** A colour with alpha (rgba) laid over an opaque hex colour. */
+function over(rgba: string, ground: string): string {
+  const [r, g, b, a] = rgba.match(/[\d.]+/g)!.map(Number) as [number, number, number, number];
+  const base = [1, 3, 5].map((i) => parseInt(ground.slice(i, i + 2), 16));
+  return `#${[r, g, b]
+    .map((c, i) =>
+      Math.round(c * a + base[i]! * (1 - a))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+}
+
 describe('themes', () => {
+  it('text on the band over a trip photo is readable, whatever the photo (Plan 104)', () => {
+    for (const name of THEME_NAMES)
+      for (const scheme of SCHEMES) {
+        const t = themeFor(name, 'plan', scheme);
+        // Worst cases: the band over a white photo, and over a black one.
+        for (const photo of ['#FFFFFF', '#000000']) {
+          const ground = over(t.scrim, photo);
+          expect(contrast(t.onScrim, ground)).toBeGreaterThanOrEqual(4.5);
+          expect(contrast(t.onScrim2, ground)).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+  });
+
   it('every theme × scheme × mode passes contrast and has no violet', () => {
     const bad: string[] = [];
     for (const name of THEME_NAMES)

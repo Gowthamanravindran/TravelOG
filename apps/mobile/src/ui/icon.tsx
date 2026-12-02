@@ -28,6 +28,7 @@ export const ICONS = {
   more: { ios: 'ellipsis', android: 'more_horiz' },
   close: { ios: 'xmark', android: 'close' },
   itinerary: { ios: 'calendar', android: 'calendar_month' },
+  overview: { ios: 'square.grid.2x2', android: 'dashboard' },
   budget: { ios: 'creditcard', android: 'account_balance_wallet' },
   bookings: { ios: 'ticket', android: 'confirmation_number' },
   polls: { ios: 'checklist', android: 'how_to_vote' },

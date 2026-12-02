@@ -12,6 +12,7 @@ import PlanBookings from '@/app/trip/[id]/plan/bookings';
 import PlanBudget from '@/app/trip/[id]/plan/budget';
 import PlanItinerary from '@/app/trip/[id]/plan/index';
 import PlanMemories from '@/app/trip/[id]/plan/memories';
+import PlanOverview from '@/app/trip/[id]/plan/overview';
 import PlanPolls from '@/app/trip/[id]/plan/polls';
 import { makeDb, withData } from '@/testing/test-utils';
 
@@ -26,6 +27,7 @@ jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 jest.mock('expo-location', () => ({ requestForegroundPermissionsAsync: jest.fn() }));
 
 const TABS: [string, ComponentType, 'plan' | 'trip'][] = [
+  ['Overview', PlanOverview, 'plan'],
   ['Itinerary', PlanItinerary, 'plan'],
   ['Budget', PlanBudget, 'plan'],
   ['Bookings', PlanBookings, 'plan'],

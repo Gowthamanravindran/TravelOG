@@ -15,6 +15,7 @@ import {
   addVariant,
   castVote,
   createPoll,
+  pollsWaiting,
   createTrip,
   deleteBooking,
   deleteExpense,
@@ -284,6 +285,27 @@ describe('polls', () => {
     const opt = pollResults(db, poll.id).options[1]!;
     lockPoll(db, poll.id, opt.id);
     expect(getTrip(db, t.id)).toMatchObject({ startDate: '2026-11-15', endDate: '2026-11-22' });
+  });
+
+  it('counts open polls, and those still waiting for my vote (Plan 104)', () => {
+    const t = goa();
+    const riya = addMember(db, t.id, 'Riya');
+    const you = myMember(db, t.id)!;
+    const ask = (question: string) =>
+      createPoll(db, {
+        tripId: t.id,
+        type: 'custom',
+        question,
+        options: [{ label: 'A' }, { label: 'B' }],
+      });
+    const voted = ask('Beach or hills?');
+    ask('Train or bus?');
+    const closed = ask('Which hotel?');
+    castVote(db, voted.id, pollResults(db, voted.id).options[0]!.id, you.id);
+    castVote(db, voted.id, pollResults(db, voted.id).options[1]!.id, riya.id);
+    lockPoll(db, closed.id, pollResults(db, closed.id).options[0]!.id);
+    expect(pollsWaiting(db, t.id, you.id)).toEqual({ open: 2, waiting: 1 });
+    expect(pollsWaiting(db, t.id, null)).toEqual({ open: 2, waiting: 2 });
   });
 
   it('needs two options', () => {

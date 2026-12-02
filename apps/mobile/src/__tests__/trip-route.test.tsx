@@ -30,8 +30,9 @@ const trip = (startDate: string | null, endDate: string | null) => ({
 
 describe('opening a trip (Plan 36)', () => {
   it('lands on the right screen for where the trip is', () => {
-    expect(tripHref(trip('2026-08-01', '2026-08-05'), now)).toBe('/trip/t1/plan');
-    expect(tripHref(trip(null, null), now)).toBe('/trip/t1/plan');
+    // Still to come: the Overview, is everything done? (Plan 104).
+    expect(tripHref(trip('2026-08-01', '2026-08-05'), now)).toBe('/trip/t1/plan/overview');
+    expect(tripHref(trip(null, null), now)).toBe('/trip/t1/plan/overview');
     expect(tripHref(trip('2026-07-12', '2026-07-16'), now)).toBe('/trip/t1/live');
     expect(tripHref(trip('2026-06-01', '2026-06-05'), now)).toBe('/trip/t1/plan/memories');
   });
@@ -46,6 +47,6 @@ describe('opening a trip (Plan 36)', () => {
     );
     await render(withData(db, <TripsScreen />));
     await fireEvent.press(screen.getByText('Spiti'));
-    expect(mockPush).toHaveBeenCalledWith(`/trip/${t.id}/plan`);
+    expect(mockPush).toHaveBeenCalledWith(`/trip/${t.id}/plan/overview`);
   });
 });

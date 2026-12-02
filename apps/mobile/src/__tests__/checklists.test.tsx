@@ -16,7 +16,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ReadyScreen from '@/app/trip/[id]/ready';
 import MustDoTab from '@/app/trip/[id]/live/must-do';
-import { GetReadyCard } from '@/components/get-ready';
+import { ReadyCard } from '@/components/ready-card';
 import { IDEAS_DAY } from '@/components/itinerary-view';
 import { MustDoCard } from '@/components/must-do-card';
 import { makeDb, withData } from '@/testing/test-utils';
@@ -86,11 +86,11 @@ beforeEach(() => mockPush.mockClear());
 
 /** Plan 61: Get ready. */
 describe('Get ready', () => {
-  it('starts with a list picked for the trip, one line on the itinerary', async () => {
+  it('starts with a list picked for the trip, one line on Overview (Plan 104)', async () => {
     const { db, id } = bali();
-    await render(withData(db, <GetReadyCard tripId={id} />, 'plan'));
+    await render(withData(db, <ReadyCard tripId={id} />, 'plan'));
     expect(screen.getByText('Visa, tickets, packing: start your checklist')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: /Get ready/ }));
+    await fireEvent.press(screen.getByRole('button', { name: /Your checklist/ }));
     expect(mockPush).toHaveBeenCalledWith(`/trip/${id}/ready`);
   });
 
@@ -130,11 +130,11 @@ describe('Get ready', () => {
     expect(screen.getByText('Book airport cab')).toBeTruthy();
   });
 
-  it('the one-line card names what is next and hides when everything is ready', async () => {
+  it('the card names what is next, with its date', async () => {
     const { db, id } = bali({ startDate: null as never, endDate: null as never });
     addChecklistItem(db, id, 'ready', { title: 'Visa', dueDate: '2026-11-28' });
-    const view = await render(withData(db, <GetReadyCard tripId={id} />, 'plan'));
-    expect(screen.getByText(/left · next: Visa by 28 Nov/)).toBeTruthy();
+    const view = await render(withData(db, <ReadyCard tripId={id} />, 'plan'));
+    expect(screen.getByText('Next: Visa by 28 Nov')).toBeTruthy();
     view.unmount();
   });
 });

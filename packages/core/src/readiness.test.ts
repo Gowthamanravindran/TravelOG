@@ -22,11 +22,17 @@ describe('items the app ticks itself', () => {
   it('getting there and back needs a journey at each end', () => {
     const one = autoReadiness({ ...base, journeys: [leg('flight', '2026-12-12')] });
     expect(one[0]).toMatchObject({ done: false, detail: 'Add the way back' });
+    // Plan 104: which way is missing, so Overview's Add opens a booking on the right day.
+    expect(one[0]!.missing).toBe('back');
+    const back = autoReadiness({ ...base, journeys: [leg('flight', '2026-12-18')] });
+    expect(back[0]!.missing).toBe('there');
+    expect(autoReadiness(base)[0]!.missing).toBe('both');
     const both = autoReadiness({
       ...base,
       journeys: [leg('flight', '2026-12-12'), leg('train', '2026-12-18')],
     });
     expect(both[0]!.done).toBe(true);
+    expect(both[0]!.missing).toBeUndefined();
   });
 
   it('a stay every night needs a stay sorted for every night (Plan 88)', () => {

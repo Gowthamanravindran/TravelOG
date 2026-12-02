@@ -4,7 +4,15 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import StopEditor from '@/app/trip/[id]/stop';
 import { ItineraryView } from '@/components/itinerary-view';
+import { PlanChecks } from '@/components/plan-checks';
+import { useWhere } from '@/lib/where';
 import { makeDb, withData } from '@/testing/test-utils';
+
+/** The plan questions, as Overview draws them (Plan 104: they moved off the Itinerary). */
+function Questions({ tripId }: { tripId: string }) {
+  const where = useWhere(tripId);
+  return where ? <PlanChecks tripId={tripId} where={where} /> : null;
+}
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
@@ -90,7 +98,7 @@ describe('where you will be (Plan 35)', () => {
 
   it('asks about nights with no stay, and Add stay opens the form for those nights', async () => {
     const { db, tripId } = setup();
-    await render(withData(db, <ItineraryView tripId={tripId} />, 'plan'));
+    await render(withData(db, <Questions tripId={tripId} />, 'plan'));
     expect(screen.getByText('No stay for 14–15 Jul')).toBeTruthy();
     expect(screen.getByText("You'll probably be in Panaji. Where will you sleep?")).toBeTruthy();
     expect(screen.getByText('Check your plan · 1 question')).toBeTruthy();
@@ -124,14 +132,23 @@ describe('where you will be (Plan 35)', () => {
     ]);
 
     mockParams = {};
-    await render(withData(db, <ItineraryView tripId={tripId} />, 'plan'));
+    await render(
+      withData(
+        db,
+        <>
+          <Questions tripId={tripId} />
+          <ItineraryView tripId={tripId} />
+        </>,
+        'plan',
+      ),
+    );
     expect(screen.queryByText(/^Check your plan/)).toBeNull();
     expect(screen.getByRole('tab', { name: 'Day 3, 14 Jul, Panaji' })).toBeTruthy();
   });
 
   it('Dismiss hides a question for good', async () => {
     const { db, tripId } = setup();
-    await render(withData(db, <ItineraryView tripId={tripId} />, 'plan'));
+    await render(withData(db, <Questions tripId={tripId} />, 'plan'));
     await fireEvent.press(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByText(/^Check your plan/)).toBeNull();
   });

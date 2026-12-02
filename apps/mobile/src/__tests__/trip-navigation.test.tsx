@@ -15,6 +15,7 @@ import PlanLayout from '@/app/trip/[id]/plan/_layout';
 import PlanBookings from '@/app/trip/[id]/plan/bookings';
 import PlanBudget from '@/app/trip/[id]/plan/budget';
 import PlanItinerary from '@/app/trip/[id]/plan/index';
+import PlanOverview from '@/app/trip/[id]/plan/overview';
 import PlanMemories from '@/app/trip/[id]/plan/memories';
 import PlanPolls from '@/app/trip/[id]/plan/polls';
 import { DataProvider } from '@/data/provider';
@@ -31,6 +32,7 @@ jest.mock('expo-location', () => ({ requestForegroundPermissionsAsync: jest.fn()
 const routes = {
   'trip/[id]/_layout': TripLayout,
   'trip/[id]/plan/_layout': PlanLayout,
+  'trip/[id]/plan/overview': PlanOverview,
   'trip/[id]/plan/index': PlanItinerary,
   'trip/[id]/plan/budget': PlanBudget,
   'trip/[id]/plan/bookings': PlanBookings,
@@ -65,12 +67,20 @@ function newTrip() {
 }
 
 describe('trip tabs with the real router', () => {
-  it('Plan mode: Budget, Bookings, Polls and Memories show their content and buttons', async () => {
+  it('Plan mode: Overview, Itinerary, Budget, Bookings, Polls and Memories show their content', async () => {
     const { db, trip } = newTrip();
     // Polls show once someone else is on the trip.
     addMember(db, trip.id, 'Priya');
-    await renderRouter(routes, { initialUrl: `/trip/${trip.id}/plan`, wrapper: wrapperFor(db) });
-    expect(await screen.findByText('Get ready')).toBeTruthy();
+    await renderRouter(routes, {
+      initialUrl: `/trip/${trip.id}/plan/overview`,
+      wrapper: wrapperFor(db),
+    });
+    // Overview first (Plan 104).
+    expect(await screen.findByText('Ready for the trip')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('tab', { name: 'Itinerary' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Add a place' })).toBeTruthy());
+    expect(screen.queryByText('Get ready')).toBeNull();
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Budget' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Add expense' })).toBeTruthy());
@@ -79,26 +89,33 @@ describe('trip tabs with the real router', () => {
     await fireEvent.press(screen.getByRole('tab', { name: 'Bookings' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Add booking' })).toBeTruthy());
 
-    await fireEvent.press(screen.getByRole('tab', { name: 'Polls' }));
+    // Polls are off the bar; their card on Overview opens them.
+    expect(screen.queryByRole('tab', { name: 'Polls' })).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Overview' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Polls/ }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'New poll' })).toBeTruthy());
 
     await fireEvent.press(screen.getByRole('tab', { name: 'Memories' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Add photos' })).toBeTruthy());
   });
 
-  it('a trip with one person has no Polls tab; adding someone brings it back (Plan 41)', async () => {
+  it('alone there are no polls; adding someone brings their card to Overview (Plans 41, 104)', async () => {
     const { db, trip } = newTrip();
     const view = await renderRouter(routes, {
-      initialUrl: `/trip/${trip.id}/plan`,
+      initialUrl: `/trip/${trip.id}/plan/overview`,
       wrapper: wrapperFor(db),
     });
-    expect(await screen.findByRole('tab', { name: 'Budget' })).toBeTruthy();
-    expect(screen.queryByRole('tab', { name: 'Polls' })).toBeNull();
+    expect(await screen.findByText('Ready for the trip')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Polls/ })).toBeNull();
     await view.unmount();
 
     addMember(db, trip.id, 'Priya');
-    await renderRouter(routes, { initialUrl: `/trip/${trip.id}/plan`, wrapper: wrapperFor(db) });
-    expect(await screen.findByRole('tab', { name: 'Polls' })).toBeTruthy();
+    await renderRouter(routes, {
+      initialUrl: `/trip/${trip.id}/plan/overview`,
+      wrapper: wrapperFor(db),
+    });
+    expect(await screen.findByRole('button', { name: /^Polls/ })).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Polls' })).toBeNull();
   });
 
   it('Trip mode: Expenses and Memories show their content', async () => {

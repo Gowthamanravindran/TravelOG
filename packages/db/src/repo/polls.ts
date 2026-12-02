@@ -153,3 +153,21 @@ export function deletePoll(db: Db, pollId: string): void {
     deleteRow(db, 'polls', pollId);
   });
 }
+
+/**
+ * Polls not yet decided, and how many of them are still waiting for `memberId`'s vote
+ * (Plan 104: the polls card on Overview). Without a member, every open poll is waiting.
+ */
+export function pollsWaiting(
+  db: Db,
+  tripId: string,
+  memberId: string | null,
+): { open: number; waiting: number } {
+  const open = listPolls(db, tripId).filter((p) => !p.lockedAt);
+  const waiting = open.filter(
+    (p) =>
+      !memberId ||
+      !liveRows(db, 'votes', and(eq(votes.pollId, p.id), eq(votes.memberId, memberId))).length,
+  );
+  return { open: open.length, waiting: waiting.length };
+}

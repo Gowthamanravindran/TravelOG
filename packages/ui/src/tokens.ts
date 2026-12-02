@@ -32,6 +32,14 @@ export interface Theme {
   onAccent: string;
   /** Header band fill behind the trip header, or null for none. */
   band: string | null;
+  /**
+   * The dark band laid over a trip photo, behind its title (Plan 104), and the text on it. The
+   * same in every theme: the photo decides the colour underneath, so it is dark enough for white
+   * text over any photo.
+   */
+  scrim: string;
+  onScrim: string;
+  onScrim2: string;
   /** activeFg sits on the active pill; activeLabel is the active tab's label on the bar. */
   tabBar: {
     bg: string;
@@ -85,6 +93,9 @@ export function themeFor(
     accentSoft,
     onAccent,
     band: data.band ? accentSoft : null,
+    scrim: 'rgba(0, 0, 0, 0.6)',
+    onScrim: '#FFFFFF',
+    onScrim2: '#E6E6E6',
     tabBar: data.inkTabBar
       ? {
           bg: '#141414',

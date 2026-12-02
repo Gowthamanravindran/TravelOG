@@ -12,5 +12,6 @@ export function tripHref(
   const state = tripState(trip, now);
   if (state === 'live') return `/trip/${trip.id}/live`;
   if (state === 'completed' || state === 'archived') return `/trip/${trip.id}/plan/memories`;
-  return `/trip/${trip.id}/plan`;
+  // Still to come: the Overview, is everything done? (Plan 104).
+  return `/trip/${trip.id}/plan/overview`;
 }

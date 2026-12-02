@@ -34,7 +34,6 @@ import { dayChip, errorMessage, money } from '@/lib/format';
 import { ITEM_LABELS, tripArt, tripIcon, tripIconFamily } from '@/lib/labels';
 import { dayPlaceLabel, useWhere } from '@/lib/where';
 import { BookedCard, StayStrip } from './booking-moment';
-import { PlanChecks } from './plan-checks';
 import { RouteStrip } from './route-strip';
 import { PlanIdeas } from './ideas-tools';
 import { BestOrderSheet, suggestOrder, TravelLeg } from './travel';
@@ -252,7 +251,7 @@ export function ItineraryView({
           }
         />
       ) : null}
-      {where ? <PlanChecks tripId={tripId} where={where} /> : null}
+      {/* The plan questions moved to Overview, under Needs a look (Plan 104). */}
       <ScrollView
         ref={strip}
         testID="day-strip"

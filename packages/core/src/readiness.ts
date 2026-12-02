@@ -11,6 +11,8 @@ export interface AutoItem {
   done: boolean;
   /** Why it isn't done, or what ticked it. */
   detail: string;
+  /** Getting there and back only, when not done: which way is still to book (Plan 104). */
+  missing?: 'there' | 'back' | 'both';
 }
 
 export interface AutoInputs {
@@ -50,6 +52,7 @@ export function autoReadiness(i: AutoInputs): AutoItem[] {
           : back
             ? 'Add the way there'
             : 'Add flights, trains or buses',
+      ...(transport ? {} : { missing: there ? 'back' : back ? 'there' : 'both' }),
     },
     {
       key: 'stays',
