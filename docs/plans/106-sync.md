@@ -1,6 +1,6 @@
 # Plan 106 — Sync: every account's trips backed up and on every phone
 
-**Status:** 📝 Planned.
+**Status:** ✅ Built.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -256,3 +256,32 @@ account ends up with the same trips. Photo and ticket files stay on the phone th
   - Edit the trip offline, reconnect: the "Will sync" note goes away.
 - [ ] **Step 3: Run** `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test`, and confirm CI is green. Expected: all pass.
 - [ ] **Step 4: Commit** `Plan 106 built: docs and owner steps`, then push to `claude/kind-allen-2woote`.
+
+## Verification
+
+- **Tests:**
+  - **Server:** pgTAP `03_sync_tables` (35) and `04_sync_functions` (22). They run locally on
+    Postgres 16 with pgTAP and a small auth stand-in, and in CI with `supabase test db`.
+  - **Contract:** `server-contract` checks every synced column exists on the server.
+  - **Phone engine:** `sync` (14) and `account` (2).
+  - **App:** `sync-app` (8).
+  - **Full suites:** green. The Android bundle builds.
+- **Rulings while building:**
+  - The server keeps the phone's dates and times as text: the phone sorts and compares them as
+    strings.
+  - The tables were generated from the Drizzle schema, and a contract test keeps them in step.
+  - The trips read policy also lets the creator read directly: an insert-or-update checks the
+    new row before it exists for the membership check.
+  - A push sends each row as it is now, because a queued delete holds only its id.
+  - A refused change also drops later queued changes to the same row.
+  - A refused change shows in the sync note: there is no toast in the app.
+  - Pull-to-refresh is on the plain trips list. Settings → Account has **Sync now**, because a
+    pull inside the globe's drawer would fight its drag.
+  - A new phone shows the app after 15 s even if the first pull hasn't answered.
+- **Owner:**
+  1. Run **Deploy database and functions (staging)** on `claude/kind-allen-2woote`.
+  2. On the phone: make a trip with a stop, a booking and an expense, then see them in
+     Supabase's Table Editor.
+  3. Settings → Account → Sign out, uninstall or clear the app, sign in again: the trip comes back.
+  4. Turn on flight mode, edit the trip: the note shows "Will sync when you're online". Turn it
+     off: the note goes away.

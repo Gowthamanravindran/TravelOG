@@ -140,6 +140,11 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
 5. Setup → API access → create a service account for `eas submit`; upload its JSON key with `eas credentials`.
 6. App signing: let Google manage the app signing key; EAS manages the upload key.
 
+### Sync (Plan 106)
+After the sync change is on the branch, run **Deploy database and functions (staging)** once: it
+creates the trip tables and the `sync_push` / `sync_pull` functions. Check in Supabase's Table
+Editor that `trips` appears and fills after using the app.
+
 ## §8 Google Cloud (sign-in and Places) — Phase 1 · free (Places pay-as-you-go later)
 1. console.cloud.google.com → create project `triposaur`.
 2. APIs & Services → OAuth consent screen → External → app name, support email, domain, privacy policy URL (Claude provides) → publish.

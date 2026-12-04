@@ -6,7 +6,7 @@ The app keeps a copy of the user's trips in an encrypted SQLite database on the 
 - **expo-sqlite** with SQLCipher enabled (config plugin) — tickets, PNRs and expenses are personal data. The database key is random per install and kept in the Keychain/Keystore.
 - **Drizzle ORM** for the schema, typed queries and live queries (`useLiveQuery`) that re-render screens when rows change.
 - **drizzle-kit** for device migrations ([12](12-migrations.md)).
-- One database file per signed-in user: `triposaur-<userId>.db`.
+- One database file per signed-in user: `trips-<userId>.db` (Plan 105).
 
 ## 2. What's stored on the phone
 Only the user's slice: trips they belong to and everything inside them, plus caches.
@@ -43,9 +43,11 @@ Server-side, a nightly job hard-deletes rows soft-deleted more than 90 days ago 
 
 ## 4. Pull (server → phone)
 ```
-sync_pull(cursor bigint, schema_version int, limit int default 500)
-  → { rows: { table: [row, …] }, next_cursor, has_more }
+sync_pull(schema_version int, cursor bigint, page_size int default 500)
+  → { rows: { table: [row, …] }, profile, next_cursor, has_more }
 ```
+Built in Plan 106 as a Postgres function run with the caller's rights. It also returns the
+caller's profile, so a new phone skips Welcome once it was done anywhere.
 - Returns rows from all synced tables with `server_seq > cursor` for trips where the caller is a member (RLS applies).
 - Also returns removals: if the user was removed from a trip, the trip id comes back in `revoked_trips` and the device deletes that trip locally.
 - The device applies each page in one transaction, then saves `next_cursor`. Repeats while `has_more`.
@@ -65,8 +67,17 @@ Every local write does two things in one transaction: update the local table and
 | `attempts`, `last_error` | Retry state |
 
 ```
-sync_push(changes jsonb[]) → { applied: [ids], rejected: [{ id, reason }] }
+sync_push(schema_version int, changes jsonb)
+  → { applied: [ids], merged: [{ id, into, row }], rejected: [{ id, reason, row }] }
 ```
+Plan 106:
+- Each change is applied on its own, so one refusal doesn't undo the others.
+- The phone sends each queued row as it is now, so a delete carries the whole row.
+- The same thing made twice offline (a budget per category, a vote per member per option) is
+  applied to the row already there and comes back `merged`. The phone then replaces its row.
+- A rejection carries the server's current row, or null. The phone puts it back, or removes its
+  row, at once: the next pull would never send an unchanged row.
+- Dates and times are stored on the server exactly as the phone wrote them (text).
 - Sent in batches of up to 100, oldest first, whenever online.
 - The server applies each change under RLS. Inserting an id that already exists is an update, so retries are safe.
 - **Conflicts — last write wins per row**, using server receive order. Two people editing the same itinerary item: the later save wins; the earlier editor sees the new value on next pull, and the item shows "edited by Arjun just now".
