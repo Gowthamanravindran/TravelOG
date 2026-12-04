@@ -1,0 +1,307 @@
+import { SYNC_SCHEMA_VERSION } from '@triposaur/core';
+import { and, asc, eq, getTableColumns, inArray, ne } from 'drizzle-orm';
+import type { SQLiteColumn } from 'drizzle-orm/sqlite-core';
+
+import { tx, type Db } from './db';
+import { accountId, applyPulledProfile } from './repo/settings';
+import { outbox, settings, syncedTables, type SyncedTableName } from './schema';
+import { DEVICE_ONLY_COLUMNS } from './sync-columns';
+
+/** One queued change as the server takes it: snake_case keys, device-only columns left out. */
+export interface PushChange {
+  id: string;
+  table: string;
+  op: 'upsert' | 'delete';
+  row: Record<string, unknown>;
+}
+
+export interface PushAnswer {
+  applied: string[];
+  merged: { id: string; into: string; row: Record<string, unknown> }[];
+  rejected: { id: string; reason: string; row: Record<string, unknown> | null }[];
+}
+
+export interface PullAnswer {
+  rows: Record<string, Record<string, unknown>[]>;
+  profile: Record<string, unknown> | null;
+  next_cursor: number;
+  has_more: boolean;
+}
+
+/** The server's two sync functions (Plan 106): Supabase on the phone, a fake in tests. */
+export interface SyncServer {
+  push(schemaVersion: number, changes: PushChange[]): Promise<PushAnswer>;
+  pull(schemaVersion: number, cursor: number, pageSize: number): Promise<PullAnswer>;
+}
+
+export interface SyncResult {
+  pushed: number;
+  pulled: number;
+  rejected: { table: string; rowId: string }[];
+  offline: boolean;
+  tooOld: boolean;
+}
+
+const CURSOR_KEY = 'sync.cursor';
+
+/** Changes waiting to go to the server. */
+export function pendingChanges(db: Db): number {
+  return db.select({ id: outbox.id }).from(outbox).all().length;
+}
+
+/** Where the last pull got to; null on a phone that has never synced. */
+export function syncCursor(db: Db): number | null {
+  const value = settingValue(db, CURSOR_KEY);
+  return value === null ? null : Number(value);
+}
+
+// --- Rows between the phone (camelCase, Drizzle) and the server (snake_case) ------------------
+
+type Columns = Record<string, SQLiteColumn>;
+const columnsOf = (name: SyncedTableName) => getTableColumns(syncedTables[name]) as Columns;
+
+function isSynced(name: string): name is SyncedTableName {
+  return name in syncedTables;
+}
+
+function deviceOnly(name: SyncedTableName, column: string): boolean {
+  return column === 'server_seq' || (DEVICE_ONLY_COLUMNS[name]?.includes(column) ?? false);
+}
+
+/** The phone's row as the server takes it. */
+export function toServerRow(
+  name: SyncedTableName,
+  row: Record<string, unknown>,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, col] of Object.entries(columnsOf(name))) {
+    if (deviceOnly(name, col.name) || !(key in row)) continue;
+    out[col.name] = row[key];
+  }
+  return out;
+}
+
+/** A server row as the phone stores it (known columns only; device-only ones left alone). */
+function fromServerRow(
+  name: SyncedTableName,
+  row: Record<string, unknown>,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, col] of Object.entries(columnsOf(name))) {
+    if (col.name === 'server_seq') {
+      if (row.server_seq !== undefined) out[key] = Number(row.server_seq);
+      continue;
+    }
+    if (deviceOnly(name, col.name) || !(col.name in row)) continue;
+    out[key] = row[col.name];
+  }
+  return out;
+}
+
+/** Writes a server row on the phone without queueing it; device-only values stay as they were. */
+function putLocal(db: Db, name: SyncedTableName, server: Record<string, unknown>): void {
+  const t = syncedTables[name] as never as { id: SQLiteColumn };
+  const values = fromServerRow(name, server);
+  if (name === 'trip_members')
+    values.isMe = values.userId != null && values.userId === accountId(db);
+  const { id: _id, ...set } = values;
+  db.insert(syncedTables[name] as never)
+    .values(values as never)
+    .onConflictDoUpdate({ target: t.id, set: set as never })
+    .run();
+}
+
+function removeLocal(db: Db, name: SyncedTableName, id: string): void {
+  const t = syncedTables[name] as never as { id: SQLiteColumn };
+  db.delete(syncedTables[name] as never)
+    .where(eq(t.id, id))
+    .run();
+}
+
+/** The same thing made twice (Plan 106): one budget per category, one vote per member per option. */
+function naturalTwin(db: Db, name: SyncedTableName, row: Record<string, unknown>): string | null {
+  if (name === 'budgets') {
+    const t = syncedTables.budgets;
+    return (
+      db
+        .select({ id: t.id })
+        .from(t)
+        .where(
+          and(
+            eq(t.tripId, String(row.trip_id)),
+            eq(t.category, row.category as never),
+            ne(t.id, String(row.id)),
+          ),
+        )
+        .get()?.id ?? null
+    );
+  }
+  if (name === 'votes') {
+    const t = syncedTables.votes;
+    return (
+      db
+        .select({ id: t.id })
+        .from(t)
+        .where(
+          and(
+            eq(t.optionId, String(row.option_id)),
+            eq(t.memberId, String(row.member_id)),
+            ne(t.id, String(row.id)),
+          ),
+        )
+        .get()?.id ?? null
+    );
+  }
+  return null;
+}
+
+// --- Settings, written directly (never queued) ---------------------------------------------
+
+function settingValue(db: Db, key: string): string | null {
+  return db.select().from(settings).where(eq(settings.key, key)).get()?.value ?? null;
+}
+
+function setSettingValue(db: Db, key: string, value: string): void {
+  db.insert(settings)
+    .values({ key, value })
+    .onConflictDoUpdate({ target: settings.key, set: { value } })
+    .run();
+}
+
+// --- One sync run ---------------------------------------------------------------------------
+
+function isTooOld(e: unknown): boolean {
+  return /sync_version_too_old/.test(String((e as { message?: string })?.message ?? e));
+}
+
+/** What the phone sends for a queued change: the row as it is now (so a delete is whole). */
+function changeFor(db: Db, o: typeof outbox.$inferSelect): PushChange {
+  const payload = JSON.parse(o.payload) as Record<string, unknown>;
+  if (!isSynced(o.tableName)) return { id: o.id, table: o.tableName, op: o.op, row: payload };
+  const t = syncedTables[o.tableName] as never as { id: SQLiteColumn };
+  const current = db
+    .select()
+    .from(syncedTables[o.tableName] as never)
+    .where(eq(t.id, o.rowId))
+    .get() as Record<string, unknown> | undefined;
+  return {
+    id: o.id,
+    table: o.tableName,
+    op: o.op,
+    row: toServerRow(o.tableName, current ?? payload),
+  };
+}
+
+/**
+ * Sends everything queued (oldest first, in batches), then pulls every page of changes after the
+ * saved cursor (Plan 106). Never throws: offline and too-old phones are reported in the result,
+ * and queued changes stay queued until the server applied or refused them.
+ */
+export async function syncOnce(
+  db: Db,
+  server: SyncServer,
+  opts: { batch?: number; page?: number } = {},
+): Promise<SyncResult> {
+  const batchSize = Math.min(opts.batch ?? 100, 100);
+  const pageSize = Math.min(opts.page ?? 500, 500);
+  const result: SyncResult = { pushed: 0, pulled: 0, rejected: [], offline: false, tooOld: false };
+
+  try {
+    // Push
+    for (;;) {
+      const queued = db
+        .select()
+        .from(outbox)
+        .orderBy(asc(outbox.clientTs), asc(outbox.id))
+        .limit(batchSize)
+        .all();
+      if (!queued.length) break;
+      const changes = queued.map((o) => changeFor(db, o));
+      let answer: PushAnswer;
+      try {
+        answer = await server.push(SYNC_SCHEMA_VERSION, changes);
+      } catch (e) {
+        if (isTooOld(e)) throw e;
+        const message = String((e as { message?: string })?.message ?? e).slice(0, 200);
+        tx(db, (db) => {
+          for (const o of queued) {
+            db.update(outbox)
+              .set({ attempts: o.attempts + 1, lastError: message })
+              .where(eq(outbox.id, o.id))
+              .run();
+          }
+        });
+        result.offline = true;
+        return result;
+      }
+      const byId = new Map(queued.map((o) => [o.id, o]));
+      tx(db, (db) => {
+        const done = [
+          ...answer.applied,
+          ...answer.merged.map((m) => m.id),
+          ...answer.rejected.map((r) => r.id),
+        ];
+        if (done.length) db.delete(outbox).where(inArray(outbox.id, done)).run();
+        for (const m of answer.merged) {
+          const o = byId.get(m.id);
+          if (!o || !isSynced(o.tableName)) continue;
+          if (o.rowId !== m.into) removeLocal(db, o.tableName, o.rowId);
+          putLocal(db, o.tableName, m.row);
+        }
+        for (const r of answer.rejected) {
+          const o = byId.get(r.id);
+          if (!o || !isSynced(o.tableName)) continue;
+          // Later queued changes to the same row would fail the same way.
+          db.delete(outbox)
+            .where(and(eq(outbox.tableName, o.tableName), eq(outbox.rowId, o.rowId)))
+            .run();
+          if (r.row) putLocal(db, o.tableName, r.row);
+          else removeLocal(db, o.tableName, o.rowId);
+          result.rejected.push({ table: o.tableName, rowId: o.rowId });
+        }
+      });
+      result.pushed += answer.applied.length + answer.merged.length;
+      const handled = answer.applied.length + answer.merged.length + answer.rejected.length;
+      if (handled === 0) break; // Nothing moved: don't loop on the same batch.
+    }
+
+    // Pull
+    let cursor = syncCursor(db) ?? 0;
+    for (;;) {
+      const page = await server.pull(SYNC_SCHEMA_VERSION, cursor, pageSize);
+      tx(db, (db) => {
+        const pending = new Set(
+          db
+            .select({ t: outbox.tableName, r: outbox.rowId })
+            .from(outbox)
+            .all()
+            .map((o) => `${o.t}:${o.r}`),
+        );
+        for (const [name, rows] of Object.entries(page.rows)) {
+          if (!isSynced(name)) continue;
+          for (const row of rows) {
+            const id = String(row.id);
+            if (pending.has(`${name}:${id}`)) continue;
+            const twin = naturalTwin(db, name, row);
+            if (twin) {
+              if (pending.has(`${name}:${twin}`)) continue; // Ours merges into it on the next push.
+              removeLocal(db, name, twin);
+            }
+            putLocal(db, name, row);
+            result.pulled++;
+          }
+        }
+        if (page.profile && !pending.has('profiles:' + (accountId(db) ?? 'me'))) {
+          applyPulledProfile(db, page.profile);
+        }
+        cursor = Math.max(cursor, Number(page.next_cursor) || 0);
+        setSettingValue(db, CURSOR_KEY, String(cursor));
+      });
+      if (!page.has_more) break;
+    }
+  } catch (e) {
+    if (isTooOld(e)) result.tooOld = true;
+    else result.offline = true;
+  }
+  return result;
+}
