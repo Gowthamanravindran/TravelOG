@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { getTableConfig } from 'drizzle-orm/sqlite-core';
 import { describe, expect, it } from 'vitest';
 
-import { syncedTables } from './schema';
+import { syncedTables, type SyncedTableName } from './schema';
 import { DEVICE_ONLY_COLUMNS } from './sync-columns';
 
 const migrations = join(__dirname, '../../../supabase/migrations');
@@ -35,7 +35,7 @@ describe('server contract (Plan 106)', () => {
         continue;
       }
       for (const col of getTableConfig(table).columns) {
-        if (DEVICE_ONLY_COLUMNS[name]?.includes(col.name) || col.name === 'server_seq') continue;
+        if (DEVICE_ONLY_COLUMNS[name as SyncedTableName]?.includes(col.name) || col.name === 'server_seq') continue;
         if (!server.includes(col.name)) missing.push(`${name}.${col.name}`);
       }
     }
