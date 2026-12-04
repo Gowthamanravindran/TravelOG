@@ -62,7 +62,8 @@ function claimMe(db: Db): void {
   const unclaimed = db
     .select({ id: t.id })
     .from(t)
-    .where(and(eq(t.isMe, true), isNull(t.userId)))
+    // Only live rows: a deleted one can't be edited, and needs no account.
+    .where(and(eq(t.isMe, true), isNull(t.userId), isNull(t.deletedAt)))
     .all();
   for (const row of unclaimed) updateRow(db, 'trip_members', row.id, { userId: me });
 }

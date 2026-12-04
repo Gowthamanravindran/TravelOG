@@ -380,6 +380,17 @@ describe('sync engine (Plan 106)', () => {
     expect([...server.table('trip_members').values()][0]?.user_id).toBe('u1');
   });
 
+  it("a deleted 'me' row without an account doesn't stop sync", async () => {
+    const trip = createTrip(db, IN_TRIP, { displayName: 'Me' });
+    db.update(tripMembers).set({ userId: null }).run();
+    const me = listMembers(db, trip.id).find((m) => m.isMe)!;
+    deleteRow(db, 'trip_members', me.id);
+    const result = await syncOnce(db, server);
+    expect(result.offline).toBe(false);
+    expect(pendingChanges(db)).toBe(0);
+    expect(server.table('trips').size).toBe(1);
+  });
+
   it('a new row refused because its parent is not there yet is kept and retried, and dropped after three tries', async () => {
     const trip = createTrip(db, IN_TRIP, { displayName: 'Me' });
     await syncOnce(db, server);
