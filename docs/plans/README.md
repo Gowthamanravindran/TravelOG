@@ -109,3 +109,4 @@ Each planning step in order. Earlier plans are never edited; new work is added a
 | 103 | [Photos stored sideways are listed at the size they're seen](103-photo-sizes-and-names.md) | see git log |
 | 104 | [Trip Overview tab: is everything for this trip done?](104-trip-overview.md) | see git log |
 | 105 | [Sign-in first: Google, one trips file per account](105-sign-in.md) | see git log |
+| 106 | [Sync: every account's trips backed up and on every phone](106-sync.md) | planned |
