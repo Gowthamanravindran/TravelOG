@@ -38,10 +38,25 @@ export interface SyncResult {
   pushed: number;
   pulled: number;
   rejected: { table: string; rowId: string }[];
+  /** The server couldn't be reached (no connection): nothing is wrong, it will go later. */
   offline: boolean;
+  /** Anything else went wrong (a bug, a server error): worth logging and reporting. */
+  failed: boolean;
   tooOld: boolean;
-  /** Why the run stopped, when it did (for development builds). */
+  /** Why the run stopped, or what was refused. */
   error?: string;
+}
+
+/**
+ * A failure to reach the server at all, as opposed to a bug or a server error (Plan 107): only
+ * these count as offline.
+ */
+export function isNetworkError(e: unknown): boolean {
+  const err = e as { name?: string; message?: string };
+  if (err?.name === 'AuthRetryableFetchError') return true;
+  return /network request failed|failed to fetch|fetch failed|network error|timed? ?out|ENOTFOUND|ECONNRE(SET|FUSED)|EAI_AGAIN/i.test(
+    String(err?.message ?? e),
+  );
 }
 
 const CURSOR_KEY = 'sync.cursor';
@@ -228,7 +243,14 @@ export async function syncOnce(
 ): Promise<SyncResult> {
   const batchSize = Math.min(opts.batch ?? 100, 100);
   const pageSize = Math.min(opts.page ?? 500, 500);
-  const result: SyncResult = { pushed: 0, pulled: 0, rejected: [], offline: false, tooOld: false };
+  const result: SyncResult = {
+    pushed: 0,
+    pulled: 0,
+    rejected: [],
+    offline: false,
+    failed: false,
+    tooOld: false,
+  };
 
   try {
     tx(db, (db) => claimMe(db));
@@ -256,7 +278,8 @@ export async function syncOnce(
               .run();
           }
         });
-        result.offline = true;
+        if (isNetworkError(e)) result.offline = true;
+        else result.failed = true;
         result.error = message;
         return result;
       }
@@ -345,7 +368,8 @@ export async function syncOnce(
   } catch (e) {
     result.error = String((e as { message?: string })?.message ?? e).slice(0, 200);
     if (isTooOld(e)) result.tooOld = true;
-    else result.offline = true;
+    else if (isNetworkError(e)) result.offline = true;
+    else result.failed = true;
   }
   return result;
 }

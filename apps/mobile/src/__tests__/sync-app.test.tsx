@@ -285,3 +285,31 @@ it('a photo and a ticket made on another phone say On your other phone', async (
   await render(withData(db, <DocumentsView tripId={trip.id} timeZone="Asia/Tokyo" />, 'plan'));
   expect(screen.getAllByText('On your other phone').length).toBeGreaterThan(0);
 });
+
+it("a broken sync says so (not 'offline') and logs an error, in every build", async () => {
+  const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const db = synced(makeDb());
+    createTrip(db, { title: 'Goa', timeZone: 'Asia/Kolkata' }, { displayName: 'Me' });
+    const server = fakeServer({
+      push: jest.fn(async () => {
+        throw new Error('trip_members 0f12 not found');
+      }),
+    });
+    await render(
+      withData(
+        db,
+        <SyncProvider server={server}>
+          <Trips />
+        </SyncProvider>,
+      ),
+    );
+    expect(
+      await screen.findByText("Sync isn't working right now · 2 changes waiting"),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Will sync when you're online/)).toBeNull();
+    expect(errors).toHaveBeenCalledWith('Sync failed:', 'trip_members 0f12 not found');
+  } finally {
+    errors.mockRestore();
+  }
+});

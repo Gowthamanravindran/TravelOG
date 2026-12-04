@@ -110,3 +110,4 @@ Each planning step in order. Earlier plans are never edited; new work is added a
 | 104 | [Trip Overview tab: is everything for this trip done?](104-trip-overview.md) | see git log |
 | 105 | [Sign-in first: Google, one trips file per account](105-sign-in.md) | see git log |
 | 106 | [Sync: every account's trips backed up and on every phone](106-sync.md) | see git log |
+| 107 | [Sync: offline isn't the same as broken](107-sync-errors.md) | see git log |

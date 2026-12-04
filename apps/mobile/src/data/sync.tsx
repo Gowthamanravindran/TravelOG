@@ -43,6 +43,8 @@ export interface SyncStatus {
   pending: number;
   /** The last run couldn't reach the server. */
   offline: boolean;
+  /** The last run went wrong for another reason (a bug, a server error), Plan 107. */
+  failed: boolean;
   /** The server needs a newer app. */
   tooOld: boolean;
   syncing: boolean;
@@ -59,6 +61,7 @@ export interface SyncStatus {
 const idle: SyncStatus = {
   pending: 0,
   offline: false,
+  failed: false,
   tooOld: false,
   syncing: false,
   neverSynced: false,
@@ -75,6 +78,7 @@ export function useSyncStatus(): SyncStatus {
 
 /** After an offline run, try again after these waits, then only on the usual moments. */
 const RETRY_MS = [5_000, 30_000, 120_000, 600_000];
+const FAILED_RETRY_MS = [120_000, 600_000];
 const AFTER_CHANGE_MS = 2_000;
 /** A new phone shows the app after this long even if the first pull hasn't answered. */
 const FIRST_SYNC_MAX_MS = 15_000;
@@ -98,8 +102,9 @@ export function SyncProvider({
 
   const [neverSynced, setNeverSynced] = useState(() => syncCursor(db) === null);
   const [firstDone, setFirstDone] = useState(() => syncCursor(db) !== null);
-  const [last, setLast] = useState<Pick<SyncResult, 'offline' | 'tooOld' | 'error'>>({
+  const [last, setLast] = useState<Pick<SyncResult, 'offline' | 'failed' | 'tooOld' | 'error'>>({
     offline: false,
+    failed: false,
     tooOld: false,
   });
   const [syncing, setSyncing] = useState(false);
@@ -128,21 +133,30 @@ export function SyncProvider({
       const result = await syncOnce(db, server);
       if (!live.current) return;
       setSyncing(false);
-      setLast({ offline: result.offline, tooOld: result.tooOld, error: result.error });
+      setLast({
+        offline: result.offline,
+        failed: result.failed,
+        tooOld: result.tooOld,
+        error: result.error,
+      });
+      // A broken sync is an error in every build (Plan 107), never passed off as offline.
+      if (result.failed) console.error('Sync failed:', result.error);
       if (__DEV__) {
         // Development builds say what each run did (Plan 106), to check the setup.
         console.log(
           `Sync: sent ${result.pushed}, received ${result.pulled}, refused ${result.rejected.length}, waiting ${pendingChanges(db)}${result.offline ? ', offline' : ''}`,
         );
-        if (result.error) console.warn('Sync:', result.error);
+        if (result.error && !result.failed) console.warn('Sync:', result.error);
       }
       if (result.rejected.length) setRejected((r) => [...r, ...result.rejected]);
       if (syncCursor(db) !== null) setNeverSynced(false);
       setFirstDone(true);
       if (result.pulled || result.pushed || result.rejected.length) invalidate();
-      if (result.offline && !result.tooOld && retry.current < RETRY_MS.length) {
-        schedule(RETRY_MS[retry.current++]!, () => void runRef.current());
-      } else if (!result.offline) {
+      // Offline: try again soon. Broken: try again rarely; it may need a fix (Plan 107).
+      const waits = result.failed ? FAILED_RETRY_MS : RETRY_MS;
+      if ((result.offline || result.failed) && retry.current < waits.length) {
+        schedule(waits[retry.current++]!, () => void runRef.current());
+      } else if (!result.offline && !result.failed) {
         retry.current = 0;
       }
     })();
@@ -186,13 +200,17 @@ export function SyncProvider({
 
   // Two seconds after a local change (a pull refreshes too, but leaves nothing queued).
   useEffect(() => {
-    if (pending > 0 && !last.tooOld) schedule(AFTER_CHANGE_MS, () => void runRef.current());
-  }, [version, pending, last.tooOld, schedule]);
+    // After a broken run, a change doesn't retry at once; the slower retries do (Plan 107).
+    if (pending > 0 && !last.tooOld && !last.failed) {
+      schedule(AFTER_CHANGE_MS, () => void runRef.current());
+    }
+  }, [version, pending, last.tooOld, last.failed, schedule]);
 
   const status = useMemo<SyncStatus>(
     () => ({
       pending,
       offline: last.offline,
+      failed: last.failed,
       tooOld: last.tooOld,
       error: last.error,
       syncing,

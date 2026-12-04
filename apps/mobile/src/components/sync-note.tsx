@@ -43,6 +43,11 @@ export function SyncNote() {
       `Couldn't save a change to ${LABELS[first.table] ?? 'a trip'}. It's back to how it was.`,
     );
   }
+  if (!s.tooOld && s.failed) {
+    lines.push(
+      `Sync isn't working right now${s.pending ? ` · ${s.pending} ${s.pending === 1 ? 'change' : 'changes'} waiting` : ''}`,
+    );
+  }
   if (!s.tooOld && s.offline && s.pending > 0) {
     lines.push(`Will sync when you're online${s.pending > 1 ? ` · ${s.pending} changes` : ''}`);
   }

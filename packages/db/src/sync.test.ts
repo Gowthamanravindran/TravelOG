@@ -157,6 +157,30 @@ describe('sync engine (Plan 106)', () => {
     expect(server.table('trips').size).toBe(1);
   });
 
+  it('only a network failure counts as offline; anything else is a failure', async () => {
+    createTrip(db, IN_TRIP, { displayName: 'Me' });
+    server.offline = true;
+    const offline = await syncOnce(db, server);
+    expect([offline.offline, offline.failed]).toEqual([true, false]);
+    server.offline = false;
+    server.push = async () => {
+      throw new Error('relation "public.trips" does not exist');
+    };
+    const broken = await syncOnce(db, server);
+    expect([broken.offline, broken.failed]).toEqual([false, true]);
+    expect(broken.error).toBe('relation "public.trips" does not exist');
+    expect(pendingChanges(db)).toBe(2);
+  });
+
+  it('a failure on this phone before sending is a failure, not offline', async () => {
+    createTrip(db, IN_TRIP, { displayName: 'Me' });
+    server.pull = async () => {
+      throw new TypeError("Cannot read properties of undefined (reading 'rows')");
+    };
+    const result = await syncOnce(db, server);
+    expect([result.offline, result.failed]).toEqual([false, true]);
+  });
+
   it('an offline run says what went wrong', async () => {
     createTrip(db, IN_TRIP, { displayName: 'Me' });
     server.offline = true;
