@@ -1,7 +1,9 @@
 import { localToUtcIso } from '@triposaur/core';
 import type { PhotoInput } from '@triposaur/db';
-import { Directory, File, Paths } from 'expo-file-system';
+import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
+
+import { accountDir } from '@/data/account';
 
 /**
  * Trip photos live in the app's own folder, so the pool keeps working if the
@@ -40,7 +42,7 @@ export async function pickPhotos(timeZone: string): Promise<PhotoInput[]> {
     quality: 1,
   });
   if (picked.canceled) return [];
-  const dir = new Directory(Paths.document, 'photos');
+  const dir = accountDir('photos');
   dir.create({ intermediates: true, idempotent: true });
   const out: PhotoInput[] = [];
   for (const [i, asset] of picked.assets.entries()) {

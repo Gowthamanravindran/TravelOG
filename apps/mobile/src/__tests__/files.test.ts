@@ -1,4 +1,7 @@
 import { mimeFor, openAttachment, pickAttachment } from '@/lib/files';
+import { setCurrentAccount } from '@/data/account';
+
+setCurrentAccount('test');
 
 const PDF_HEAD = Uint8Array.from([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37]);
 

@@ -1,8 +1,9 @@
-import { Directory, File, Paths } from 'expo-file-system';
+import { File } from 'expo-file-system';
 import { PixelRatio } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import type { CanvasRef } from '@/components/studio/studio-canvas';
+import { accountDir } from '@/data/account';
 
 /**
  * Exporting Studio slides (Plan 15). Each slide is drawn at `1080 / pixel ratio`
@@ -38,7 +39,7 @@ export async function captureSlide(
  * Returns the kept files in slide order.
  */
 export async function keepSlides(projectId: string, tmpUris: readonly string[]): Promise<string[]> {
-  const dir = new Directory(Paths.document, 'exports', projectId.replace(/[^\w-]/g, ''));
+  const dir = accountDir('exports', projectId.replace(/[^\w-]/g, ''));
   if (dir.exists) dir.delete();
   dir.create({ intermediates: true, idempotent: true });
   const stamp = Date.now();

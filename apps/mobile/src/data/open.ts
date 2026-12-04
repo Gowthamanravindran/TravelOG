@@ -8,16 +8,7 @@ import { openDatabaseSync } from 'expo-sqlite';
 
 import { isExpoGo } from '@/lib/runtime';
 
-// These file names keep the app's first working name (Plan 100): renaming them would lose the
-// trips already saved on a phone.
-const KEY_NAME = 'travelog.db.key';
-const DB_NAME = 'travelog.db';
-/** Expo Go can't encrypt, so it gets its own test database (Plan 19). */
-const EXPO_GO_DB_NAME = 'travelog-expo-go.db';
-
-export function databaseFile(expoGo: boolean): { name: string; encrypted: boolean } {
-  return expoGo ? { name: EXPO_GO_DB_NAME, encrypted: false } : { name: DB_NAME, encrypted: true };
-}
+import { accountFiles, removeLegacyData, setCurrentAccount } from './account';
 
 // UUID v7 ids need crypto.getRandomValues, which React Native doesn't always provide.
 const g = globalThis as { crypto?: { getRandomValues?: unknown } };
@@ -25,31 +16,40 @@ if (!g.crypto?.getRandomValues) {
   g.crypto = { ...(g.crypto ?? {}), getRandomValues: Crypto.getRandomValues };
 }
 
-/** The database key lives in the Keychain / Android Keystore, created on first launch. */
-async function databaseKey(): Promise<string> {
-  const existing = await SecureStore.getItemAsync(KEY_NAME);
+/** Each account's database key lives in the Keychain / Android Keystore, made on first use. */
+async function databaseKey(name: string): Promise<string> {
+  const existing = await SecureStore.getItemAsync(name);
   if (existing) return existing;
   const bytes = Crypto.getRandomBytes(32);
   const key = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-  await SecureStore.setItemAsync(KEY_NAME, key, {
+  await SecureStore.setItemAsync(name, key, {
     keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
   });
   return key;
 }
 
 /**
- * Opens the encrypted on-device database (or, in Expo Go, an unencrypted test
- * database) and applies pending migrations.
+ * Opens the signed-in account's encrypted database (or, in Expo Go, an unencrypted test
+ * database) and applies pending migrations. The data from before sign-in is removed first
+ * (Plan 105). `close` ends it when the account signs out.
  */
-export async function openAppDatabase(): Promise<Db> {
-  const file = databaseFile(isExpoGo());
-  const sqlite = openDatabaseSync(file.name);
+export async function openAppDatabase(userId: string): Promise<{ db: Db; close: () => void }> {
+  await removeLegacyData();
+  const file = accountFiles(userId, isExpoGo());
+  const sqlite = openDatabaseSync(file.db);
   if (file.encrypted) {
-    const key = await databaseKey();
+    const key = await databaseKey(file.key);
     sqlite.execSync(`PRAGMA key = "x'${key}'";`);
   }
   sqlite.execSync('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
   const db = drizzle(sqlite, { schema });
   await migrate(db, migrations);
-  return db as unknown as Db;
+  setCurrentAccount(userId);
+  return {
+    db: db as unknown as Db,
+    close: () => {
+      setCurrentAccount(null);
+      sqlite.closeSync();
+    },
+  };
 }

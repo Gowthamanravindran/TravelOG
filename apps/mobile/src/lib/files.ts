@@ -1,5 +1,7 @@
-import { Directory, File, Paths } from 'expo-file-system';
+import { File } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+
+import { accountDir } from '@/data/account';
 
 const EXTENSIONS: Record<string, string> = {
   pdf: 'application/pdf',
@@ -69,7 +71,7 @@ export interface PickedFile {
 
 /** Copies a picked file into the app's attachments folder, keeping an extension (Plan 34). */
 async function keepCopy(source: File, n = 0): Promise<PickedFile> {
-  const dir = new Directory(Paths.document, 'attachments');
+  const dir = accountDir('attachments');
   dir.create({ intermediates: true, idempotent: true });
   const name = source.name || 'ticket';
   const mimeType = usable(source.type) ? source.type : mimeFor(name, headOf(source));
