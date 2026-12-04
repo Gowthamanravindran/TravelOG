@@ -1,8 +1,8 @@
 import { SYNC_SCHEMA_VERSION } from '@triposaur/core';
-import { and, asc, eq, getTableColumns, inArray, ne } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, inArray, isNull, ne } from 'drizzle-orm';
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core';
 
-import { tx, type Db } from './db';
+import { tx, updateRow, type Db } from './db';
 import { accountId, applyPulledProfile } from './repo/settings';
 import { outbox, settings, syncedTables, type SyncedTableName } from './schema';
 import { DEVICE_ONLY_COLUMNS } from './sync-columns';
@@ -18,7 +18,7 @@ export interface PushChange {
 export interface PushAnswer {
   applied: string[];
   merged: { id: string; into: string; row: Record<string, unknown> }[];
-  rejected: { id: string; reason: string; row: Record<string, unknown> | null }[];
+  rejected: { id: string; reason: string; code?: string; row: Record<string, unknown> | null }[];
 }
 
 export interface PullAnswer {
@@ -43,6 +43,27 @@ export interface SyncResult {
 }
 
 const CURSOR_KEY = 'sync.cursor';
+/**
+ * A new row refused for access with nothing on the server may just be early (its parent not
+ * there yet): it is retried this many times before it counts as refused (final review).
+ */
+const EARLY_TRIES = 3;
+
+/**
+ * Trips made before rows carried the account (Plan 105) have "me" without one: claim it for
+ * this account (queued like any change), so other phones know which member is me.
+ */
+function claimMe(db: Db): void {
+  const me = accountId(db);
+  if (!me) return;
+  const t = syncedTables.trip_members;
+  const unclaimed = db
+    .select({ id: t.id })
+    .from(t)
+    .where(and(eq(t.isMe, true), isNull(t.userId)))
+    .all();
+  for (const row of unclaimed) updateRow(db, 'trip_members', row.id, { userId: me });
+}
 
 /** Changes waiting to go to the server. */
 export function pendingChanges(db: Db): number {
@@ -207,6 +228,7 @@ export async function syncOnce(
   const result: SyncResult = { pushed: 0, pulled: 0, rejected: [], offline: false, tooOld: false };
 
   try {
+    tx(db, (db) => claimMe(db));
     // Push
     for (;;) {
       const queued = db
@@ -235,11 +257,27 @@ export async function syncOnce(
         return result;
       }
       const byId = new Map(queued.map((o) => [o.id, o]));
+      // A new row refused for access with nothing on the server is likely early: keep it a while.
+      const early = new Set(
+        answer.rejected
+          .filter(
+            (r) =>
+              r.code === '42501' && !r.row && (byId.get(r.id)?.attempts ?? 0) + 1 < EARLY_TRIES,
+          )
+          .map((r) => r.id),
+      );
+      const refused = answer.rejected.filter((r) => !early.has(r.id));
       tx(db, (db) => {
+        for (const id of early) {
+          db.update(outbox)
+            .set({ attempts: (byId.get(id)?.attempts ?? 0) + 1, lastError: 'refused; retrying' })
+            .where(eq(outbox.id, id))
+            .run();
+        }
         const done = [
           ...answer.applied,
           ...answer.merged.map((m) => m.id),
-          ...answer.rejected.map((r) => r.id),
+          ...refused.map((r) => r.id),
         ];
         if (done.length) db.delete(outbox).where(inArray(outbox.id, done)).run();
         for (const m of answer.merged) {
@@ -248,7 +286,7 @@ export async function syncOnce(
           if (o.rowId !== m.into) removeLocal(db, o.tableName, o.rowId);
           putLocal(db, o.tableName, m.row);
         }
-        for (const r of answer.rejected) {
+        for (const r of refused) {
           const o = byId.get(r.id);
           if (!o || !isSynced(o.tableName)) continue;
           // Later queued changes to the same row would fail the same way.
@@ -261,8 +299,8 @@ export async function syncOnce(
         }
       });
       result.pushed += answer.applied.length + answer.merged.length;
-      const handled = answer.applied.length + answer.merged.length + answer.rejected.length;
-      if (handled === 0) break; // Nothing moved: don't loop on the same batch.
+      const handled = answer.applied.length + answer.merged.length + refused.length;
+      if (handled === 0 || early.size) break; // Don't loop on the same batch in one run.
     }
 
     // Pull

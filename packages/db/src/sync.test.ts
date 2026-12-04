@@ -13,7 +13,14 @@ import {
   setBudget,
   updateTrip,
 } from './index';
-import { budgets, outbox, photos, tripMembers, trips } from './schema';
+import {
+  budgets,
+  outbox,
+  photos,
+  pollOptions as pollOptionsTable,
+  tripMembers,
+  trips,
+} from './schema';
 import {
   pendingChanges,
   syncCursor,
@@ -62,7 +69,18 @@ class FakeServer implements SyncServer {
       }
       const id = c.row.id as string;
       if (this.reject.has(id)) {
-        answer.rejected.push({ id: c.id, reason: 'no', row: this.table(c.table).get(id) ?? null });
+        answer.rejected.push({
+          id: c.id,
+          reason: 'no',
+          code: '42501',
+          row: this.table(c.table).get(id) ?? null,
+        });
+        continue;
+      }
+      // A child pushed before its parent: the server can't check access yet.
+      const parent = c.row.poll_id as string | undefined;
+      if (c.table === 'poll_options' && parent && !this.table('polls').has(parent)) {
+        answer.rejected.push({ id: c.id, reason: 'row-level security', code: '42501', row: null });
         continue;
       }
       if (c.table === 'budgets') {
@@ -172,7 +190,8 @@ describe('sync engine (Plan 106)', () => {
 
     const other = createTrip(db, { title: 'Goa', timeZone: 'Asia/Kolkata' }, { displayName: 'Me' });
     server.reject.add(other.id);
-    await syncOnce(db, server);
+    // Nothing on the server and refused for access: retried twice in case it was early, then gone.
+    for (let i = 0; i < 3; i++) await syncOnce(db, server);
     expect(db.select().from(trips).where(eq(trips.id, other.id)).get()).toBeUndefined();
   });
 
@@ -341,6 +360,43 @@ describe('sync engine (Plan 106)', () => {
     const result = await syncOnce(db, server);
     expect(result.tooOld).toBe(true);
     expect(pendingChanges(db)).toBe(2);
+  });
+
+  it("trips made before this change get their 'me' row claimed for the account, and keep it", async () => {
+    const trip = createTrip(db, IN_TRIP, { displayName: 'Me' });
+    // As Plan 105 wrote it: no account on the owner's own member row.
+    db.update(tripMembers).set({ userId: null }).run();
+    db.delete(outbox).run();
+    await syncOnce(db, server);
+    expect(listMembers(db, trip.id).find((m) => m.isMe)?.userId).toBe('u1');
+    expect([...server.table('trip_members').values()][0]?.user_id).toBe('u1');
+  });
+
+  it('a new row refused because its parent is not there yet is kept and retried, and dropped after three tries', async () => {
+    const trip = createTrip(db, IN_TRIP, { displayName: 'Me' });
+    await syncOnce(db, server);
+    db.insert(pollOptionsTable)
+      .values({ id: 'o1', createdAt: 'x', updatedAt: 'x', pollId: 'p-missing', label: 'Yes' })
+      .run();
+    db.insert(outbox)
+      .values({
+        id: 'q1',
+        tableName: 'poll_options',
+        rowId: 'o1',
+        op: 'upsert',
+        payload: '{}',
+        clientTs: '2026-01-01',
+      })
+      .run();
+    void trip;
+    for (let i = 0; i < 2; i++) {
+      const r = await syncOnce(db, server);
+      expect(r.rejected).toEqual([]);
+      expect(db.select().from(pollOptionsTable).all()).toHaveLength(1);
+    }
+    const last = await syncOnce(db, server);
+    expect(last.rejected).toEqual([{ table: 'poll_options', rowId: 'o1' }]);
+    expect(db.select().from(pollOptionsTable).all()).toHaveLength(0);
   });
 
   it('a delete reaches the server as the whole row, marked deleted', async () => {

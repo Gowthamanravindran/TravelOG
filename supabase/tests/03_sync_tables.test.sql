@@ -26,9 +26,13 @@ select lives_ok($$ insert into public.trips (id, created_at, updated_at, title, 
   values ('aaaaaaaa-0000-0000-0000-000000000001', '2026-12-04T10:00:00.000Z', '2026-12-04T10:00:00.000Z', 'Japan', 'Asia/Tokyo') $$,
   'anyone signed in can create their own trip');
 select lives_ok($$ insert into public.trip_members (id, created_at, updated_at, trip_id, user_id, display_name, role) values
-  ('aaaaaaaa-0000-0000-0000-0000000000a1', 'x', 'x', 'aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'Alice', 'owner'),
-  ('aaaaaaaa-0000-0000-0000-0000000000a3', 'x', 'x', 'aaaaaaaa-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', 'Vera', 'viewer') $$,
-  'the trip''s creator adds its members');
+  ('aaaaaaaa-0000-0000-0000-0000000000a1', 'x', 'x', 'aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'Alice', 'owner') $$,
+  'the trip''s creator adds their own member row');
+-- Vera joins as a viewer the way invites will add her: by the server, not by Alice's phone.
+reset role;
+insert into public.trip_members (id, created_at, updated_at, trip_id, user_id, display_name, role) values
+  ('aaaaaaaa-0000-0000-0000-0000000000a3', 'x', 'x', 'aaaaaaaa-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', 'Vera', 'viewer');
+set local role authenticated;
 select lives_ok($$ insert into public.expenses (id, created_at, updated_at, trip_id, title, category, amount_minor, currency, trip_amount_minor, paid_by_member_id, split_method, spent_at)
   values ('aaaaaaaa-0000-0000-0000-0000000000e1', 'x', 'x', 'aaaaaaaa-0000-0000-0000-000000000001', 'Ramen', 'food', 120000, 'JPY', 70000, 'aaaaaaaa-0000-0000-0000-0000000000a1', 'equal', '2026-12-10T03:00:00.000Z') $$,
   'an owner adds an expense');

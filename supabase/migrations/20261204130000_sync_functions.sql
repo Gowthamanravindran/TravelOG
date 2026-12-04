@@ -35,7 +35,7 @@ $$;
  * An upsert inserts the row or updates it by id, so a retried change is harmless; a delete keeps
  * the row with deleted_at set. The same thing made twice (a budget per category, a vote per
  * option) is applied to the row already there and reported as merged.
- * Answers { applied: [id], merged: [{ id, into, row }], rejected: [{ id, reason, row }] }, where a
+ * Answers { applied: [id], merged: [{ id, into, row }], rejected: [{ id, reason, code, row }] }, where a
  * rejected change carries the server's current row (null when the caller can't see one).
  */
 create or replace function public.sync_push(schema_version int, changes jsonb)
@@ -126,6 +126,12 @@ begin
         applied := applied || to_jsonb(change ->> 'id');
       end if;
     exception when others then
+      -- A passing problem (deadlock, lock or serialization failure, the server going down) fails
+      -- the whole push, so the phone keeps everything queued and tries again; only a real
+      -- refusal (access, validation) is answered per change (final review, Plan 106).
+      if left(sqlstate, 2) in ('08', '40', '53', '55', '57', '58') then
+        raise;
+      end if;
       server_row := null;
       begin
         if tbl = any (public.sync_tables()) then
@@ -135,7 +141,8 @@ begin
       exception when others then
         server_row := null;
       end;
-      rejected := rejected || jsonb_build_object('id', change ->> 'id', 'reason', sqlerrm, 'row', server_row);
+      rejected := rejected || jsonb_build_object(
+        'id', change ->> 'id', 'reason', sqlerrm, 'code', sqlstate, 'row', server_row);
     end;
   end loop;
 

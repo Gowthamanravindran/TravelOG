@@ -14,7 +14,7 @@ insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, c
 create temp table batch as select $j$[
   {"id": "c1", "table": "trips", "op": "upsert", "row": {"id": "aaaaaaaa-0000-0000-0000-000000000001", "created_at": "2026-12-04T10:00:00.000Z", "updated_at": "2026-12-04T10:00:00.000Z", "deleted_at": null, "title": "Japan", "emoji": "🗾", "destination": "Japan", "destination_place_id": "ctry:JP", "start_date": "2026-12-10", "end_date": "2026-12-14", "time_zone": "Asia/Tokyo", "currency": "JPY", "ended_at": null, "archived_at": null}},
   {"id": "c2", "table": "trip_members", "op": "upsert", "row": {"id": "aaaaaaaa-0000-0000-0000-0000000000a1", "created_at": "x", "updated_at": "x", "trip_id": "aaaaaaaa-0000-0000-0000-000000000001", "user_id": "11111111-1111-1111-1111-111111111111", "display_name": "Alice", "role": "owner", "upi_id": null}},
-  {"id": "c3", "table": "trip_members", "op": "upsert", "row": {"id": "aaaaaaaa-0000-0000-0000-0000000000a3", "created_at": "x", "updated_at": "x", "trip_id": "aaaaaaaa-0000-0000-0000-000000000001", "user_id": "33333333-3333-3333-3333-333333333333", "display_name": "Vera", "role": "viewer"}},
+  {"id": "c3", "table": "trip_members", "op": "upsert", "row": {"id": "aaaaaaaa-0000-0000-0000-0000000000a3", "created_at": "x", "updated_at": "x", "trip_id": "aaaaaaaa-0000-0000-0000-000000000001", "user_id": null, "display_name": "Vera", "role": "viewer"}},
   {"id": "c4", "table": "expenses", "op": "upsert", "row": {"id": "aaaaaaaa-0000-0000-0000-0000000000e1", "created_at": "x", "updated_at": "x", "trip_id": "aaaaaaaa-0000-0000-0000-000000000001", "title": "Ramen", "category": "food", "amount_minor": 120000, "currency": "JPY", "trip_amount_minor": 70000, "paid_by_member_id": "aaaaaaaa-0000-0000-0000-0000000000a1", "split_method": "equal", "spent_at": "2026-12-10T03:00:00.000Z"}},
   {"id": "c5", "table": "budgets", "op": "upsert", "row": {"id": "aaaaaaaa-0000-0000-0000-0000000000b1", "created_at": "x", "updated_at": "x", "trip_id": "aaaaaaaa-0000-0000-0000-000000000001", "category": "food", "amount_minor": 500000}}
 ]$j$::jsonb as changes;
@@ -68,7 +68,10 @@ insert into answers select 21, public.sync_push(1, $j$[{"id": "c9", "table": "ex
 select is((select a -> 'rejected' -> 0 ->> 'id' from answers where n = 21), 'c9', 'a stranger''s change is rejected');
 select is((select a -> 'rejected' -> 0 -> 'row' from answers where n = 21), 'null'::jsonb, 'with no row, since they can''t see it');
 
--- Vera, a viewer
+-- Vera, a viewer: her row gets her account the way invites will (by the server)
+reset role;
+update public.trip_members set user_id = '33333333-3333-3333-3333-333333333333' where id = 'aaaaaaaa-0000-0000-0000-0000000000a3';
+set local role authenticated;
 set local request.jwt.claims = '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}';
 set local request.jwt.claim.sub = '33333333-3333-3333-3333-333333333333';
 insert into answers select 30, public.sync_push(1, $j$[{"id": "c10", "table": "trips", "op": "upsert", "row": {"id": "aaaaaaaa-0000-0000-0000-000000000001", "created_at": "x", "updated_at": "z", "title": "Renamed by a viewer", "emoji": "🗾", "time_zone": "Asia/Tokyo", "currency": "JPY"}}]$j$::jsonb);

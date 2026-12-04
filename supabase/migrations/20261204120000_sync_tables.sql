@@ -14,6 +14,9 @@ language plpgsql
 set search_path = ''
 as $$
 begin
+  -- One writer at a time until commit, so a change number never becomes visible after a higher
+  -- one a phone has already pulled past (final review, Plan 106).
+  perform pg_advisory_xact_lock(hashtext('triposaur.sync_seq'));
   new.server_seq := nextval('public.sync_seq');
   new.updated_by := auth.uid();
   new.synced_at := now();
@@ -390,8 +393,11 @@ create table public.checklist_items (
 alter table public.budgets add constraint budgets_trip_category_key unique (trip_id, category);
 alter table public.votes add constraint votes_option_member_key unique (option_id, member_id);
 
--- Access helpers (security definer, so policies don't recurse through trip_members' own policy).
-create or replace function public.is_trip_member(trip uuid)
+-- Access helpers (security definer, so policies don't recurse through trip_members' own policy),
+-- kept in a schema the API doesn't expose, so nobody calls them directly.
+create schema if not exists private;
+grant usage on schema private to authenticated;
+create or replace function private.is_trip_member(trip uuid)
 returns boolean
 language sql
 stable
@@ -407,7 +413,7 @@ as $$
   );
 $$;
 
-create or replace function public.can_write_trip(trip uuid)
+create or replace function private.can_write_trip(trip uuid)
 returns boolean
 language sql
 stable
@@ -424,7 +430,7 @@ as $$
   );
 $$;
 
-create or replace function public.poll_trip(poll uuid)
+create or replace function private.poll_trip(poll uuid)
 returns uuid
 language sql
 stable
@@ -432,7 +438,15 @@ security definer
 set search_path = ''
 as $$ select trip_id from public.polls where id = poll $$;
 
-create or replace function public.expense_trip(expense uuid)
+create or replace function private.option_poll(option uuid)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$ select poll_id from public.poll_options where id = option $$;
+
+create or replace function private.expense_trip(expense uuid)
 returns uuid
 language sql
 stable
@@ -440,10 +454,10 @@ security definer
 set search_path = ''
 as $$ select trip_id from public.expenses where id = expense $$;
 
-revoke execute on function public.is_trip_member(uuid), public.can_write_trip(uuid),
-  public.poll_trip(uuid), public.expense_trip(uuid) from anon, public;
-grant execute on function public.is_trip_member(uuid), public.can_write_trip(uuid),
-  public.poll_trip(uuid), public.expense_trip(uuid) to authenticated;
+revoke execute on function private.is_trip_member(uuid), private.can_write_trip(uuid),
+  private.poll_trip(uuid), private.option_poll(uuid), private.expense_trip(uuid) from anon, public;
+grant execute on function private.is_trip_member(uuid), private.can_write_trip(uuid),
+  private.poll_trip(uuid), private.option_poll(uuid), private.expense_trip(uuid) to authenticated;
 
 -- Change numbers, RLS on -----------------------------------------------
 
@@ -542,6 +556,26 @@ create trigger checklist_items_sync_stamp before insert or update on public.chec
 create index checklist_items_server_seq_idx on public.checklist_items (server_seq);
 alter table public.checklist_items enable row level security;
 
+-- Until invites exist (piece 3), a member row may carry only the caller's own account or none
+-- (people added by name). Otherwise anyone could push their trip onto another account's phones.
+create or replace function public.trip_members_guard()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if current_user in ('authenticated', 'anon') and new.user_id is not null
+     and new.user_id is distinct from (select auth.uid())
+     and (tg_op = 'INSERT' or new.user_id is distinct from old.user_id) then
+    raise exception 'a member row can only carry your own account' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trip_members_guard before insert or update on public.trip_members
+  for each row execute function public.trip_members_guard();
+
 create trigger trips_keep_owner before update on public.trips
   for each row execute function public.keep_owner();
 create trigger saved_places_keep_owner before update on public.saved_places
@@ -552,149 +586,152 @@ create trigger saved_places_keep_owner before update on public.saved_places
 -- The creator is checked directly too: an insert-or-update checks the new row against this
 -- policy before the trip exists for is_trip_member() to find.
 create policy "Members read their trips" on public.trips for select to authenticated
-  using (created_by = (select auth.uid()) or public.is_trip_member(id));
+  using (created_by = (select auth.uid()) or private.is_trip_member(id));
 create policy "Anyone signed in creates their own trips" on public.trips for insert to authenticated
   with check (created_by = (select auth.uid()));
 create policy "Owners and editors change trips" on public.trips for update to authenticated
-  using (public.can_write_trip(id)) with check (public.can_write_trip(id));
+  using (private.can_write_trip(id)) with check (private.can_write_trip(id));
 create index trips_created_by_idx on public.trips (created_by);
 
 create policy "Members read plan_variants" on public.plan_variants for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add plan_variants" on public.plan_variants for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change plan_variants" on public.plan_variants for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index plan_variants_trip_idx on public.plan_variants (trip_id);
 
 create policy "Members read itinerary_items" on public.itinerary_items for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add itinerary_items" on public.itinerary_items for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change itinerary_items" on public.itinerary_items for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index itinerary_items_trip_idx on public.itinerary_items (trip_id);
 
 create policy "Members read polls" on public.polls for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add polls" on public.polls for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change polls" on public.polls for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index polls_trip_idx on public.polls (trip_id);
 
 create policy "Members read budgets" on public.budgets for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add budgets" on public.budgets for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change budgets" on public.budgets for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index budgets_trip_idx on public.budgets (trip_id);
 
 create policy "Members read expenses" on public.expenses for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add expenses" on public.expenses for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change expenses" on public.expenses for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index expenses_trip_idx on public.expenses (trip_id);
 
 create policy "Members read settlements" on public.settlements for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add settlements" on public.settlements for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change settlements" on public.settlements for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index settlements_trip_idx on public.settlements (trip_id);
 
 create policy "Members read bookings" on public.bookings for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add bookings" on public.bookings for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change bookings" on public.bookings for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index bookings_trip_idx on public.bookings (trip_id);
 
 create policy "Members read attachments" on public.attachments for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add attachments" on public.attachments for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change attachments" on public.attachments for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index attachments_trip_idx on public.attachments (trip_id);
 
 create policy "Members read photos" on public.photos for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add photos" on public.photos for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change photos" on public.photos for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index photos_trip_idx on public.photos (trip_id);
 
 create policy "Members read check_ins" on public.check_ins for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add check_ins" on public.check_ins for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change check_ins" on public.check_ins for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index check_ins_trip_idx on public.check_ins (trip_id);
 
 create policy "Members read studio_projects" on public.studio_projects for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add studio_projects" on public.studio_projects for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change studio_projects" on public.studio_projects for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index studio_projects_trip_idx on public.studio_projects (trip_id);
 
 create policy "Members read trip_stops" on public.trip_stops for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add trip_stops" on public.trip_stops for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change trip_stops" on public.trip_stops for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index trip_stops_trip_idx on public.trip_stops (trip_id);
 
 create policy "Members read checklist_items" on public.checklist_items for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add checklist_items" on public.checklist_items for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change checklist_items" on public.checklist_items for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index checklist_items_trip_idx on public.checklist_items (trip_id);
 
 create policy "Members read trip_members" on public.trip_members for select to authenticated
-  using (public.is_trip_member(trip_id));
+  using (private.is_trip_member(trip_id));
 create policy "Owners and editors add trip_members" on public.trip_members for insert to authenticated
-  with check (public.can_write_trip(trip_id));
+  with check (private.can_write_trip(trip_id));
 create policy "Owners and editors change trip_members" on public.trip_members for update to authenticated
-  using (public.can_write_trip(trip_id)) with check (public.can_write_trip(trip_id));
+  using (private.can_write_trip(trip_id)) with check (private.can_write_trip(trip_id));
 create index trip_members_trip_idx on public.trip_members (trip_id);
 
 create index trip_members_user_idx on public.trip_members (user_id, trip_id);
 
 create policy "Members read poll_options" on public.poll_options for select to authenticated
-  using (public.is_trip_member(public.poll_trip(poll_id)));
+  using (private.is_trip_member(private.poll_trip(poll_id)));
 create policy "Owners and editors add poll_options" on public.poll_options for insert to authenticated
-  with check (public.can_write_trip(public.poll_trip(poll_id)));
+  with check (private.can_write_trip(private.poll_trip(poll_id)));
 create policy "Owners and editors change poll_options" on public.poll_options for update to authenticated
-  using (public.can_write_trip(public.poll_trip(poll_id))) with check (public.can_write_trip(public.poll_trip(poll_id)));
+  using (private.can_write_trip(private.poll_trip(poll_id))) with check (private.can_write_trip(private.poll_trip(poll_id)));
 create index poll_options_poll_id_idx on public.poll_options (poll_id);
 
 create policy "Members read votes" on public.votes for select to authenticated
-  using (public.is_trip_member(public.poll_trip(poll_id)));
+  using (private.is_trip_member(private.poll_trip(poll_id)));
+-- The option must be one of the vote's own poll (final review: a vote planted under another
+-- poll would otherwise block that member's real vote through the unique key).
 create policy "Owners and editors add votes" on public.votes for insert to authenticated
-  with check (public.can_write_trip(public.poll_trip(poll_id)));
+  with check (private.can_write_trip(private.poll_trip(poll_id)) and private.option_poll(option_id) = poll_id);
 create policy "Owners and editors change votes" on public.votes for update to authenticated
-  using (public.can_write_trip(public.poll_trip(poll_id))) with check (public.can_write_trip(public.poll_trip(poll_id)));
+  using (private.can_write_trip(private.poll_trip(poll_id)))
+  with check (private.can_write_trip(private.poll_trip(poll_id)) and private.option_poll(option_id) = poll_id);
 create index votes_poll_id_idx on public.votes (poll_id);
 
 create policy "Members read expense_splits" on public.expense_splits for select to authenticated
-  using (public.is_trip_member(public.expense_trip(expense_id)));
+  using (private.is_trip_member(private.expense_trip(expense_id)));
 create policy "Owners and editors add expense_splits" on public.expense_splits for insert to authenticated
-  with check (public.can_write_trip(public.expense_trip(expense_id)));
+  with check (private.can_write_trip(private.expense_trip(expense_id)));
 create policy "Owners and editors change expense_splits" on public.expense_splits for update to authenticated
-  using (public.can_write_trip(public.expense_trip(expense_id))) with check (public.can_write_trip(public.expense_trip(expense_id)));
+  using (private.can_write_trip(private.expense_trip(expense_id))) with check (private.can_write_trip(private.expense_trip(expense_id)));
 create index expense_splits_expense_id_idx on public.expense_splits (expense_id);
 
 create policy "Owners read their saved places" on public.saved_places for select to authenticated
