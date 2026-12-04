@@ -20,13 +20,15 @@ import {
   parseCities,
   parseCountries,
   parseTimeZones,
+  withPassword,
 } from './lib.mjs';
 
-const dbUrl = process.env.SUPABASE_DB_URL;
-if (!dbUrl) {
+if (!process.env.SUPABASE_DB_URL) {
   console.error('Set SUPABASE_DB_URL (GitHub secret STAGING_DB_URL, docs/14 §4).');
   process.exit(1);
 }
+// The saved database password (STAGING_DB_PASSWORD) wins over the one in the address.
+const dbUrl = withPassword(process.env.SUPABASE_DB_URL, process.env.SUPABASE_DB_PASSWORD ?? '');
 const overrides = JSON.parse(
   readFileSync(new URL('../../data/places/overrides.json', import.meta.url), 'utf8'),
 );

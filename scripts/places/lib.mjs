@@ -325,3 +325,16 @@ export function fromCompact({ version, columns, rows: data }) {
     }),
   };
 }
+
+/**
+ * The database address with the saved database password in it, coded for a URL. The address's
+ * own password is easy to get wrong when pasted (brackets left in, symbols not coded); the
+ * password alone is not. With no password given, the address is only trimmed.
+ */
+export function withPassword(dbUrl, password) {
+  const url = dbUrl.trim();
+  if (!password) return url;
+  const parsed = new URL(url);
+  parsed.password = encodeURIComponent(password);
+  return parsed.toString();
+}

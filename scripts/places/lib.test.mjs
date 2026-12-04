@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import {
   buildPlaces,
+  withPassword,
   checkPlaces,
   fromCompact,
   parseAdmin1,
@@ -108,4 +109,17 @@ test('the phone list keeps only continents and countries (cities come from our s
   assert.deepEqual([...new Set(phone.map((p) => p.kind))].sort(), ['continent', 'country']);
   assert.equal(phone.length, 7 + 4);
   assert.ok(JSON.stringify(toCompact(phone, 'v')).length < 5000);
+});
+
+test('withPassword puts the saved database password into the address, coded for a URL', () => {
+  const url = 'postgresql://postgres.abc:wrong@aws-0-ap-south-1.pooler.supabase.com:5432/postgres';
+  assert.equal(
+    withPassword(url, 'a-b@c'),
+    'postgresql://postgres.abc:a-b%40c@aws-0-ap-south-1.pooler.supabase.com:5432/postgres',
+  );
+  assert.equal(withPassword(`  ${url}\n`, ''), url);
+  assert.equal(
+    withPassword('postgresql://postgres.abc:[YOUR-PASSWORD]@h:5432/postgres', 'pw'),
+    'postgresql://postgres.abc:pw@h:5432/postgres',
+  );
 });

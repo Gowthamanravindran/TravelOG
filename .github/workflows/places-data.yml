@@ -49,6 +49,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SUPABASE_DB_URL: ${{ secrets.STAGING_DB_URL }}
+      # The same password the database deploy uses; it replaces the one in the address.
+      SUPABASE_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
     steps:
       - name: Check secrets
         run: |
