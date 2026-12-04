@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { signInErrorMessage, signInWithGoogle } from '@/auth/google';
+import { signInErrorDetail, signInErrorMessage, signInWithGoogle } from '@/auth/google';
 import { Body, Button, ErrorText, H1, Screen } from '@/ui/kit';
 import { useScheme } from '@/ui/theme';
 
@@ -15,6 +15,7 @@ export function SignInScreen({ onSignIn = signInWithGoogle }: { onSignIn?: () =>
   const scheme = useScheme();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
   // A second tap before the first one's state has drawn must not start a second sign-in.
   const running = useRef(false);
 
@@ -23,10 +24,16 @@ export function SignInScreen({ onSignIn = signInWithGoogle }: { onSignIn?: () =>
     running.current = true;
     setBusy(true);
     setError(null);
+    setDetail(null);
     try {
       await onSignIn();
     } catch (e) {
       setError(signInErrorMessage(e));
+      if (__DEV__) {
+        // Development builds show and log the real reason, to fix the setup (Plan 105).
+        setDetail(signInErrorDetail(e));
+        console.warn('Sign-in failed', e);
+      }
     } finally {
       running.current = false;
       setBusy(false);
@@ -48,6 +55,11 @@ export function SignInScreen({ onSignIn = signInWithGoogle }: { onSignIn?: () =>
             disabled={busy}
           />
           {error ? <ErrorText>{error}</ErrorText> : null}
+          {error && detail ? (
+            <Body muted small>
+              {detail}
+            </Body>
+          ) : null}
         </View>
       </View>
     </Screen>

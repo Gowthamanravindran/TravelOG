@@ -107,3 +107,14 @@ export function signInErrorMessage(e: unknown): string | null {
   }
   return "Couldn't sign in. Try again.";
 }
+
+/**
+ * The underlying reason, for development builds only (`__DEV__`): the error's code and message,
+ * e.g. Google's DEVELOPER_ERROR (signing key or client mismatch) or Supabase's own message.
+ */
+export function signInErrorDetail(e: unknown): string | null {
+  if (e instanceof SignInCancelled || !e) return null;
+  const err = e as { code?: string | number; message?: string };
+  const message = err.message ?? String(e);
+  return err.code !== undefined ? `${err.code}: ${message}` : message;
+}

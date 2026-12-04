@@ -156,3 +156,16 @@ it('when a session ends any way (not only Sign out), its reminders are cancelled
   await screen.findByRole('button', { name: 'Continue with Google' });
   await waitFor(() => expect(mockClearReminders).toHaveBeenCalled());
 });
+
+it('in development builds, the real reason shows under the message', async () => {
+  const err = Object.assign(new Error('A non-recoverable sign in failure occurred'), {
+    code: 'DEVELOPER_ERROR',
+  });
+  const signIn = jest.fn().mockRejectedValueOnce(err);
+  await renderRouter({ index: () => <SignInScreen onSignIn={signIn} /> });
+  await fireEvent.press(await screen.findByRole('button', { name: 'Continue with Google' }));
+  expect(await screen.findByText("Couldn't sign in. Try again.")).toBeTruthy();
+  expect(
+    screen.getByText('DEVELOPER_ERROR: A non-recoverable sign in failure occurred'),
+  ).toBeTruthy();
+});
