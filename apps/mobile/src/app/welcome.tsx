@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
+import { useAuth } from '@/auth/session';
 import { useMutate, useQuery } from '@/data/provider';
 import { CURRENCIES, errorMessage } from '@/lib/format';
 import { Body, Button, Chip, ChipRow, ErrorText, Field, H1, Screen } from '@/ui/kit';
@@ -15,7 +16,11 @@ export default function Welcome() {
   const router = useRouter();
   const mutate = useMutate();
   const existing = useQuery((db) => getLocalProfile(db));
-  const [name, setName] = useState(existing?.displayName ?? '');
+  const auth = useAuth();
+  const googleName = auth.status === 'signedIn' ? auth.name : null;
+  // A new account starts from the name on its Google account (Plan 105), until it's typed over.
+  const [typed, setName] = useState<string | null>(existing?.displayName ?? null);
+  const name = typed ?? googleName ?? '';
   const [currency, setCurrency] = useState(existing?.homeCurrency ?? 'INR');
   const [upi, setUpi] = useState(existing?.upiId ?? '');
   const [error, setError] = useState<string | null>(null);

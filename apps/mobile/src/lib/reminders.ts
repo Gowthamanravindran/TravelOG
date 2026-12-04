@@ -72,6 +72,15 @@ export async function syncReminders(db: Db): Promise<void> {
   }
 }
 
+/**
+ * Cancels every scheduled reminder when an account signs out (Plan 105), so its trips never
+ * remind the next person; the next account's own reminders are then scheduled afresh.
+ */
+export async function clearReminders(): Promise<void> {
+  lastSignature = '';
+  await Notifications.cancelAllScheduledNotificationsAsync();
+}
+
 /** Keeps reminders in step with the data, and opens the trip when one is tapped. */
 export function useReminders(): void {
   const db = useDb();

@@ -176,13 +176,14 @@ describe('Profile → Settings, behind the gear (Plan 74)', () => {
     expect(screen.getByText('Sunset · Match phone')).toBeTruthy();
   });
 
-  it('About holds licences, this app build, account and the version', async () => {
+  it('About holds licences, this app build and the version; the account has its own section (Plan 105)', async () => {
     await profile();
     await press('Settings');
-    expect(screen.getByText('Licences, this app build, account and version')).toBeTruthy();
+    expect(screen.getByText('Licences, this app build and version')).toBeTruthy();
+    expect(screen.getByText('Signed in with Google')).toBeTruthy();
     expect(screen.queryByText('This app build')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: /^About/ }));
-    for (const text of ['This app build', 'Account and sync', 'Globe: included.'])
+    for (const text of ['This app build', 'Globe: included.'])
       expect(screen.getByText(text)).toBeTruthy();
     await press('Licences and credits');
     expect(mockPush).toHaveBeenCalledWith('/licenses');
