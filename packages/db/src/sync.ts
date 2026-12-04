@@ -40,6 +40,8 @@ export interface SyncResult {
   rejected: { table: string; rowId: string }[];
   offline: boolean;
   tooOld: boolean;
+  /** Why the run stopped, when it did (for development builds). */
+  error?: string;
 }
 
 const CURSOR_KEY = 'sync.cursor';
@@ -254,6 +256,7 @@ export async function syncOnce(
           }
         });
         result.offline = true;
+        result.error = message;
         return result;
       }
       const byId = new Map(queued.map((o) => [o.id, o]));
@@ -296,6 +299,7 @@ export async function syncOnce(
           if (r.row) putLocal(db, o.tableName, r.row);
           else removeLocal(db, o.tableName, o.rowId);
           result.rejected.push({ table: o.tableName, rowId: o.rowId });
+          result.error ??= `refused ${o.tableName}: ${r.reason}`.slice(0, 200);
         }
       });
       result.pushed += answer.applied.length + answer.merged.length;
@@ -338,6 +342,7 @@ export async function syncOnce(
       if (!page.has_more) break;
     }
   } catch (e) {
+    result.error = String((e as { message?: string })?.message ?? e).slice(0, 200);
     if (isTooOld(e)) result.tooOld = true;
     else result.offline = true;
   }

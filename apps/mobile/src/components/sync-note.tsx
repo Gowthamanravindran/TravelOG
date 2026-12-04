@@ -49,6 +49,8 @@ export function SyncNote() {
   if (!s.tooOld && s.offline && s.neverSynced) {
     lines.push("Your trips will appear once you're online.");
   }
+  // Development builds also show why (Plan 106), to fix the setup.
+  if (__DEV__ && s.error && lines.length) lines.push(s.error);
   if (!lines.length) return null;
   return (
     <Pressable

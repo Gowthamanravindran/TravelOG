@@ -50,6 +50,8 @@ export interface SyncStatus {
   neverSynced: boolean;
   /** Changes the server refused and put back, until dismissed. */
   rejected: { table: string; rowId: string }[];
+  /** Why the last run stopped or what was refused; shown only in development builds. */
+  error?: string;
   dismissRejected: () => void;
   refresh: () => Promise<void>;
 }
@@ -96,7 +98,7 @@ export function SyncProvider({
 
   const [neverSynced, setNeverSynced] = useState(() => syncCursor(db) === null);
   const [firstDone, setFirstDone] = useState(() => syncCursor(db) !== null);
-  const [last, setLast] = useState<Pick<SyncResult, 'offline' | 'tooOld'>>({
+  const [last, setLast] = useState<Pick<SyncResult, 'offline' | 'tooOld' | 'error'>>({
     offline: false,
     tooOld: false,
   });
@@ -126,7 +128,14 @@ export function SyncProvider({
       const result = await syncOnce(db, server);
       if (!live.current) return;
       setSyncing(false);
-      setLast({ offline: result.offline, tooOld: result.tooOld });
+      setLast({ offline: result.offline, tooOld: result.tooOld, error: result.error });
+      if (__DEV__) {
+        // Development builds say what each run did (Plan 106), to check the setup.
+        console.log(
+          `Sync: sent ${result.pushed}, received ${result.pulled}, refused ${result.rejected.length}, waiting ${pendingChanges(db)}${result.offline ? ', offline' : ''}`,
+        );
+        if (result.error) console.warn('Sync:', result.error);
+      }
       if (result.rejected.length) setRejected((r) => [...r, ...result.rejected]);
       if (syncCursor(db) !== null) setNeverSynced(false);
       setFirstDone(true);
@@ -185,6 +194,7 @@ export function SyncProvider({
       pending,
       offline: last.offline,
       tooOld: last.tooOld,
+      error: last.error,
       syncing,
       neverSynced,
       rejected,

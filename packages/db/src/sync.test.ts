@@ -157,6 +157,14 @@ describe('sync engine (Plan 106)', () => {
     expect(server.table('trips').size).toBe(1);
   });
 
+  it('an offline run says what went wrong', async () => {
+    createTrip(db, IN_TRIP, { displayName: 'Me' });
+    server.offline = true;
+    expect((await syncOnce(db, server)).error).toBe('Network request failed');
+    server.offline = false;
+    expect((await syncOnce(db, server)).error).toBeUndefined();
+  });
+
   it('a push cut off after the server applied it is retried harmlessly and the queue empties', async () => {
     createTrip(db, IN_TRIP, { displayName: 'Me' });
     server.cutOffAfterApply = true;
