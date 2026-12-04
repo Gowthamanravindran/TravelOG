@@ -111,3 +111,4 @@ Each planning step in order. Earlier plans are never edited; new work is added a
 | 105 | [Sign-in first: Google, one trips file per account](105-sign-in.md) | see git log |
 | 106 | [Sync: every account's trips backed up and on every phone](106-sync.md) | see git log |
 | 107 | [Sync: offline isn't the same as broken](107-sync-errors.md) | see git log |
+| 108 | [Ticket and document files backed up to R2](108-ticket-files.md) | planned |
