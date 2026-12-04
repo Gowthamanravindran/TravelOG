@@ -2,6 +2,7 @@ import { radius, spacing, type, type TileFamily } from '@triposaur/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -29,10 +30,15 @@ export function Screen({
   children,
   scroll = true,
   edges = ['top'],
+  onRefresh,
+  refreshing = false,
 }: {
   children: ReactNode;
   scroll?: boolean;
   edges?: ('top' | 'bottom')[];
+  /** Pull-to-refresh (Plan 106: the trips list syncs). */
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }) {
   const t = useTheme();
   // Drawn at once, never faded in: a page that slides in already shows its content
@@ -40,7 +46,15 @@ export function Screen({
   return (
     <InsetView edges={edges} style={[styles.fill, { backgroundColor: t.bg }]}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.ink2} />
+            ) : undefined
+          }
+        >
           {children}
         </ScrollView>
       ) : (

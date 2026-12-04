@@ -261,7 +261,20 @@ export function MemoriesView({ tripId }: { tripId: string }) {
                               style={{ flex: 1, opacity: on ? 0.85 : 1 }}
                             />
                           ) : (
-                            <View style={{ flex: 1, backgroundColor: t.surface2 }} />
+                            // Taken on another phone; files upload in a later plan (Plan 106).
+                            <View
+                              style={{
+                                flex: 1,
+                                backgroundColor: t.surface2,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: 4,
+                              }}
+                            >
+                              <Text style={[type.caption, { color: t.ink2, textAlign: 'center' }]}>
+                                On your other phone
+                              </Text>
+                            </View>
                           )}
                           <View
                             style={{

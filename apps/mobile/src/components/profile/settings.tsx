@@ -14,6 +14,8 @@ import { globeProblem, globeStatus, isExpoGo } from '@/lib/runtime';
 import { sharingBuildLevel } from '@/lib/social-share';
 import { Between, Body, Button, Card, Expander, Strong } from '@/ui/kit';
 import { useTheme } from '@/ui/theme';
+import { SyncNote } from '@/components/sync-note';
+import { useSyncStatus } from '@/data/sync';
 
 /** The way back and the title; a drawer shows it in the part that drags. */
 export function SettingsHeader({ onBack }: { onBack: () => void }) {
@@ -77,14 +79,22 @@ export function ProfileSettings() {
   });
 
   const signOut = useSignOut();
+  const sync = useSyncStatus();
 
   return (
     <View style={{ gap: spacing.md }}>
       <Expander title="Account" summary="Signed in with Google" {...section('account')}>
         <Body muted small>
-          Your trips are saved on this phone, under this account. Backup and sharing trips with
-          friends arrive in a later update.
+          Your trips are backed up to this account and come back on any phone you sign in on. Photos
+          and tickets stay on the phone that added them for now.
         </Body>
+        <SyncNote />
+        <Button
+          label={sync.syncing ? 'Syncing…' : 'Sync now'}
+          variant="secondary"
+          onPress={() => void sync.refresh()}
+          disabled={sync.syncing}
+        />
         <Button label="Sign out" variant="secondary" onPress={signOut} />
       </Expander>
       <Expander title="Trip reminders" summary={reminders ? 'On' : 'Off'} {...section('reminders')}>

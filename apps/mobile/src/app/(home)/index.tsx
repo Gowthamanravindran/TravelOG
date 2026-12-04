@@ -8,6 +8,7 @@ import { useQuery } from '@/data/provider';
 import { hasGlobe } from '@/lib/runtime';
 import { H1, Screen } from '@/ui/kit';
 import { useTheme } from '@/ui/theme';
+import { useSyncStatus } from '@/data/sync';
 
 export default function TripsScreen() {
   const router = useRouter();
@@ -20,8 +21,9 @@ export default function TripsScreen() {
 function TripsListScreen({ onCreate }: { onCreate: () => void }) {
   const t = useTheme();
   const profile = useQuery((db) => getLocalProfile(db));
+  const sync = useSyncStatus();
   return (
-    <Screen>
+    <Screen onRefresh={() => void sync.refresh()} refreshing={sync.syncing}>
       <View
         style={
           t.band

@@ -161,7 +161,13 @@ function DocumentRow({
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={here ? `Open ${doc.name}` : `${doc.name}, not on this phone yet`}
+        accessibilityLabel={
+          here
+            ? `Open ${doc.name}`
+            : doc.localUri
+              ? `${doc.name}, not on this phone yet`
+              : `${doc.name}, on your other phone`
+        }
         onPress={open}
         disabled={!here}
         style={({ pressed }) => [styles.open, { opacity: pressed ? 0.7 : 1 }]}
@@ -172,7 +178,12 @@ function DocumentRow({
             {doc.name}
           </Text>
           <Text style={[type.caption, { color: t.ink2 }]} numberOfLines={1}>
-            {here ? sizeText(doc.sizeBytes) : 'Not on this phone yet'}
+            {here
+              ? sizeText(doc.sizeBytes)
+              : doc.localUri
+                ? 'Not on this phone yet'
+                : // Added on another phone; files upload in a later plan (Plan 106).
+                  'On your other phone'}
           </Text>
         </View>
       </Pressable>

@@ -1,0 +1,213 @@
+import {
+  pendingChanges,
+  syncCursor,
+  syncOnce,
+  type SyncResult,
+  type SyncServer,
+} from '@triposaur/db';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { AppState } from 'react-native';
+
+import { authClient } from '@/auth/supabase';
+import { Body, Screen } from '@/ui/kit';
+
+import { useDataVersion, useDb, useInvalidate } from './provider';
+
+/** The server's sync functions through Supabase (Plan 106). */
+export function supabaseServer(): SyncServer {
+  const call = async <T,>(fn: string, args: Record<string, unknown>): Promise<T> => {
+    const client = authClient();
+    if (!client) throw new Error("Sign-in isn't set up in this build.");
+    const { data, error } = await client.rpc(fn, args);
+    if (error) throw new Error(error.message);
+    return data as T;
+  };
+  return {
+    push: (schemaVersion, changes) => call('sync_push', { schema_version: schemaVersion, changes }),
+    pull: (schemaVersion, cursor, pageSize) =>
+      call('sync_pull', { schema_version: schemaVersion, cursor, page_size: pageSize }),
+  };
+}
+
+export interface SyncStatus {
+  /** Changes waiting to go to the server. */
+  pending: number;
+  /** The last run couldn't reach the server. */
+  offline: boolean;
+  /** The server needs a newer app. */
+  tooOld: boolean;
+  syncing: boolean;
+  /** This phone has never finished a pull (a new phone). */
+  neverSynced: boolean;
+  /** Changes the server refused and put back, until dismissed. */
+  rejected: { table: string; rowId: string }[];
+  dismissRejected: () => void;
+  refresh: () => Promise<void>;
+}
+
+const idle: SyncStatus = {
+  pending: 0,
+  offline: false,
+  tooOld: false,
+  syncing: false,
+  neverSynced: false,
+  rejected: [],
+  dismissRejected: () => {},
+  refresh: async () => {},
+};
+
+const SyncContext = createContext<SyncStatus>(idle);
+
+export function useSyncStatus(): SyncStatus {
+  return useContext(SyncContext);
+}
+
+/** After an offline run, try again after these waits, then only on the usual moments. */
+const RETRY_MS = [5_000, 30_000, 120_000, 600_000];
+const AFTER_CHANGE_MS = 2_000;
+/** A new phone shows the app after this long even if the first pull hasn't answered. */
+const FIRST_SYNC_MAX_MS = 15_000;
+
+/**
+ * Keeps this account's trips in step with the server (Plan 106): a sync runs when the app opens,
+ * when it comes back to the foreground, two seconds after a local change, and on request. One run
+ * at a time. A new phone waits for its first pull ("Getting your trips…").
+ */
+export function SyncProvider({
+  server: given,
+  children,
+}: {
+  server?: SyncServer;
+  children: ReactNode;
+}) {
+  const db = useDb();
+  const version = useDataVersion();
+  const invalidate = useInvalidate();
+  const server = useMemo(() => given ?? supabaseServer(), [given]);
+
+  const [neverSynced, setNeverSynced] = useState(() => syncCursor(db) === null);
+  const [firstDone, setFirstDone] = useState(() => syncCursor(db) !== null);
+  const [last, setLast] = useState<Pick<SyncResult, 'offline' | 'tooOld'>>({
+    offline: false,
+    tooOld: false,
+  });
+  const [syncing, setSyncing] = useState(false);
+  const [rejected, setRejected] = useState<SyncStatus['rejected']>([]);
+
+  const running = useRef<Promise<void> | null>(null);
+  const again = useRef(false);
+  const retry = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const live = useRef(true);
+  // The run itself, for retries and repeat runs scheduled from inside it.
+  const runRef = useRef<() => Promise<void>>(async () => {});
+
+  const schedule = useCallback((ms: number, run: () => void) => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(run, ms);
+  }, []);
+
+  const run = useCallback(async (): Promise<void> => {
+    if (running.current) {
+      again.current = true;
+      return running.current;
+    }
+    const work = (async () => {
+      setSyncing(true);
+      const result = await syncOnce(db, server);
+      if (!live.current) return;
+      setSyncing(false);
+      setLast({ offline: result.offline, tooOld: result.tooOld });
+      if (result.rejected.length) setRejected((r) => [...r, ...result.rejected]);
+      if (syncCursor(db) !== null) setNeverSynced(false);
+      setFirstDone(true);
+      if (result.pulled || result.pushed || result.rejected.length) invalidate();
+      if (result.offline && !result.tooOld && retry.current < RETRY_MS.length) {
+        schedule(RETRY_MS[retry.current++]!, () => void runRef.current());
+      } else if (!result.offline) {
+        retry.current = 0;
+      }
+    })();
+    running.current = work;
+    try {
+      await work;
+    } finally {
+      running.current = null;
+      if (again.current && live.current) {
+        again.current = false;
+        void runRef.current();
+      }
+    }
+  }, [db, server, invalidate, schedule]);
+  useEffect(() => {
+    runRef.current = run;
+  }, [run]);
+
+  // On opening, and whenever the app comes back to the foreground.
+  useEffect(() => {
+    live.current = true;
+    void run();
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') {
+        retry.current = 0;
+        void run();
+      }
+    });
+    const cap = setTimeout(() => setFirstDone(true), FIRST_SYNC_MAX_MS);
+    return () => {
+      live.current = false;
+      sub.remove();
+      clearTimeout(cap);
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [run]);
+
+  // Changes waiting, read again whenever the data or a run changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pending = useMemo(() => pendingChanges(db), [db, version, syncing]);
+
+  // Two seconds after a local change (a pull refreshes too, but leaves nothing queued).
+  useEffect(() => {
+    if (pending > 0 && !last.tooOld) schedule(AFTER_CHANGE_MS, () => void runRef.current());
+  }, [version, pending, last.tooOld, schedule]);
+
+  const status = useMemo<SyncStatus>(
+    () => ({
+      pending,
+      offline: last.offline,
+      tooOld: last.tooOld,
+      syncing,
+      neverSynced,
+      rejected,
+      dismissRejected: () => setRejected([]),
+      refresh: () => {
+        retry.current = 0;
+        return run();
+      },
+    }),
+    [pending, last, syncing, neverSynced, rejected, run],
+  );
+
+  return (
+    <SyncContext.Provider value={status}>
+      {firstDone ? children : <FirstSync />}
+    </SyncContext.Provider>
+  );
+}
+
+function FirstSync() {
+  return (
+    <Screen>
+      <Body>Getting your trips…</Body>
+    </Screen>
+  );
+}

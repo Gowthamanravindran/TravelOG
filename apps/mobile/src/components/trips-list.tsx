@@ -14,6 +14,7 @@ import { Body, Button, Card, Empty, Segmented, Strong, WithIcon } from '@/ui/kit
 import { Appear } from '@/ui/motion';
 import { prefetchImages } from '@/ui/remote-image';
 import { useTheme } from '@/ui/theme';
+import { SyncNote } from '@/components/sync-note';
 
 type Filter = 'upcoming' | 'planning' | 'past';
 
@@ -55,6 +56,7 @@ export function TripsList({ onCreate }: { onCreate: () => void }) {
 
   return (
     <>
+      <SyncNote />
       {live ? (
         <Card
           onPress={() => open(live)}

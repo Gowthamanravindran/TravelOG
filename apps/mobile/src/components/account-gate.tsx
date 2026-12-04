@@ -1,4 +1,4 @@
-import type { Db } from '@triposaur/db';
+import type { Db, SyncServer } from '@triposaur/db';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState, type ReactNode } from 'react';
 
@@ -7,6 +7,7 @@ import { useAuth } from '@/auth/session';
 import { ErrorScreen } from '@/components/error-screen';
 import { openAppDatabase } from '@/data/open';
 import { DataProvider } from '@/data/provider';
+import { SyncProvider } from '@/data/sync';
 import { clearReminders } from '@/lib/reminders';
 
 import { SignInScreen } from './sign-in';
@@ -22,10 +23,13 @@ type Open = (userId: string) => Promise<{ db: Db; close: () => void }>;
 export function AccountGate({
   open = openAppDatabase,
   signIn = signInWithGoogle,
+  server,
   children,
 }: {
   open?: Open;
   signIn?: () => Promise<void>;
+  /** The sync server; Supabase unless a test gives one. */
+  server?: SyncServer;
   children: ReactNode;
 }) {
   const auth = useAuth();
@@ -40,7 +44,7 @@ export function AccountGate({
     );
   }
   return (
-    <AccountData key={auth.userId} userId={auth.userId} open={open}>
+    <AccountData key={auth.userId} userId={auth.userId} open={open} server={server}>
       {children}
     </AccountData>
   );
@@ -49,10 +53,12 @@ export function AccountGate({
 function AccountData({
   userId,
   open,
+  server,
   children,
 }: {
   userId: string;
   open: Open;
+  server?: SyncServer;
   children: ReactNode;
 }) {
   const [db, setDb] = useState<Db | null>(null);
@@ -108,7 +114,8 @@ function AccountData({
   return (
     <DataProvider db={db}>
       <HideSplash />
-      {children}
+      {/* The account's trips stay in step with the server (Plan 106). */}
+      <SyncProvider server={server}>{children}</SyncProvider>
     </DataProvider>
   );
 }

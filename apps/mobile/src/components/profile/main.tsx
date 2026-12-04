@@ -9,6 +9,7 @@ import { Between, Body, Button, Card, Strong } from '@/ui/kit';
 import { useTheme } from '@/ui/theme';
 
 import { useVisited, Visited } from './visited';
+import { SyncNote } from '@/components/sync-note';
 
 /** The person's name, how many countries they have visited, and the way to Settings. */
 export function ProfileHeader({ onOpenSettings }: { onOpenSettings: () => void }) {
@@ -52,6 +53,7 @@ export function ProfileMain({
   const done = trips.filter((x) => x.state === 'completed' || x.state === 'archived').length;
   return (
     <View style={{ gap: spacing.md }}>
+      <SyncNote />
       <Visited globe={globe} onSearching={onSearching} />
       <Card>
         <Body muted small>

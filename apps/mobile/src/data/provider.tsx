@@ -16,6 +16,8 @@ interface DataContextValue {
   version: number;
   /** Runs a write and refreshes the screens that read data. */
   mutate: <T>(fn: (db: Db) => T) => T;
+  /** Refreshes the screens after a change that didn't go through mutate (a sync, Plan 106). */
+  invalidate: () => void;
 }
 
 const DataContext = createContext<DataContextValue | null>(null);
@@ -30,7 +32,11 @@ export function DataProvider({ db, children }: { db: Db; children: ReactNode }) 
     },
     [db],
   );
-  const value = useMemo(() => ({ db, version, mutate }), [db, version, mutate]);
+  const invalidate = useCallback(() => setVersion((v) => v + 1), []);
+  const value = useMemo(
+    () => ({ db, version, mutate, invalidate }),
+    [db, version, mutate, invalidate],
+  );
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
 
@@ -86,6 +92,10 @@ export function useMutate(): DataContextValue['mutate'] {
 }
 
 /** Changes after every write; use to react to data changes (e.g. re-plan reminders). */
+export function useInvalidate(): () => void {
+  return useData().invalidate;
+}
+
 export function useDataVersion(): number {
   return useData().version;
 }
