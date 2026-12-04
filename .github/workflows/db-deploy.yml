@@ -37,8 +37,9 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         run: |
           supabase link --project-ref "$PROJECT_REF"
-          # Newer CLIs push to the local stack unless told otherwise.
-          supabase db push --remote
+          # Say which database: without it some CLI versions push to a local stack. The pinned
+          # 2.122.1 calls this --linked (--remote is not a flag there); --yes answers its prompt.
+          supabase db push --linked --yes
       - name: Deploy functions to staging
         if: steps.secrets.outputs.ready == 'true'
         run: supabase functions deploy place-search --no-verify-jwt --project-ref "$PROJECT_REF"
