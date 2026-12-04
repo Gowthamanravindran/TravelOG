@@ -1,6 +1,6 @@
 # Plan 105 — Sign-in first: Google, one trips file per account
 
-**Status:** 📝 Planned.
+**Status:** ✅ Built.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -198,3 +198,28 @@ other's trips. Signing out keeps them for next time.
 - [ ] **Step 2: Edit** the docs and the e2e flow as listed; set Status to ✅ Built with a Verification section (tests, rulings, owner's phone checks: sign in in the development build and in Expo Go, Welcome shows the Google name, make a trip, sign out, sign back in and the trip is there; a second Google account sees an empty app).
 - [ ] **Step 3: Run** `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test` — Expected: all pass.
 - [ ] **Step 4: Commit** `Plan 105 built: docs, nightly run, owner steps`, push to `claude/kind-allen-2woote`.
+
+## Verification
+
+- Tests (mobile, Jest): `auth-session` (6), `auth-google` (6), `account-files` (5),
+  `sign-in-guard` (5, on the real router), `welcome` (2), `sign-out` (3), with `files` and
+  `profile` updated. Full mobile suite 454/454; Android bundle builds; `pnpm check:native` passes.
+- Rulings while building:
+  - No config plugin for Google sign-in yet: it requires an iOS client. Android needs none.
+  - The guard is its own component (`AccountGate`), drawn by the root layout.
+  - The account's database closes a tick after its screens are gone (React tears the outer
+    component down first).
+  - The splash is taken down by the sign-in screen or the opened account, so it stays while the
+    stored session is read.
+  - Sign out sits in a new Account section at the top of Settings; About no longer mentions accounts.
+  - The licences list was rebuilt for the two new packages.
+- The nightly Android run now checks that the app opens on the sign-in screen, with staging's
+  public Supabase values in the workflow. The full trip walkthrough returns with email codes.
+- Owner, before trying it:
+  1. Supabase → Authentication → URL Configuration → Redirect URLs: add `exp://**` and
+     `triposaur://**`.
+  2. expo.dev → triposaur → Environment variables: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
+  3. A new development build (Google sign-in is a new native package).
+- On the phone: sign in (development build and Expo Go); Welcome shows the Google name; make a
+  trip; Settings → Account → Sign out; sign back in and the trip is there; a second Google account
+  sees an empty app.

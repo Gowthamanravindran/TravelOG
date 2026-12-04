@@ -25,6 +25,10 @@ jobs:
     name: Release build on an emulator
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # Staging's public values (Plan 105): without them the app says sign-in isn't set up.
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://oqboquivwhvvqftvbvzg.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_FPCHhjkwOf6Qrpy6OIGuZQ_DxVIhDSu
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4

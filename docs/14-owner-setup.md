@@ -73,7 +73,7 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
    - EAS variables (per environment): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
    - GitHub secrets: `STAGING_PROJECT_REF`, `PROD_PROJECT_REF`, `STAGING_DB_PASSWORD`, `PROD_DB_PASSWORD`.
 5. Account → Access Tokens → Generate token → GitHub secret `SUPABASE_ACCESS_TOKEN`.
-6. Authentication → URL configuration: add `triposaur://*` and `https://<domain>/*` to redirect URLs.
+6. Authentication → URL configuration: add `triposaur://**`, `exp://**` (sign-in in Expo Go) and `https://<domain>/*` to redirect URLs (Plan 105).
 7. The service-role key stays in Supabase only — never in the app or GitHub.
 8. **Places autocomplete (Plans 29–30).** Do these in order. Nothing secret ever goes in chat or in the repo.
    1. **Supabase API values.** Project Settings → API (or **Connect** → App frameworks):
@@ -147,7 +147,8 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
    - **Web application** (used by Supabase to verify tokens) → copy Client ID + secret into Supabase → Authentication → Providers → Google.
    - **Android** → package name + SHA-1 from `eas credentials` (Claude shows the command) — one for the upload key and one for Play's app signing key.
    - **iOS** → bundle id.
-   - EAS variables: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`.
+   - EAS variables: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (also in `apps/mobile/.env` on the Mac), and `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` once there is an iOS client. Until then iPhone signs in through the browser (Plan 105).
+   - Supabase → Authentication → Providers → Google: Web client ID and secret; turn on **Skip nonce check** (the Android sheet needs it).
    - In Supabase's Google provider, add all client IDs in "Authorized Client IDs".
 4. Phase 4: APIs & Services → enable **Places API (New)** → Credentials → API key restricted to Places API → Supabase function secret `GOOGLE_PLACES_KEY`. Set a budget alert in Billing.
 

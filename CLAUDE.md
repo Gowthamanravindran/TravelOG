@@ -46,8 +46,11 @@ In this cloud environment the Expo CLI cannot reach `api.expo.dev`; prefix Expo 
 - **Secrets never go in the repo.** Public values only (Supabase URL/anon key, EAS project id).
   Secret stores: GitHub Actions, EAS environment variables, Supabase function secrets (`docs/14`).
 - **Name and ids** (Plan 100): the app is **Triposaur**; store id `app.triposaur.mobile` (never changes once
-  published), scheme `triposaur`, domain `triposaur.app` — all in `apps/mobile/app.config.ts`. The on-phone
-  database keeps its first file names (`travelog.db`), so saved trips survive.
+  published), scheme `triposaur`, domain `triposaur.app` — all in `apps/mobile/app.config.ts`.
+- **Accounts** (Plan 105): sign-in comes first. Each account on a phone has its own encrypted trips file
+  (`trips-<user id>.db`, key `trips-<user id>.key`) and folder (`accounts/<user id>/` for photos, attachments,
+  exports); open it with `openAppDatabase(userId)` and write files through `accountDir()`. The pre-sign-in
+  `travelog.db` and its folders are removed once.
 - **Reference apps:** never name other apps or products the owner shares as inspiration in docs, code, comments
   or commit messages; describe the feature itself, and if needed say "a reference app (reference only)".
 - **Design:** colours only from `themeFor` / `useTheme()` (`packages/ui`). No violet (OKLCH hue 270–330°). Every text pair at least 4.5:1, enforced by the `packages/ui` theme test. No hex colours or `fontWeight` in app chrome (style guard). Fonts come from `font(role, weight)`.

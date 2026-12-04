@@ -33,11 +33,11 @@ sequenceDiagram
 ```
 
 ## 3. Keeping the session
-- **Storage:** supabase-js with a custom storage adapter. A random 256-bit key lives in the Keychain/Keystore (expo-secure-store); the session JSON is encrypted with it and stored in MMKV. This avoids SecureStore's value size limit while keeping the session encrypted at rest.
+- **Storage** (changed in Plan 105): supabase-js with a custom storage adapter that keeps the session in the Keychain/Keystore through expo-secure-store, split into chunks of at most 1800 characters (SecureStore warns above 2048 bytes). No extra native package; encrypted at rest.
 - **Refresh:** access tokens are short-lived (1 hour); refresh-token rotation is on. `startAutoRefresh()` runs while the app is in the foreground and `stopAutoRefresh()` when it goes to the background (AppState listener).
 - **Offline:** the app opens with the stored session even without network; all screens read the local database. Writes go to the outbox. When the network returns, the token refreshes and the outbox syncs.
 - **Expired refresh token** (e.g. after months offline): the user signs in again; the outbox is kept and sent after sign-in if it's the same user.
-- **Sign-out:** send any queued edits (or warn if offline), clear the session, close and delete the local database file for that user, clear caches.
+- **Sign-out:** each account has its own trips file and folder on the phone (Plan 105). Until sync exists, sign-out cancels the account's reminders, ends the session on this phone only and **keeps** the file, so signing back in brings the trips back. Once sync exists: send any queued edits (or warn if offline), clear the session, close and delete that account's file, clear caches.
 
 ## 4. Profiles and onboarding
 - A database trigger on `auth.users` insert creates `profiles(id, display_name, avatar_url, created_at)` using the name/photo from Google or Apple when available.
