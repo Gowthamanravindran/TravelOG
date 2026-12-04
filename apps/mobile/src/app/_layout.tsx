@@ -1,4 +1,3 @@
-import type { Db } from '@triposaur/db';
 import {
   DarkTheme,
   DefaultTheme,
@@ -9,14 +8,15 @@ import {
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { Platform, Text, TurboModuleRegistry, View } from 'react-native';
 import { themeFor, type } from '@triposaur/ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { AuthProvider } from '@/auth/session';
+import { authClient } from '@/auth/supabase';
+import { AccountGate } from '@/components/account-gate';
 import { ErrorScreen } from '@/components/error-screen';
-import { openAppDatabase } from '@/data/open';
-import { DataProvider } from '@/data/provider';
 import { AppearanceProvider } from '@/lib/appearance';
 import { FONT_ASSETS, FontGate } from '@/lib/fonts';
 import { usePlacesSeed } from '@/lib/places';
@@ -107,52 +107,40 @@ export default function RootLayout() {
 
 function AppRoot() {
   const fonts = useFonts(FONT_ASSETS);
-  const [db, setDb] = useState<Db | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    // The splash screen stays up until the database is open and migrated and the fonts
-    // are loaded (FontGate; docs/08: no network at startup).
-    openAppDatabase()
-      .then(setDb)
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  }, [attempt]);
-
-  if (error) {
+  const client = authClient();
+  if (!client) {
     return (
       <FontGate fonts={fonts} dataReady>
         <ErrorScreen
-          error={new Error(`Triposaur couldn't open its storage on this phone. ${error}`)}
-          retry={async () => {
-            setError(null);
-            setAttempt((n) => n + 1);
-          }}
+          error={new Error("Sign-in isn't set up in this build.")}
+          // Only a new build (with the Supabase settings) fixes this.
+          retry={async () => {}}
         />
       </FontGate>
     );
   }
-  if (!db) return null;
-
+  // The splash stays up until the stored session is read: AccountGate hides it once the
+  // sign-in screen or the account's data is ready (Plan 105), and the fonts are loaded.
   return (
-    <FontGate fonts={fonts} dataReady>
+    <FontGate fonts={fonts} dataReady={false}>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <DataProvider db={db}>
-          <AppearanceProvider>
-            <Themed>
-              <CelebrationHost>
-                <Background />
-                <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
-                  <Stack.Screen
-                    name="new-trip"
-                    options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
-                  />
-                </Stack>
-              </CelebrationHost>
-            </Themed>
-          </AppearanceProvider>
-        </DataProvider>
+        <AuthProvider client={client}>
+          <AccountGate>
+            <AppearanceProvider>
+              <Themed>
+                <CelebrationHost>
+                  <Background />
+                  <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+                    <Stack.Screen
+                      name="new-trip"
+                      options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+                    />
+                  </Stack>
+                </CelebrationHost>
+              </Themed>
+            </AppearanceProvider>
+          </AccountGate>
+        </AuthProvider>
       </GestureHandlerRootView>
     </FontGate>
   );
