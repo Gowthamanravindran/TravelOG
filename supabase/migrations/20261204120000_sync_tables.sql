@@ -549,8 +549,10 @@ create trigger saved_places_keep_owner before update on public.saved_places
 
 -- Policies and their indexes ------------------------------------------
 
+-- The creator is checked directly too: an insert-or-update checks the new row against this
+-- policy before the trip exists for is_trip_member() to find.
 create policy "Members read their trips" on public.trips for select to authenticated
-  using (public.is_trip_member(id));
+  using (created_by = (select auth.uid()) or public.is_trip_member(id));
 create policy "Anyone signed in creates their own trips" on public.trips for insert to authenticated
   with check (created_by = (select auth.uid()));
 create policy "Owners and editors change trips" on public.trips for update to authenticated
