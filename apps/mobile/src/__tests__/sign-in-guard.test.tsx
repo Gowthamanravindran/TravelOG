@@ -13,6 +13,8 @@ import { useQuery } from '@/data/provider';
 import { makeDb } from '@/testing/test-utils';
 
 jest.mock('expo-notifications', () => ({ setNotificationHandler: jest.fn() }));
+const mockClearReminders = jest.fn(async () => {});
+jest.mock('@/lib/reminders', () => ({ clearReminders: () => mockClearReminders() }));
 
 type Listener = (event: string, session: unknown) => void;
 function fakeClient(session: unknown) {
@@ -28,8 +30,11 @@ function fakeClient(session: unknown) {
       stopAutoRefresh: () => {},
     },
   };
+  const readStored = async () =>
+    session ? ({ status: 'signedIn', userId: 'u1', name: null } as const) : null;
   return {
     client: client as unknown as AuthClient,
+    readStored,
     emit: (e: string, s: unknown) => listener(e, s),
   };
 }
@@ -44,13 +49,23 @@ function TripPage() {
   return <Text>Trip {trip?.title ?? '?'}</Text>;
 }
 
-function routesFor(client: AuthClient, db: Db, onSignIn?: () => Promise<void>) {
+function routesFor(
+  {
+    client,
+    readStored,
+  }: {
+    client: AuthClient;
+    readStored: () => Promise<null | { status: 'signedIn'; userId: string; name: null }>;
+  },
+  db: Db,
+  onSignIn?: () => Promise<void>,
+) {
   const open = jest.fn(async () => ({ db, close: () => void log.push('closed') }));
   return {
     open,
     routes: {
       _layout: () => (
-        <AuthProvider client={client}>
+        <AuthProvider client={client} readStored={readStored}>
           <AccountGate open={open} signIn={onSignIn}>
             <Stack screenOptions={{ headerShown: false }} />
           </AccountGate>
@@ -64,13 +79,14 @@ function routesFor(client: AuthClient, db: Db, onSignIn?: () => Promise<void>) {
 
 beforeEach(() => {
   log.length = 0;
+  mockClearReminders.mockClear();
 });
 
 it('signed out, only the sign-in screen draws, even for a deep link to a trip', async () => {
   const db = makeDb();
   const trip = createTrip(db, { title: 'Japan', timeZone: 'Asia/Tokyo' }, { displayName: 'Me' });
-  const { client } = fakeClient(null);
-  const { routes, open } = routesFor(client, db);
+  const f = fakeClient(null);
+  const { routes, open } = routesFor(f, db);
   await renderRouter(routes, { initialUrl: `/trip/${trip.id}` });
   expect(await screen.findByRole('button', { name: 'Continue with Google' })).toBeTruthy();
   expect(screen.queryByText(/^Trip /)).toBeNull();
@@ -82,7 +98,7 @@ it('after signing in, that deep link opens', async () => {
   const db = makeDb();
   const trip = createTrip(db, { title: 'Japan', timeZone: 'Asia/Tokyo' }, { displayName: 'Me' });
   const f = fakeClient(null);
-  const { routes, open } = routesFor(f.client, db);
+  const { routes, open } = routesFor(f, db);
   await renderRouter(routes, { initialUrl: `/trip/${trip.id}` });
   await screen.findByRole('button', { name: 'Continue with Google' });
   await act(async () => f.emit('SIGNED_IN', signedIn));
@@ -119,11 +135,24 @@ it('signing out while a trip screen is open returns to sign-in without an error,
   const db = makeDb();
   const trip = createTrip(db, { title: 'Japan', timeZone: 'Asia/Tokyo' }, { displayName: 'Me' });
   const f = fakeClient(signedIn);
-  const { routes } = routesFor(f.client, db);
+  const { routes } = routesFor(f, db);
   await renderRouter(routes, { initialUrl: `/trip/${trip.id}` });
   expect(await screen.findByText('Trip Japan')).toBeTruthy();
   await act(async () => f.emit('SIGNED_OUT', null));
   expect(await screen.findByRole('button', { name: 'Continue with Google' })).toBeTruthy();
   expect(screen.queryByText('Trip Japan')).toBeNull();
   await waitFor(() => expect(log).toEqual(['trip gone', 'closed']));
+});
+
+it('when a session ends any way (not only Sign out), its reminders are cancelled', async () => {
+  const db = makeDb();
+  const f = fakeClient(signedIn);
+  const { routes } = routesFor(f, db);
+  await renderRouter(routes, { initialUrl: '/' });
+  expect(await screen.findByText('Trips')).toBeTruthy();
+  expect(mockClearReminders).not.toHaveBeenCalled();
+  // The server rejected the refresh token: Supabase says SIGNED_OUT without the button.
+  await act(async () => f.emit('SIGNED_OUT', null));
+  await screen.findByRole('button', { name: 'Continue with Google' });
+  await waitFor(() => expect(mockClearReminders).toHaveBeenCalled());
 });

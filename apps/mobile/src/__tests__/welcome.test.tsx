@@ -1,10 +1,19 @@
 import { render, screen } from '@testing-library/react-native';
 
 import Welcome from '@/app/welcome';
-import { AuthProvider, type AuthClient } from '@/auth/session';
+import { Text } from 'react-native';
+
+import { AuthProvider, useAuth, type AuthClient } from '@/auth/session';
 import { makeDb, withData } from '@/testing/test-utils';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: jest.fn(), back: jest.fn() }) }));
+
+const signedInAs = (name: string | null) => async () =>
+  ({ status: 'signedIn', userId: 'u1', name }) as const;
+
+function Status() {
+  return <Text>{useAuth().status}</Text>;
+}
 
 function client(meta: Record<string, string>): AuthClient {
   return {
@@ -22,7 +31,7 @@ function client(meta: Record<string, string>): AuthClient {
 
 it('Welcome starts with the Google name for a new account', async () => {
   await render(
-    <AuthProvider client={client({ full_name: 'Gowtham Ravindran' })}>
+    <AuthProvider client={client({})} readStored={signedInAs('Gowtham Ravindran')}>
       {withData(makeDb(), <Welcome />)}
     </AuthProvider>,
   );
@@ -30,7 +39,13 @@ it('Welcome starts with the Google name for a new account', async () => {
 });
 
 it('Welcome starts empty for a Google account without a name', async () => {
-  await render(<AuthProvider client={client({})}>{withData(makeDb(), <Welcome />)}</AuthProvider>);
-  const field = await screen.findByLabelText('Your name');
+  await render(
+    <AuthProvider client={client({})} readStored={signedInAs(null)}>
+      <Status />
+      {withData(makeDb(), <Welcome />)}
+    </AuthProvider>,
+  );
+  await screen.findByText('signedIn');
+  const field = screen.getByLabelText('Your name');
   expect(field.props.value).toBe('');
 });

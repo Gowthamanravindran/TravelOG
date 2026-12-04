@@ -1,7 +1,9 @@
 import { act, render, screen } from '@testing-library/react-native';
 import { AppState, Text } from 'react-native';
 
-import { AuthProvider, useAuth, type AuthClient } from '@/auth/session';
+import { createClient } from '@supabase/supabase-js';
+
+import { AuthProvider, SESSION_KEY, useAuth, type AuthClient } from '@/auth/session';
 import { secureSessionStorage } from '@/auth/storage';
 
 const mockStore = new Map<string, string>();
@@ -74,7 +76,11 @@ it('starts loading, then signedOut when there is no stored session', async () =>
 });
 
 it('signedIn with the user id and Google name from a stored session', async () => {
-  const { client } = fakeClient(session(Date.now() / 1000 + 3600));
+  await secureSessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify(session(Date.now() / 1000 + 3600)),
+  );
+  const { client } = fakeClient(null);
   await render(
     <AuthProvider client={client}>
       <Show />
@@ -83,18 +89,12 @@ it('signedIn with the user id and Google name from a stored session', async () =
   expect(await screen.findByText('in:u1:Gowtham R')).toBeTruthy();
 });
 
-it('an expired stored session with no network stays signedIn', async () => {
-  const { client } = fakeClient(session(Date.now() / 1000 - 3600, {}));
-  await render(
-    <AuthProvider client={client}>
-      <Show />
-    </AuthProvider>,
-  );
-  expect(await screen.findByText('in:u1:-')).toBeTruthy();
-});
-
 it('a SIGNED_OUT event returns to signedOut', async () => {
-  const f = fakeClient(session(Date.now() / 1000 + 3600));
+  await secureSessionStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify(session(Date.now() / 1000 + 3600)),
+  );
+  const f = fakeClient(null);
   await render(
     <AuthProvider client={f.client}>
       <Show />
@@ -122,4 +122,49 @@ it('auto-refresh runs only while the app is active', async () => {
   expect(f.raw.auth.stopAutoRefresh).toHaveBeenCalled();
   await act(async () => onChange('active'));
   expect(f.raw.auth.startAutoRefresh).toHaveBeenCalled();
+});
+
+it('with the real client: offline with an expired stored session, the app stays signed in (Review Focus 1)', async () => {
+  jest.useFakeTimers();
+  try {
+    const expired = {
+      access_token: 'a',
+      refresh_token: 'r',
+      token_type: 'bearer',
+      expires_in: 3600,
+      expires_at: Math.floor(Date.now() / 1000) - 3600,
+      user: { id: 'u9', aud: 'authenticated', user_metadata: { full_name: 'Asha' } },
+    };
+    await secureSessionStorage.setItem(SESSION_KEY, JSON.stringify(expired));
+    const client = createClient('https://example.supabase.co', 'sb_publishable_x', {
+      auth: {
+        storage: secureSessionStorage,
+        storageKey: SESSION_KEY,
+        autoRefreshToken: false,
+        persistSession: true,
+        detectSessionInUrl: false,
+      },
+      global: {
+        fetch: async () => {
+          throw new TypeError('Network request failed');
+        },
+      },
+    });
+    await render(
+      <AuthProvider client={client}>
+        <Show />
+      </AuthProvider>,
+    );
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(10);
+    });
+    expect(screen.getByText('in:u9:Asha')).toBeTruthy();
+    // Supabase gives up refreshing after ~25 s and reports no session; the stored one stays.
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(60_000);
+    });
+    expect(screen.getByText('in:u9:Asha')).toBeTruthy();
+  } finally {
+    jest.useRealTimers();
+  }
 });

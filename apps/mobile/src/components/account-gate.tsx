@@ -7,6 +7,7 @@ import { useAuth } from '@/auth/session';
 import { ErrorScreen } from '@/components/error-screen';
 import { openAppDatabase } from '@/data/open';
 import { DataProvider } from '@/data/provider';
+import { clearReminders } from '@/lib/reminders';
 
 import { SignInScreen } from './sign-in';
 
@@ -77,6 +78,9 @@ function AccountData({
       // a tick later, once none of them can read it.
       const closing = close;
       setTimeout(() => {
+        // However the session ended (Sign out, a rejected refresh, another account), this
+        // account's reminders must not remind whoever is next (Plan 105).
+        clearReminders().catch(() => {});
         try {
           closing?.();
         } catch {

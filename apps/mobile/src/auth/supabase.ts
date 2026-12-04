@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import Constants from 'expo-constants';
 
+import { SESSION_KEY } from './session';
 import { secureSessionStorage } from './storage';
 
 let client: SupabaseClient | null | undefined;
@@ -19,6 +20,7 @@ export function authClient(): SupabaseClient | null {
       ? createClient(extra.supabaseUrl, extra.supabaseAnonKey, {
           auth: {
             storage: secureSessionStorage,
+            storageKey: SESSION_KEY,
             autoRefreshToken: true,
             persistSession: true,
             detectSessionInUrl: false,
