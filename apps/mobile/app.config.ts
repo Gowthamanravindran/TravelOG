@@ -96,6 +96,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Filled from EAS environment variables once the Supabase projects exist (docs/14 §4).
     supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? null,
     supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? null,
+    // Google sign-in's Web client id (docs/14 §8); public. The Android client is matched by the
+    // app's id and signing key, so it needs no value here. No config plugin yet: it requires an
+    // iOS client, and iPhone signs in through the browser until there is one (Plan 105).
+    googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? null,
     // Meta App ID: only needed to share to Instagram Stories (docs/14 §12). Public, not a secret.
     facebookAppId: process.env.EXPO_PUBLIC_FACEBOOK_APP_ID ?? null,
     // Public base URL of the Cloudflare R2 media bucket (Plan 53), e.g. https://media.triposaur.app.

@@ -3,6 +3,7 @@
   "lastBuild": "Expo Go SDK 58 / development build from Plan 60 (its share target is unused since Plan 64)",
   "packages": {
     "@expo/ui": "Expo Go SDK 58 and the development build",
+    "@react-native-google-signin/google-signin": "Development build only (Plan 105); Expo Go and iPhone sign in through the browser",
     "expo": "Expo Go SDK 58 and the development build",
     "expo-asset": "Expo Go SDK 58 and the development build",
     "expo-constants": "Expo Go SDK 58 and the development build",
