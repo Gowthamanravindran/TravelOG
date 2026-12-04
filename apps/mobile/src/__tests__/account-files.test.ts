@@ -57,6 +57,11 @@ jest.mock('expo-secure-store', () => ({
 }));
 
 jest.mock('drizzle-orm/expo-sqlite', () => ({ drizzle: () => ({}) }));
+// The database is a stand-in here; remembering the account in it is tested in @triposaur/db.
+jest.mock('@triposaur/db', () => ({
+  ...jest.requireActual('@triposaur/db'),
+  setAccountId: jest.fn(),
+}));
 jest.mock('drizzle-orm/expo-sqlite/migrator', () => ({ migrate: async () => {} }));
 jest.mock('@triposaur/db/drizzle/migrations', () => ({}));
 

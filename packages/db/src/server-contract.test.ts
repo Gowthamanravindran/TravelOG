@@ -35,7 +35,11 @@ describe('server contract (Plan 106)', () => {
         continue;
       }
       for (const col of getTableConfig(table).columns) {
-        if (DEVICE_ONLY_COLUMNS[name as SyncedTableName]?.includes(col.name) || col.name === 'server_seq') continue;
+        if (
+          DEVICE_ONLY_COLUMNS[name as SyncedTableName]?.includes(col.name) ||
+          col.name === 'server_seq'
+        )
+          continue;
         if (!server.includes(col.name)) missing.push(`${name}.${col.name}`);
       }
     }

@@ -14,6 +14,18 @@ export function setSetting(db: Db, key: string, value: string): void {
     .run();
 }
 
+/**
+ * The signed-in account this trips file belongs to (Plan 106), set when the file opens. Device-only;
+ * "me" in a trip is the member carrying this account.
+ */
+export function setAccountId(db: Db, userId: string): void {
+  setSetting(db, 'account.userId', userId);
+}
+
+export function accountId(db: Db): string | null {
+  return getSetting(db, 'account.userId');
+}
+
 export interface LocalProfile {
   displayName: string;
   homeCurrency: string;

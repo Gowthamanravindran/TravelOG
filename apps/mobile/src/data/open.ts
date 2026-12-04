@@ -1,4 +1,4 @@
-import { schema, type Db } from '@triposaur/db';
+import { schema, setAccountId, type Db } from '@triposaur/db';
 import migrations from '@triposaur/db/drizzle/migrations';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
@@ -45,6 +45,8 @@ export async function openAppDatabase(userId: string): Promise<{ db: Db; close: 
   const db = drizzle(sqlite, { schema });
   await migrate(db, migrations);
   setCurrentAccount(userId);
+  // The trips file knows its account, so new trips carry it on "me" (Plan 106).
+  setAccountId(db as unknown as Db, userId);
   return {
     db: db as unknown as Db,
     close: () => {

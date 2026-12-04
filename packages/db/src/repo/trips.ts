@@ -3,6 +3,7 @@ import { isLocalDate, tripState, type TripState } from '@triposaur/core';
 
 import { deleteRow, getRow, insertRow, liveRows, now, tx, updateRow, type Db } from '../db';
 import { bookings, budgets, itineraryItems, trips, tripMembers } from '../schema';
+import { accountId } from './settings';
 
 export type Trip = typeof trips.$inferSelect;
 export type Member = typeof tripMembers.$inferSelect;
@@ -59,6 +60,7 @@ export function createTrip(
       displayName: me.displayName,
       role: 'owner',
       isMe: true,
+      userId: accountId(db),
       upiId: me.upiId ?? null,
     });
     return trip;
