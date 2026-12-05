@@ -86,7 +86,15 @@ Plan 106:
 - After a successful push the device runs a pull to pick up server-side effects (e.g. a locked poll adding an itinerary item).
 
 ## 6. Files
-- **Uploads:** photos and attachments go into `file_queue`; uploaded via presigned R2 URLs in the background with retry; the database row is created with the R2 key once uploaded.
+- **Files (Plan 108):** tickets and documents only; photos stay on the phone that took them.
+  - **Uploads:** an attachment with a file on this phone and no `remote_key` uploads once its row is
+    on the server. The `files` Edge Function checks `file_access`, the limits (in `app_config`) and
+    `stored_files`, then signs a 5-minute R2 PUT for the exact size and type. A confirm checks the
+    stored size, and the phone sets `remote_key`, which syncs. `sync_push` never sets a stored
+    `remote_key` back to null.
+  - **Downloads:** on opening a document, or on Wi-Fi for trips under way or starting within 14 days.
+  - **Deletes:** the function sweeps the objects of deleted documents and trips, and uploads that
+    never finished.
 - **Downloads:** when a trip becomes Upcoming (or the user taps "Make available offline"), its ticket attachments and an offline map pack for its area download on Wi-Fi by default.
 - Cleanup per [08](08-app-optimizations.md): files for trips ended more than 30 days ago are removed (re-downloadable).
 

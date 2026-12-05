@@ -13,10 +13,10 @@ India-first. Prices are **GST-inclusive INR** (as shown in the stores). FX assum
 | Itinerary, plan variants, single/multi polls | ✅ | ✅ |
 | Ranked polls, availability grid | — | ✅ |
 | Budget, expenses, UPI settle-up | ✅ | ✅ + CSV/PDF export, receipts OCR (v2) |
-| Bookings & tickets | 10 attachments / trip | Unlimited |
+| Bookings & tickets | 50 documents / trip, 5 MB each, backed up (Plan 108) | Unlimited (fair-use cap per account) |
 | Offline maps | — | ✅ |
 | Location timeline ("time spent") | — | ✅ |
-| Photos in trip pool | 50 / trip, resized | Unlimited, optional originals |
+| Photos in trip pool | Kept on the phone that took them (not stored by us, Plan 108) | Shared trip photo pool: to decide |
 | Memories | 3 templates, watermark | All templates, HD, no watermark, carousel |
 | AI planner | Trip check (daily limit) + 1 AI draft / month, on Claude Haiku 5.5 | Unlimited drafts, Fill this day, Re-plan today, larger model |
 

@@ -1,6 +1,6 @@
 # Plan 108 — Ticket and document files backed up to R2
 
-**Status:** 📝 Planned.
+**Status:** ✅ Built.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -231,3 +231,33 @@ expo-file-system, expo-network, Drizzle, Vitest, Jest.
 - [ ] **Step 2: Run** the Android bundle export (`EXPO_OFFLINE=1 npx expo export --platform android`). Expected: "Android Bundled".
 - [ ] **Step 3: Run** the full checks, and confirm CI's database job passes.
 - [ ] **Step 4: Commit and push.**
+
+## Verification
+
+- **Tests:**
+  - pgTAP `06_stored_files` (12) and `07_files_service` (6), run locally (Postgres 16 + pgTAP)
+    and in CI.
+  - Vitest:
+    - `files-core`, including AWS's published presigned-URL signature (7);
+    - `files-handler` (8);
+    - `files` on the phone (8);
+    - `server-contract`.
+  - Jest `files-app` (4).
+  - Full suites green; Android bundle builds.
+- **Rulings while building:**
+  - Server-only helpers `files_usage` and `files_sweepable`.
+  - "Remove" needs no access check: it only acts on documents already deleted on the server.
+  - The Deno shell isn't run in tests; its logic is in the tested handler.
+  - Calls as the caller fall back to the service key when the legacy anon key is absent.
+  - The core package's type check accepts Deno's `.ts` imports.
+  - "Waiting to upload" is worked out, not stored; there's no "Uploading…" label.
+  - The phone doesn't call "remove"; the server's sweep deletes those files.
+  - `expo-network` is loaded only when present. The owner's current build doesn't download ahead
+    until a new build; opening a document still downloads it.
+- **Owner:**
+  1. Create the private R2 bucket `triposaur-media-staging`, a token for it only, and the four
+     Supabase function secrets (docs/14 §3).
+  2. Run **Deploy database and functions (staging)**.
+  3. Restart `pnpm dev -- --clear`. A new development build adds Wi-Fi downloads ahead of trips.
+  4. Add a ticket and see it in the R2 bucket. On a second sign-in (after clearing the app), see
+     "Tap to download" and open it. A 6 MB file is refused when picked.

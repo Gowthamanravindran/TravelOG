@@ -31,6 +31,7 @@ Names in `UPPER_CASE` below are the exact secret names the code will read.
 2. **R2:** R2 → Create bucket `triposaur-media-staging` and `triposaur-media-prod` (location: Asia-Pacific). These hold people's own photos and tickets and **stay private**: never turn on public access for them. R2 → Manage API tokens → Create token with *Object Read & Write* on these two buckets only.
    - Also create **`triposaur-public`** (same location) for images meant for everyone, such as destination photos (step 6). It's the only bucket that is ever public (Plan 55).
    - Supabase function secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.
+   - **Tickets and documents (Plan 108):** only `triposaur-media-staging` is needed for now (photos aren't stored). Make its token *Object Read & Write* on that bucket alone, then in Supabase → Edge Functions → Secrets add `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_BUCKET=triposaur-media-staging`, and run **Deploy database and functions**. The `files` function then hands out 5-minute links.
 3. **Pages:** Workers & Pages → Create → Pages → Connect to Git → choose the repo; build settings come later from Claude.
 4. **API token for CI:** My Profile → API Tokens → Create token → template "Edit Cloudflare Workers".
    - GitHub secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
