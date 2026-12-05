@@ -42,4 +42,7 @@ jobs:
           supabase db push --linked --yes
       - name: Deploy functions to staging
         if: steps.secrets.outputs.ready == 'true'
-        run: supabase functions deploy place-search --no-verify-jwt --project-ref "$PROJECT_REF"
+        run: |
+          supabase functions deploy place-search --no-verify-jwt --project-ref "$PROJECT_REF"
+          # Plan 108: checks the caller's sign-in itself (new publishable keys aren't JWTs).
+          supabase functions deploy files --no-verify-jwt --project-ref "$PROJECT_REF"
