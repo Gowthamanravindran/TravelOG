@@ -83,7 +83,7 @@ async function keepCopy(source: File, n = 0): Promise<PickedFile> {
   return { name, mimeType: mimeType || null, sizeBytes: source.size ?? null, localUri: target.uri };
 }
 
-export type PickRefusal = { name: string; reason: 'too_big' | 'wrong_type' };
+export type PickRefusal = { name: string; localUri: string; reason: 'too_big' | 'wrong_type' };
 
 /**
  * Files are backed up only up to 5 MB, and only PDFs and images (Plan 108): the rest are left
@@ -97,7 +97,7 @@ export function splitPicked(picked: PickedFile[]): {
   const refused: PickRefusal[] = [];
   for (const f of picked) {
     const reason = pickLimitError(f.sizeBytes ?? 0, f.mimeType ?? '');
-    if (reason) refused.push({ name: f.name, reason });
+    if (reason) refused.push({ name: f.name, localUri: f.localUri, reason });
     else files.push(f);
   }
   return { files, refused };
@@ -162,9 +162,7 @@ export async function pickAttachments(
   const files: PickedFile[] = [];
   for (const [n, f] of all.slice(0, max).entries()) files.push(await keepCopy(f, n));
   const split = splitPicked(files);
-  for (const r of split.refused) {
-    removeCopy(files.find((f) => f.name === r.name)!.localUri);
-  }
+  for (const r of split.refused) removeCopy(r.localUri);
   return { files: split.files, truncated: all.length > max, refused: split.refused };
 }
 

@@ -10,7 +10,7 @@ import { attachments, outbox, trips } from './schema';
  * when it's opened. Photos aren't uploaded.
  */
 
-export type FileRefusal = 'too_big' | 'wrong_type' | 'trip_full' | 'account_full';
+export type FileRefusal = 'too_big' | 'wrong_type' | 'bad_size' | 'trip_full' | 'account_full';
 
 /** The `files` function, through Supabase on the phone and a fake in tests. */
 export interface FilesServer {
@@ -18,7 +18,9 @@ export interface FilesServer {
     attachmentId: string,
     size: number,
     type: string,
-  ): Promise<{ url: string; key: string } | { refused: FileRefusal }>;
+  ): Promise<
+    { url: string; key: string } | { key: string; stored: true } | { refused: FileRefusal }
+  >;
   confirm(attachmentId: string, key: string): Promise<{ ok: boolean; reason?: string }>;
   download(attachmentId: string): Promise<{ url: string }>;
   remove(attachmentId: string): Promise<void>;
@@ -46,9 +48,13 @@ const TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/heic', 'imag
 /** Documents download ahead of trips starting within this many days. */
 const AHEAD_DAYS = 14;
 
+/** Refusals that can change (room frees up): retried, unlike a file that's too big. */
+const PASSING: FileRefusal[] = ['trip_full', 'account_full'];
+
 const NOTES: Record<FileRefusal, string> = {
   too_big: 'over 5 MB',
   wrong_type: 'not a PDF or image',
+  bad_size: "couldn't read its size",
   trip_full: 'this trip has 50 documents',
   account_full: 'your account is full',
 };
@@ -132,35 +138,50 @@ export async function filesOnce(
   opts: { wifi: boolean; today: string },
 ): Promise<FilesResult> {
   const result: FilesResult = { uploaded: 0, downloaded: 0, refused: 0, offline: false };
-  try {
-    for (const a of toUpload(db, io)) {
+  // One document going wrong never stops the others; only losing the network stops the pass
+  // (final review).
+  const fail = (e: unknown): boolean => {
+    result.error = String((e as { message?: string })?.message ?? e).slice(0, 200);
+    if (isNetwork(e)) result.offline = true;
+    return result.offline;
+  };
+
+  for (const a of toUpload(db, io)) {
+    try {
       const size = io.size(a.localUri!);
       const type = a.mimeType ?? 'application/octet-stream';
       const link = await server.upload(a.id, size, type);
       if ('refused' in link) {
+        const passing = PASSING.includes(link.refused);
         db.update(attachments)
-          .set({ uploadState: 'refused', uploadNote: NOTES[link.refused] })
+          .set({ uploadState: passing ? null : 'refused', uploadNote: NOTES[link.refused] })
           .where(eq(attachments.id, a.id))
           .run();
         result.refused++;
         continue;
       }
-      await io.put(link.url, a.localUri!, type);
-      const confirmed = await server.confirm(a.id, link.key);
-      if (!confirmed.ok) continue; // Tried again next pass.
+      if (!('stored' in link)) {
+        await io.put(link.url, a.localUri!, type);
+        const confirmed = await server.confirm(a.id, link.key);
+        if (!confirmed.ok) continue; // Tried again next pass.
+      }
+      db.update(attachments).set({ uploadNote: null }).where(eq(attachments.id, a.id)).run();
       updateRow(db, 'attachments', a.id, { remoteKey: link.key });
       result.uploaded++;
+    } catch (e) {
+      if (fail(e)) return result;
     }
-    if (opts.wifi) {
-      for (const a of toDownload(db, io, opts.today)) {
+  }
+  if (opts.wifi) {
+    for (const a of toDownload(db, io, opts.today)) {
+      try {
         const { url } = await server.download(a.id);
         setLocalUri(db, a.id, await io.get(url, a.id, a.name));
         result.downloaded++;
+      } catch (e) {
+        if (fail(e)) return result;
       }
     }
-  } catch (e) {
-    result.error = String((e as { message?: string })?.message ?? e).slice(0, 200);
-    if (isNetwork(e)) result.offline = true;
   }
   return result;
 }

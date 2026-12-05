@@ -50,6 +50,8 @@ export interface FilesDeps {
   random(): string;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
@@ -81,7 +83,8 @@ export async function handle(req: Request, deps: FilesDeps): Promise<Response> {
     return json(400, { error: 'Bad request' });
   }
   const id = String(body.attachment_id ?? '');
-  if (!id) return json(400, { error: 'attachment_id is needed' });
+  // Ids are UUIDs; anything else never reaches the database (final review).
+  if (!UUID.test(id)) return json(400, { error: 'attachment_id must be a UUID' });
 
   await sweep(deps);
 
@@ -90,6 +93,19 @@ export async function handle(req: Request, deps: FilesDeps): Promise<Response> {
       if ((await deps.access(token, id)) !== 'write') return json(403, { error: 'Not allowed' });
       const att = await deps.attachment(id);
       if (!att || att.deleted) return json(404, { error: 'No such document' });
+      // Already stored (the app may have closed before saving the key): give the key back,
+      // never a second copy (final review).
+      const existing = await deps.records.forAttachment(id);
+      const stored = existing.find((r) => r.state === 'stored');
+      if (stored) return json(200, { key: stored.object_key, stored: true });
+      // An unfinished earlier try of this person's is replaced, so failed uploads never pile up
+      // against the trip's or the account's limits.
+      for (const r of existing) {
+        if (r.state === 'pending' && r.uploader === user) {
+          await deps.r2.remove(r.object_key).catch(() => {});
+          await deps.records.setState(r.id, 'deleted');
+        }
+      }
       const size = Number(body.size);
       const type = String(body.type ?? '');
       const check = checkUpload(
@@ -138,7 +154,13 @@ export async function handle(req: Request, deps: FilesDeps): Promise<Response> {
       if (!can) return json(403, { error: 'Not allowed' });
       const att = await deps.attachment(id);
       const record = att?.remote_key ? await deps.records.byKey(att.remote_key) : null;
-      if (!att || !record || record.attachment_id !== id || record.state !== 'stored') {
+      if (
+        !att ||
+        !record ||
+        record.attachment_id !== id ||
+        record.trip_id !== att.trip_id ||
+        record.state !== 'stored'
+      ) {
         return json(404, { error: 'No file for this document yet' });
       }
       return json(200, { url: await deps.r2.sign('GET', record.object_key) });

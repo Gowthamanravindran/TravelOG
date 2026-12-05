@@ -27,7 +27,7 @@ as $$
   left join public.attachments a on a.id = s.attachment_id
   left join public.trips t on t.id = s.trip_id
   where s.state <> 'deleted'
-    and (a.id is null or a.deleted_at is not null or t.deleted_at is not null
+    and (a.id is null or t.id is null or a.deleted_at is not null or t.deleted_at is not null
          or (s.state = 'pending' and s.created_at < now() - interval '1 day'))
   order by s.created_at
   limit greatest(least(lim, 100), 1);

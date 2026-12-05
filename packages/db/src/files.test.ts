@@ -237,4 +237,55 @@ describe('ticket files on the phone (Plan 108)', () => {
     expect(pickLimitError(10, 'application/zip')).toBe('wrong_type');
     expect(pickLimitError(10, 'image/heic')).toBeNull();
   });
+
+  it('a full trip is not final: the document says so, and uploads once there is room', async () => {
+    const a = ticket(trip().id);
+    await syncOnce(db, s.sync);
+    const upload = s.files.upload.bind(s.files);
+    s.files.upload = async () => ({ refused: 'trip_full' as const });
+    await filesOnce(db, s.files, f.io, { wifi: true, today: TODAY });
+    expect(row(a.id)).toMatchObject({
+      uploadState: null,
+      uploadNote: 'this trip has 50 documents',
+    });
+    s.files.upload = upload;
+    await filesOnce(db, s.files, f.io, { wifi: true, today: TODAY });
+    expect(row(a.id)).toMatchObject({ uploadNote: null });
+    expect(row(a.id).remoteKey).not.toBeNull();
+  });
+
+  it("one document the server won't take doesn't stop the others or the downloads", async () => {
+    const t = trip();
+    const bad = ticket(t.id, 'bad.pdf');
+    const good = ticket(t.id, 'good.pdf');
+    db.insert(attachments)
+      .values({
+        id: 'a-dl',
+        createdAt: 'x',
+        updatedAt: 'x',
+        tripId: t.id,
+        name: 'dl.pdf',
+        remoteKey: 'k-dl',
+      })
+      .run();
+    await syncOnce(db, s.sync);
+    const upload = s.files.upload.bind(s.files);
+    s.files.upload = async (id, size, type) => {
+      if (id === bad.id) throw new Error('files: Not allowed');
+      return upload(id, size, type);
+    };
+    const r = await filesOnce(db, s.files, f.io, { wifi: true, today: TODAY });
+    expect(r).toMatchObject({ uploaded: 1, downloaded: 1, offline: false });
+    expect(row(good.id).remoteKey).not.toBeNull();
+    expect(r.error).toMatch(/Not allowed/);
+  });
+
+  it('a document the server already stored gets its key without uploading again', async () => {
+    const a = ticket(trip().id);
+    await syncOnce(db, s.sync);
+    s.files.upload = async () => ({ key: 'k-already', stored: true as const });
+    await filesOnce(db, s.files, f.io, { wifi: true, today: TODAY });
+    expect(f.puts).toHaveLength(0);
+    expect(row(a.id).remoteKey).toBe('k-already');
+  });
 });

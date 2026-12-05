@@ -68,6 +68,8 @@ describe('picking (Plan 108)', () => {
       'Not added: big.pdf, x.zip. Files up to 5 MB. PDFs and images only.',
     );
     expect(pickRefusalMessage(refused.slice(0, 1))).toBe('Not added: big.pdf. Files up to 5 MB.');
+    // Each refusal names its own copy, so the right one is deleted even with the same name.
+    expect(refused.map((r) => r.localUri)).toEqual(['b', 'c']);
   });
 });
 
@@ -98,11 +100,13 @@ describe('documents and their files (Plan 108)', () => {
     add('refused.pdf', { uploadState: 'refused', uploadNote: 'over 5 MB' });
     add('elsewhere-backed.pdf', { localUri: null, remoteKey: 'k1' });
     add('elsewhere.pdf', { localUri: null });
+    add('full.pdf', { uploadNote: 'this trip has 50 documents' });
     await render(withData(db, <DocumentsView tripId={trip.id} timeZone="Asia/Tokyo" />, 'plan'));
     expect(screen.getByText('Waiting to upload')).toBeTruthy();
     expect(screen.getByText("Couldn't back up: over 5 MB")).toBeTruthy();
     expect(screen.getByText('Tap to download')).toBeTruthy();
     expect(screen.getByText('On your other phone')).toBeTruthy();
+    expect(screen.getByText("Couldn't back up: this trip has 50 documents")).toBeTruthy();
   });
 
   it('tapping Tap to download downloads, then opens', async () => {

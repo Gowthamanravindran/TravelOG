@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(6);
+select plan(7);
 
 insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
   ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'a@test.dev', '{}', now(), now());
@@ -22,6 +22,10 @@ select is(public.files_usage('d0000000-0000-0000-0000-000000000001', '11111111-1
   '{"trip_files": 3, "account_bytes": 6000}'::jsonb, 'usage counts stored and pending files, not deleted ones');
 select is((select array_agg(object_key order by object_key) from public.files_sweepable(20)),
   array['k-gone', 'k-stale'], 'the sweep finds deleted documents'' files and stale uploads');
+insert into public.stored_files (trip_id, attachment_id, uploader, object_key, size_bytes, mime_type, state) values
+  ('d0000000-0000-0000-0000-00000000dead', 'd0000000-0000-0000-0000-0000000000f1', '11111111-1111-1111-1111-111111111111', 'k-no-trip', 10, 'application/pdf', 'stored');
+select ok('k-no-trip' = any (select object_key from public.files_sweepable(20)), 'a file whose trip no longer exists is swept');
+delete from public.stored_files where object_key = 'k-no-trip';
 
 update public.trips set deleted_at = '2026-12-02T00:00:00Z';
 select is((select count(*)::int from public.files_sweepable(20)), 3, 'a deleted trip''s files are swept too');

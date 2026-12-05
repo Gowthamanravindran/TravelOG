@@ -8,7 +8,7 @@ export interface FileLimits {
   types: string[];
 }
 
-export type UploadRefusal = 'too_big' | 'wrong_type' | 'trip_full' | 'account_full';
+export type UploadRefusal = 'too_big' | 'wrong_type' | 'bad_size' | 'trip_full' | 'account_full';
 
 /** Whether one more file of this size and type fits, given what is already stored. */
 export function checkUpload(
@@ -17,7 +17,9 @@ export function checkUpload(
   limits: FileLimits,
 ): { ok: true } | { ok: false; reason: UploadRefusal } {
   if (!limits.types.includes(file.type)) return { ok: false, reason: 'wrong_type' };
-  if (!(file.size >= 0) || file.size > limits.maxBytes) return { ok: false, reason: 'too_big' };
+  // A whole number of bytes above zero (final review): anything else can't be signed honestly.
+  if (!Number.isInteger(file.size) || file.size < 1) return { ok: false, reason: 'bad_size' };
+  if (file.size > limits.maxBytes) return { ok: false, reason: 'too_big' };
   if (usage.tripFiles >= limits.perTrip) return { ok: false, reason: 'trip_full' };
   if (usage.accountBytes + file.size > limits.perAccount) {
     return { ok: false, reason: 'account_full' };

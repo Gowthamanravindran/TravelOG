@@ -9,9 +9,9 @@ import { handle, type FileRecord, type FilesDeps } from '../_shared/files-handle
 import { presign } from '../_shared/sigv4.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
-// The API key on calls made as the caller. Newer projects may not provide the legacy anon key;
-// the service key works too there, because the caller's own token decides the role.
-const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+// Calls made as the caller carry a public key, never the service key (final review): the app's
+// own publishable key from the request, or the project's legacy anon key.
+const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const R2 = {
   accountId: Deno.env.get('R2_ACCOUNT_ID') ?? '',
@@ -42,28 +42,41 @@ const r2Link = (
   o: { contentType?: string; contentLength?: number } = {},
 ) => presign({ method, ...R2, key, expires: LINK_SECONDS, now: new Date(), ...o });
 
-const deps: FilesDeps = {
-  async caller(token) {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      headers: { apikey: ANON_KEY, Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) return null;
-    return ((await res.json()) as { id?: string }).id ?? null;
-  },
-  async access(token, attachmentId) {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/file_access`, {
-      method: 'POST',
-      headers: {
-        apikey: ANON_KEY,
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ attachment: attachmentId }),
-    });
-    if (!res.ok) return null;
-    const v = await res.json();
-    return v === 'write' || v === 'read' ? v : null;
-  },
+/** The two calls made as the caller, with a public key (per request). */
+function asCaller(publicKey: string): Pick<FilesDeps, 'caller' | 'access'> {
+  return {
+    async caller(token) {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+        headers: { apikey: publicKey, Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return null;
+      return ((await res.json()) as { id?: string }).id ?? null;
+    },
+    async access(token, attachmentId) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/file_access`, {
+        method: 'POST',
+        headers: {
+          apikey: publicKey,
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ attachment: attachmentId }),
+      });
+      if (!res.ok) return null;
+      const v = await res.json();
+      return v === 'write' || v === 'read' ? v : null;
+    },
+  };
+}
+
+/** A key that is safe to send as the caller: the app's publishable key, or the anon key. */
+function publicKeyFor(req: Request): string | null {
+  const given = req.headers.get('apikey') ?? '';
+  if (given.startsWith('sb_publishable_')) return given;
+  return ANON_KEY || null;
+}
+
+const deps: Omit<FilesDeps, 'caller' | 'access'> = {
   async attachment(id) {
     const rows = (await (
       await service(
@@ -167,8 +180,12 @@ Deno.serve(async (req) => {
   if (!R2.accountId || !R2.accessKeyId || !R2.secret || !R2.bucket) {
     return new Response(JSON.stringify({ error: 'File storage is not set up' }), { status: 503 });
   }
+  const publicKey = publicKeyFor(req);
+  if (!publicKey) {
+    return new Response(JSON.stringify({ error: 'File storage is not set up' }), { status: 503 });
+  }
   try {
-    return await handle(req, deps);
+    return await handle(req, { ...deps, ...asCaller(publicKey) });
   } catch (e) {
     console.error('files:', e);
     return new Response(JSON.stringify({ error: 'Something went wrong' }), { status: 500 });

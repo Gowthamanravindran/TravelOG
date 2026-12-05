@@ -175,7 +175,9 @@ function DocumentRow({
       ? `Couldn't back up: ${doc.uploadNote ?? 'not allowed'}`
       : doc.remoteKey
         ? sizeText(doc.sizeBytes)
-        : 'Waiting to upload'
+        : doc.uploadNote
+          ? `Couldn't back up: ${doc.uploadNote}`
+          : 'Waiting to upload'
     : downloading
       ? 'Downloading…'
       : doc.remoteKey
