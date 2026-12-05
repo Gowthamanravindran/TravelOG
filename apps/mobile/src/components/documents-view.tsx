@@ -11,7 +11,13 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useMutate, useQuery } from '@/data/provider';
 import { dateTimeIn, errorMessage } from '@/lib/format';
-import { fileOnPhone, MAX_UPLOADS, openAttachment, pickAttachments } from '@/lib/files';
+import {
+  fileOnPhone,
+  MAX_UPLOADS,
+  openAttachment,
+  pickAttachments,
+  pickRefusalMessage,
+} from '@/lib/files';
 import { BOOKING_LABELS } from '@/lib/labels';
 import { Icon } from '@/ui/icon';
 import {
@@ -26,6 +32,7 @@ import {
   WithIcon,
 } from '@/ui/kit';
 import { useTheme } from '@/ui/theme';
+import { useDownloadDocument } from '@/data/sync';
 
 /**
  * Every file in the trip in one place (Plan 40): trip documents (passport,
@@ -47,7 +54,14 @@ export function DocumentsView({ tripId, timeZone }: { tripId: string; timeZone: 
       mutate((db) => {
         for (const f of picked.files) addAttachment(db, { tripId, bookingId: null, ...f });
       });
-      if (picked.truncated) setError(`Only the first ${MAX_UPLOADS} files were added.`);
+      setError(
+        [
+          picked.truncated ? `Only the first ${MAX_UPLOADS} files were added.` : '',
+          pickRefusalMessage(picked.refused ?? []),
+        ]
+          .filter(Boolean)
+          .join(' ') || null,
+      );
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -135,14 +149,40 @@ function DocumentRow({
 }) {
   const t = useTheme();
   const router = useRouter();
+  const download = useDownloadDocument();
+  const [downloading, setDownloading] = useState(false);
   const here = !!doc.localUri && fileOnPhone(doc.localUri);
+  // Backed up but not on this phone: tapping downloads it, then opens it (Plan 108).
+  const fetchable = !here && !!doc.remoteKey;
   const image = doc.mimeType?.startsWith('image/');
-  const open = () => {
-    if (!doc.localUri || !here) return;
-    openAttachment({ localUri: doc.localUri, mimeType: doc.mimeType, name: doc.name }).catch((e) =>
-      onError(errorMessage(e)),
-    );
+  const open = async () => {
+    try {
+      let localUri = here ? doc.localUri : null;
+      if (!localUri && fetchable) {
+        setDownloading(true);
+        localUri = await download(doc.id);
+      }
+      if (!localUri) return;
+      await openAttachment({ localUri, mimeType: doc.mimeType, name: doc.name });
+    } catch (e) {
+      onError(errorMessage(e));
+    } finally {
+      setDownloading(false);
+    }
   };
+  const status = here
+    ? doc.uploadState === 'refused'
+      ? `Couldn't back up: ${doc.uploadNote ?? 'not allowed'}`
+      : doc.remoteKey
+        ? sizeText(doc.sizeBytes)
+        : 'Waiting to upload'
+    : downloading
+      ? 'Downloading…'
+      : doc.remoteKey
+        ? 'Tap to download'
+        : doc.localUri
+          ? 'Not on this phone yet'
+          : 'On your other phone';
   const more = () =>
     Alert.alert(doc.name, undefined, [
       ...(doc.booking
@@ -164,12 +204,14 @@ function DocumentRow({
         accessibilityLabel={
           here
             ? `Open ${doc.name}`
-            : doc.localUri
-              ? `${doc.name}, not on this phone yet`
-              : `${doc.name}, on your other phone`
+            : fetchable
+              ? `Download ${doc.name}`
+              : doc.localUri
+                ? `${doc.name}, not on this phone yet`
+                : `${doc.name}, on your other phone`
         }
-        onPress={open}
-        disabled={!here}
+        onPress={() => void open()}
+        disabled={(!here && !fetchable) || downloading}
         style={({ pressed }) => [styles.open, { opacity: pressed ? 0.7 : 1 }]}
       >
         <IconTile icon={image ? 'camera' : 'document'} size={36} />
@@ -178,12 +220,7 @@ function DocumentRow({
             {doc.name}
           </Text>
           <Text style={[type.caption, { color: t.ink2 }]} numberOfLines={1}>
-            {here
-              ? sizeText(doc.sizeBytes)
-              : doc.localUri
-                ? 'Not on this phone yet'
-                : // Added on another phone; files upload in a later plan (Plan 106).
-                  'On your other phone'}
+            {status}
           </Text>
         </View>
       </Pressable>

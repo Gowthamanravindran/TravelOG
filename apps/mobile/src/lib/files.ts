@@ -2,6 +2,7 @@ import { File } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 import { accountDir } from '@/data/account';
+import { pickLimitError } from '@triposaur/db';
 
 const EXTENSIONS: Record<string, string> = {
   pdf: 'application/pdf',
@@ -82,11 +83,58 @@ async function keepCopy(source: File, n = 0): Promise<PickedFile> {
   return { name, mimeType: mimeType || null, sizeBytes: source.size ?? null, localUri: target.uri };
 }
 
-/** Lets the user pick a ticket (PDF/photo) and keeps a copy in the app's documents folder. */
+export type PickRefusal = { name: string; reason: 'too_big' | 'wrong_type' };
+
+/**
+ * Files are backed up only up to 5 MB, and only PDFs and images (Plan 108): the rest are left
+ * out when picked, so they're never added.
+ */
+export function splitPicked(picked: PickedFile[]): {
+  files: PickedFile[];
+  refused: PickRefusal[];
+} {
+  const files: PickedFile[] = [];
+  const refused: PickRefusal[] = [];
+  for (const f of picked) {
+    const reason = pickLimitError(f.sizeBytes ?? 0, f.mimeType ?? '');
+    if (reason) refused.push({ name: f.name, reason });
+    else files.push(f);
+  }
+  return { files, refused };
+}
+
+/** "Not added: big.pdf, x.zip. Files up to 5 MB. PDFs and images only." */
+export function pickRefusalMessage(refused: PickRefusal[]): string {
+  if (!refused.length) return '';
+  const why = [
+    refused.some((r) => r.reason === 'too_big') ? 'Files up to 5 MB.' : '',
+    refused.some((r) => r.reason === 'wrong_type') ? 'PDFs and images only.' : '',
+  ].filter(Boolean);
+  return `Not added: ${refused.map((r) => r.name).join(', ')}. ${why.join(' ')}`;
+}
+
+/**
+ * Lets the user pick a ticket (PDF/photo) and keeps a copy in the app's documents folder.
+ * Throws with the reason when the file is too big or not a PDF or image (Plan 108).
+ */
 export async function pickAttachment(): Promise<PickedFile | null> {
   const picked = await File.pickFileAsync();
   if (picked.canceled || !picked.result) return null;
-  return keepCopy(picked.result);
+  const copy = await keepCopy(picked.result);
+  const { refused } = splitPicked([copy]);
+  if (refused.length) {
+    removeCopy(copy.localUri);
+    throw new Error(pickRefusalMessage(refused));
+  }
+  return copy;
+}
+
+function removeCopy(uri: string): void {
+  try {
+    new File(uri).delete();
+  } catch {
+    // Already gone.
+  }
 }
 
 /** True when the app's copy of a file is on this phone (Plan 40: it opens without signal). */
@@ -106,14 +154,18 @@ export const MAX_UPLOADS = 10;
  */
 export async function pickAttachments(
   max = MAX_UPLOADS,
-): Promise<{ files: PickedFile[]; truncated: boolean } | null> {
+): Promise<{ files: PickedFile[]; truncated: boolean; refused: PickRefusal[] } | null> {
   const picked = await File.pickFileAsync({ multipleFiles: true });
   if (picked.canceled || !picked.result) return null;
   const all = Array.isArray(picked.result) ? picked.result : [picked.result];
   if (!all.length) return null;
   const files: PickedFile[] = [];
   for (const [n, f] of all.slice(0, max).entries()) files.push(await keepCopy(f, n));
-  return { files, truncated: all.length > max };
+  const split = splitPicked(files);
+  for (const r of split.refused) {
+    removeCopy(files.find((f) => f.name === r.name)!.localUri);
+  }
+  return { files: split.files, truncated: all.length > max, refused: split.refused };
 }
 
 /**

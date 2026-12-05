@@ -19,6 +19,7 @@
     "expo-linear-gradient": "Expo Go SDK 58 and the development build",
     "expo-linking": "Expo Go SDK 58 and the development build",
     "expo-location": "Expo Go SDK 58 and the development build",
+    "expo-network": "Expo Go SDK 58 (Plan 108); development builds from Plan 108 on. An older build skips downloading ahead (data/files.ts onWifi)",
     "expo-notifications": "Expo Go SDK 58 and the development build",
     "expo-router": "Expo Go SDK 58 and the development build",
     "expo-secure-store": "Expo Go SDK 58 and the development build",

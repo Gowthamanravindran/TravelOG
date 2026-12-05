@@ -13,7 +13,7 @@ import {
   type FileRead,
 } from '@/lib/booking-import';
 import { resolveDraftPlaces } from '@/lib/booking-places';
-import { MAX_UPLOADS, pickAttachments } from '@/lib/files';
+import { MAX_UPLOADS, pickAttachments, pickRefusalMessage } from '@/lib/files';
 import { dateTimeIn, errorMessage, money } from '@/lib/format';
 import { BOOKING_LABELS } from '@/lib/labels';
 import { ChoiceSheet } from '@/ui/choice-sheet';
@@ -61,6 +61,9 @@ export function BookingsView({ tripId }: { tripId: string }) {
       setBusy('Opening your files…');
       const picked = await pickAttachments();
       if (!picked) return;
+      // Files over 5 MB, or not PDFs or images, were left out (Plan 108): say so.
+      if (picked.refused?.length) setNotice(pickRefusalMessage(picked.refused));
+      if (!picked.files.length) return;
       // Each file is read on its own; one that can't be read never stops the others (Plan 39).
       const reads: FileRead[] = [];
       for (const [n, file] of picked.files.entries()) {

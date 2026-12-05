@@ -79,8 +79,8 @@ describe('Documents (Plan 40)', () => {
     expect(screen.getByText('Saved on this phone · opens without signal')).toBeTruthy();
     const titles = ['Trip documents', 'Paris stay'].map((t) => screen.getByText(t));
     expect(titles).toHaveLength(2);
-    expect(screen.getByText('2.4 MB · tap to open')).toBeTruthy();
-    expect(screen.getByText('146 KB · tap to open')).toBeTruthy();
+    // Not backed up yet (Plan 108): both say so until they upload.
+    expect(screen.getAllByText('Waiting to upload')).toHaveLength(2);
     await fireEvent.press(screen.getByRole('button', { name: 'Open hotel.pdf' }));
     expect(mockOpen).toHaveBeenCalledWith({
       localUri: 'file:///docs/hotel.pdf',

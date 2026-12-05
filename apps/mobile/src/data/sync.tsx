@@ -1,4 +1,8 @@
 import {
+  downloadNow,
+  filesOnce,
+  type FileIO,
+  type FilesServer,
   pendingChanges,
   syncCursor,
   syncOnce,
@@ -20,6 +24,7 @@ import { AppState } from 'react-native';
 import { authClient } from '@/auth/supabase';
 import { Body, Screen } from '@/ui/kit';
 
+import { fileIO, filesServer, onWifi } from './files';
 import { useDataVersion, useDb, useInvalidate } from './provider';
 
 /** The server's sync functions through Supabase (Plan 106). */
@@ -72,6 +77,16 @@ const idle: SyncStatus = {
 
 const SyncContext = createContext<SyncStatus>(idle);
 
+/** Downloads a document's backed-up file now and gives its new address (Plan 108). */
+type Download = (attachmentId: string) => Promise<string>;
+const DownloadContext = createContext<Download>(async () => {
+  throw new Error('Files are not available here');
+});
+
+export function useDownloadDocument(): Download {
+  return useContext(DownloadContext);
+}
+
 export function useSyncStatus(): SyncStatus {
   return useContext(SyncContext);
 }
@@ -90,15 +105,21 @@ const FIRST_SYNC_MAX_MS = 15_000;
  */
 export function SyncProvider({
   server: given,
+  files: givenFiles,
+  wifi = onWifi,
   children,
 }: {
   server?: SyncServer;
+  /** The files function and this phone's files (Plan 108); real ones unless a test gives some. */
+  files?: { server: FilesServer; io: FileIO };
+  wifi?: () => Promise<boolean>;
   children: ReactNode;
 }) {
   const db = useDb();
   const version = useDataVersion();
   const invalidate = useInvalidate();
   const server = useMemo(() => given ?? supabaseServer(), [given]);
+  const files = useMemo(() => givenFiles ?? { server: filesServer(), io: fileIO() }, [givenFiles]);
 
   const [neverSynced, setNeverSynced] = useState(() => syncCursor(db) === null);
   const [firstDone, setFirstDone] = useState(() => syncCursor(db) !== null);
@@ -151,7 +172,23 @@ export function SyncProvider({
       if (result.rejected.length) setRejected((r) => [...r, ...result.rejected]);
       if (syncCursor(db) !== null) setNeverSynced(false);
       setFirstDone(true);
-      if (result.pulled || result.pushed || result.rejected.length) invalidate();
+      // Then ticket and document files (Plan 108): uploads waiting, and on Wi-Fi the ones
+      // upcoming trips need. Their failures don't change the sync note.
+      let filesChanged = false;
+      if (!result.offline && !result.failed && !result.tooOld) {
+        const f = await filesOnce(db, files.server, files.io, {
+          wifi: await wifi(),
+          today: new Date().toISOString().slice(0, 10),
+        });
+        filesChanged = f.uploaded + f.downloaded + f.refused > 0;
+        if (__DEV__ && (filesChanged || f.error)) {
+          console.log(
+            `Files: uploaded ${f.uploaded}, downloaded ${f.downloaded}, refused ${f.refused}${f.error ? `, stopped: ${f.error}` : ''}`,
+          );
+        }
+      }
+      if (!live.current) return;
+      if (result.pulled || result.pushed || result.rejected.length || filesChanged) invalidate();
       // Offline: try again soon. Broken: try again rarely; it may need a fix (Plan 107).
       const waits = result.failed ? FAILED_RETRY_MS : RETRY_MS;
       if ((result.offline || result.failed) && retry.current < waits.length) {
@@ -170,7 +207,7 @@ export function SyncProvider({
         void runRef.current();
       }
     }
-  }, [db, server, invalidate, schedule]);
+  }, [db, server, files, wifi, invalidate, schedule]);
   useEffect(() => {
     runRef.current = run;
   }, [run]);
@@ -225,9 +262,20 @@ export function SyncProvider({
     [pending, last, syncing, neverSynced, rejected, run],
   );
 
+  const download = useCallback<Download>(
+    async (attachmentId) => {
+      const uri = await downloadNow(db, files.server, files.io, attachmentId);
+      invalidate();
+      return uri;
+    },
+    [db, files, invalidate],
+  );
+
   return (
     <SyncContext.Provider value={status}>
-      {firstDone ? children : <FirstSync />}
+      <DownloadContext.Provider value={download}>
+        {firstDone ? children : <FirstSync />}
+      </DownloadContext.Provider>
     </SyncContext.Provider>
   );
 }
