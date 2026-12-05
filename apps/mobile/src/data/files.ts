@@ -1,4 +1,5 @@
 import type { FileIO, FilesServer } from '@triposaur/db';
+import { requireOptionalNativeModule } from 'expo';
 import Constants from 'expo-constants';
 import { File } from 'expo-file-system';
 
@@ -80,9 +81,11 @@ export function fileIO(): FileIO {
 /**
  * Whether the phone is on Wi-Fi, for downloading ahead of trips (Plan 108). expo-network is in
  * Expo Go and new development builds; an older build without it never downloads ahead (opening
- * a document still downloads it).
+ * a document still downloads it). It checks for the native part first: loading expo-network
+ * without it reports a red error on every sync, even though the error is caught.
  */
 export async function onWifi(): Promise<boolean> {
+  if (!requireOptionalNativeModule('ExpoNetwork')) return false;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const Network = require('expo-network') as typeof import('expo-network');
