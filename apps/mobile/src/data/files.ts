@@ -4,6 +4,7 @@ import { File } from 'expo-file-system';
 
 import { authClient } from '@/auth/supabase';
 import { accountDir } from '@/data/account';
+import { storageError } from '@/lib/storage-error';
 
 /** The `files` function (Plan 108), called with the signed-in session. */
 export function filesServer(): FilesServer {
@@ -60,7 +61,10 @@ export function fileIO(): FileIO {
         headers: { 'Content-Type': type, 'Content-Length': String(bytes.byteLength) },
         body: bytes,
       });
-      if (!res.ok) throw new Error(`upload: ${res.status}`);
+      if (!res.ok) {
+        const body = await res.text().catch(() => '');
+        throw new Error(storageError('upload', res.status, body));
+      }
     },
     async get(url, attachmentId, name) {
       const dir = accountDir('attachments');
