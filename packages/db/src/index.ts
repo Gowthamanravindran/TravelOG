@@ -16,3 +16,4 @@ export * from './repo/stops';
 export * from './repo/saved';
 export * from './repo/checklists';
 export * from './sync';
+export * from './files';

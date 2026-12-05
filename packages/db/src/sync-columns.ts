@@ -8,6 +8,6 @@ import type { SyncedTableName } from './schema';
 export const DEVICE_ONLY_COLUMNS: Partial<Record<SyncedTableName, string[]>> = {
   trip_members: ['is_me'],
   photos: ['local_uri'],
-  attachments: ['local_uri'],
+  attachments: ['local_uri', 'upload_state', 'upload_note'],
   studio_projects: ['thumbnail_uri'],
 };

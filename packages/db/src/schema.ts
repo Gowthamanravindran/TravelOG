@@ -308,8 +308,12 @@ export const attachments = sqliteTable(
     sizeBytes: integer('size_bytes'),
     /** File on this device; null on other devices until downloaded. */
     localUri: text('local_uri'),
-    /** Object key in storage once uploaded (Phase 5). */
+    /** Object key in storage once uploaded (Plan 108). */
     remoteKey: text('remote_key'),
+    /** Device-only (Plan 108): null, or 'refused' when the server won't take this file. */
+    uploadState: text('upload_state', { enum: ['refused'] }),
+    /** Device-only (Plan 108): why it was refused, shown as "Couldn't back up: <note>". */
+    uploadNote: text('upload_note'),
   },
   (t) => [index('attachments_booking_idx').on(t.bookingId)],
 );
